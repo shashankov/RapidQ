@@ -1,11 +1,22 @@
 CC=g++
-CFLAGS=-std=c++14 -g -Wall -O0
+CFLAGS=-std=c++14 -g -Wall -O0 -I./include 
 
-%.o: %.cpp %.h
-	$(CC) $(CFLAGS) -c $<
+SRC=./src
+INC=./include
+BUILD=./build
+LIB=./lib
 
-libfaas: faas_module.o trace.o
-	ar rcs libfaas.a $^
+$(LIB):
+	mkdir -p $(LIB)
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+libfaas: $(BUILD)/faas_module.o $(BUILD)/trace.o | $(LIB)
+	ar rcs $(LIB)/libfaas.a $^
 
 clean:
-	rm -f *.o libfaas.a
+	rm -f $(BUILD)/*.o $(LIB)/libfaas.a
