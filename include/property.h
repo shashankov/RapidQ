@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <sstream>
 
 template <typename T>
 class property {
@@ -14,6 +15,13 @@ public:
     // Getter
     operator T() {
         return this->value;
+    }
+
+    std::string to_string() {
+        std::stringstream ss;
+        ss << this->value;
+
+        return ss.str();
     }
 
     // Setter

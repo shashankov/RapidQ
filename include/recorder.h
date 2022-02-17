@@ -1,8 +1,13 @@
 #pragma once
 
 #include "systemc"
+
+#include <iostream>
+#include <fstream>
 #include <sstream>
 #include <iomanip>
+#include <unordered_map>
+#include <list>
 
 #define MODEL_REPORT(VERB) std::ostringstream ss;           \
     ss << "@";                                              \
@@ -16,21 +21,22 @@
     if (sc_core::sc_report_handler::get_verbosity_level() >= VERB)   \
         std::cout << ss.str().c_str()
 
-// void print_timed_report(const char* name, string msg, sc_verbosity verbosity) {
-//     if (sc_report_handler::get_verbosity_level() >= verbosity) {
-//         ostringstream ss;
+class recorder {
+    static std::string dir;
+    static std::unordered_map<std::string, recorder*> recorder_map;
 
-//         ss << "@";
-//         ss.fill('0');
-//         ss.width(16);
-//         ss << sc_time_stamp().to_double();
-//         ss << sc_get_time_resolution() << ": ";
+    static std::ofstream config_file;
 
-//         ss.fill(' ');
-//         ss.width(20);
-//         ss << name;
-//         ss << ": " << msg;
+    int verbosity;
+    std::string info, module_name, file_name;
 
-//         cout << ss.str().c_str() << endl;
-//     }
-// }
+    std::ofstream ofile;
+
+public:
+    recorder(std::string prefix, std::string info, int verbosity);
+    ~recorder();
+
+    static void set_output_dir(const char *dir);
+    static int plot(std::string ofile_name, std::list<std::string> plot_list);
+    void record_event(sc_core::sc_time time_val, std::string msg); 
+};

@@ -15,7 +15,7 @@ SC_MODULE(Top)
         clk = new sc_core::sc_clock("clk", 4, sc_core::SC_NS);
 
         // Instantiate components
-        initiator = new source<512>("initiator");
+        initiator = new source<512>("initiator", 100E9, 10000);
         monitor   = new socket_monitor<512>("monitor");
         memory    = new sink<512>("memory");
         initiator->clk_in(*clk);

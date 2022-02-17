@@ -1,0 +1,56 @@
+#include "recorder.h"
+#include <sys/stat.h>
+#include <cstdlib>
+
+std::string recorder::dir = ".";
+std::ofstream recorder::config_file;
+std::unordered_map<std::string, recorder*> recorder::recorder_map;
+
+recorder::recorder(std::string module_name, std::string info, int verbosity)
+    : verbosity(verbosity)
+    , info(info)
+    , module_name(module_name)
+    , file_name(module_name + "_" + info + ".dat") {
+
+    struct stat st;
+    if (stat(dir.c_str(), &st) == -1) {
+        mkdir(dir.c_str(), 0700);
+        std::cout << "Created directory " << dir << std::endl;
+    }
+
+    ofile.open((dir + "/" + file_name).c_str());
+
+    if (!ofile.is_open()) {
+        std::cerr << "Error: Failed to open file " << file_name << std::endl;
+        exit(1);
+    }
+
+    recorder_map[module_name + "_" + info] = this;
+}
+
+recorder::~recorder() {
+    ofile.close();
+}
+
+void recorder::record_event(sc_core::sc_time time_val, std::string msg) {
+    if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
+        ofile << time_val.to_seconds() << " " << msg << std::endl;
+    }
+}
+
+void recorder::set_output_dir(const char *dir) {
+    recorder::dir = dir;
+}
+
+int recorder::plot(std::string ofile_name, std::list<std::string> plot_list) {
+    std::string plot_cmd = "../src/plotter.py " + dir + "/" + ofile_name + " ";
+
+    for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
+        recorder *rec = recorder_map[*it];
+        plot_cmd += dir + "/" + rec->file_name + " " + rec->info + " " + 
+            rec->module_name + " ";
+    }
+
+    std::cout << "Plotting " << plot_cmd << std::endl;
+    return system(plot_cmd.c_str());
+}

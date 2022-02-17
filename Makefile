@@ -1,3 +1,5 @@
+.DEFAULT_GOAL := libfaas
+
 CC=g++
 CFLAGS=-std=c++14 -g -Wall -O0 -I./include 
 
@@ -15,7 +17,7 @@ $(BUILD):
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-libfaas: $(BUILD)/faas_module.o $(BUILD)/trace.o | $(LIB)
+libfaas: $(BUILD)/faas_module.o $(BUILD)/trace.o $(BUILD)/recorder.o | $(LIB)
 	ar rcs $(LIB)/libfaas.a $^
 
 clean:

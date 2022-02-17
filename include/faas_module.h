@@ -1,13 +1,28 @@
 #pragma once
 
 #include "systemc"
+#include "tlm.h"
 
 #include "property.h"
-#include "report.h"
+#include "recorder.h"
 #include "trace.h"
 
 #include <iostream>
 #include <unordered_map>
+
+class faas_extension: public tlm::tlm_extension<faas_extension> {
+public:
+    std::string source_module;
+    sc_core::sc_time birth_time;
+    recorder *latency_recorder;
+    unsigned int transaction_id;
+
+    faas_extension() : transaction_id(0) {}
+    faas_extension(unsigned int id) : transaction_id(id) {}
+
+    virtual tlm::tlm_extension_base* clone() const;
+    virtual void copy_from(tlm::tlm_extension_base const &ext);
+};
 
 class faas_module: public sc_core::sc_module {
 private:
@@ -18,12 +33,17 @@ protected:
         FAAS_SOURCE,
         FAAS_SINK,
         FAAS_FIFO,
-        FAAS_MONITOR
+        FAAS_MONITOR,
+        FAAS_FORK
     };
 
     static std::unordered_map<std::string, std::pair<module_type, faas_module*>> module_map;
-    volatile void set_property(std::string name, std::string value);
+
+    std::string file_prefix; 
+
+    virtual int set_property(std::string name, std::string value);
 
 public:
-    faas_module(sc_core::sc_module_name name);
+    faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
+    virtual ~faas_module() {};
 };
