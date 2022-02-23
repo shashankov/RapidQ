@@ -16,25 +16,11 @@ using namespace sc_dt;
 // using namespace std;
 
 template <unsigned bus_width = 512, unsigned num_sockets = 2>
-class fork: public faas_module {
-private:
+class fork_base: public faas_module {
+protected:
     std::array<unsigned long, num_sockets> total_packets_sent = {0};
 
-    virtual int get_socket() {
-        while(true) {
-            for (unsigned i = 0; i < num_sockets; i++) {
-                if (blocked_sockets[i].read() == false) {
-                    return i;
-                }
-            }
-
-            sc_event_or_list unblock_events;
-            for (unsigned i = 0; i < num_sockets; i++) {
-                unblock_events |= blocked_sockets[i].negedge_event();
-            }
-            wait(unblock_events);
-        }
-    }
+    virtual unsigned get_socket() = 0;
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
@@ -58,22 +44,16 @@ private:
     }
 
 public:
-    SC_HAS_PROCESS(fork);
 
-    fork(sc_core::sc_module_name name)
+    fork_base(sc_core::sc_module_name name)
     : faas_module(name)
     , target("target") {
         for (unsigned i = 0; i < num_sockets; i++) {
             initiators.emplace_back(("initiator" + std::to_string(i)).c_str());
         }
-
-        MODEL_REPORT(SC_HIGH) << "Constructing fork module" << std::endl;
-        module_map[(const char*)(name)] = std::make_pair(FAAS_FORK, this);
-        
-        target.register_b_transport(this, &fork::packet_received);
     }
 
-    tlm_utils::simple_target_socket<fork, bus_width> target;
-    std::deque<tlm_utils::simple_initiator_socket<fork, bus_width>> initiators;
+    tlm_utils::simple_target_socket<fork_base, bus_width> target;
+    std::deque<tlm_utils::simple_initiator_socket<fork_base, bus_width>> initiators;
     std::array<sc_core::sc_in<bool>, num_sockets> blocked_sockets;
 };

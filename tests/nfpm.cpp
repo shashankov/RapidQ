@@ -1,17 +1,17 @@
 #include "sink.h"
 #include "fifo.h"
 #include "source.h"
-// #include "socket_monitor.h"
-#include "fork.h"
+#include "fork_overflow.h"
 
 SC_MODULE(Top)
 {
-    source<512>     *initiator;
-    fifo<512>       *nfpm_fifo;
-    fifo<512>       *cpu_fifo;
-    sink<512>       *nfpm;
-    sink<512>       *cpu;
-    fork<512, 2>    *nfpm_fork;
+    source<512>             *initiator;
+    fifo<512>               *nfpm_fifo;
+    fifo<512>               *cpu_fifo;
+    sink<512>               *nfpm;
+    sink<512>               *cpu;
+    fork_overflow<512, 2>   *nfpm_fork;
+
     sc_core::sc_clock *clk;
 
     sc_core::sc_signal<bool> rst;
@@ -27,7 +27,7 @@ SC_MODULE(Top)
         cpu_fifo    = new fifo<512>("cpu_fifo");
         nfpm        = new sink<512>("nfpm", 15E9);
         cpu         = new sink<512>("cpu", 1E9);
-        nfpm_fork   = new fork<512, 2>("nfpm_fork");
+        nfpm_fork   = new fork_overflow<512, 2>("nfpm_fork");
 
         initiator->clk_in(*clk);
         nfpm->clk_in(*clk);

@@ -16,7 +16,7 @@ source_sink: source_sink.cpp $(INC)/source.h $(INC)/sink.h $(DEPS)
 fifo: fifo.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
-nfpm: nfpm.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/fork.h $(DEPS)
+nfpm: nfpm.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/fork_overflow.h $(INC)/fork_base.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 clean:

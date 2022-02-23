@@ -17,7 +17,7 @@ void faas_extension::copy_from(tlm::tlm_extension_base const &ext) {
     this->transaction_id = other.transaction_id;
 }
 
-std::unordered_map<std::string, std::pair<faas_module::module_type, faas_module*>> faas_module::module_map;
+std::unordered_map<std::string, std::pair<faas_module::type, faas_module*>> faas_module::module_map;
 
 faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix) 
     : sc_core::sc_module(name) {

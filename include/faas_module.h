@@ -29,15 +29,16 @@ private:
     friend class trace;
 
 protected:
-    enum module_type {
+    enum type {
         FAAS_SOURCE,
         FAAS_SINK,
         FAAS_FIFO,
         FAAS_MONITOR,
-        FAAS_FORK
+        FAAS_FORK_OVERFLOW,
+        FAAS_FORK_RR
     };
 
-    static std::unordered_map<std::string, std::pair<module_type, faas_module*>> module_map;
+    static std::unordered_map<std::string, std::pair<type, faas_module*>> module_map;
 
     std::string file_prefix; 
 
