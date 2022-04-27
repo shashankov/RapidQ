@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := libfaas
 
 CC=g++
-CFLAGS=-std=c++14 -g -Wall -O0 -I./include 
+CFLAGS=-std=c++14 -Wall -O2 -I./include 
 
 SRC=./src
 INC=./include

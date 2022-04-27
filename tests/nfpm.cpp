@@ -52,7 +52,7 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_FULL);
+    sc_report_handler::set_verbosity_level(SC_MEDIUM);
     recorder::set_output_dir("./nfpm_out");
 
     Top top("top");

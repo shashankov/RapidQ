@@ -78,7 +78,7 @@ private:
         if (strcmp(name.c_str(), "throughput") == 0) {
             throughput.set(atof(value.c_str()));
 
-            MODEL_REPORT(SC_MEDIUM) << "Setting throughput to " << throughput << std::endl;
+            MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
             create_distribution();
         } else {
             SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
@@ -150,10 +150,10 @@ public:
     source(sc_core::sc_module_name name, double throughput = 100E9, 
         unsigned long max_count = -1, unsigned int avg_window = 10)
     : faas_module(name)
-    , throughput("throughput", throughput)
-    , max_count("max_count", max_count)
-    , avg_window("avg_window", avg_window)
-    , throughput_recorder(file_prefix, "throughput", SC_MEDIUM)
+    , throughput("throughput", throughput, file_prefix)
+    , max_count("max_count", max_count, file_prefix)
+    , avg_window("avg_window", avg_window, file_prefix)
+    , throughput_recorder(file_prefix, "inst_throughput", SC_MEDIUM)
     , latency_recorder(file_prefix, "latency", SC_MEDIUM)
     , clk_in("clk_in")
     , rst_in("rst_in")

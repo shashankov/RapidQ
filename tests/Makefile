@@ -3,7 +3,7 @@ CC=g++
 LIB=../lib
 INC=../include
 
-CFLAGS=-std=c++14 -g -O0
+CFLAGS=-std=c++14 -O2
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas

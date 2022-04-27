@@ -68,7 +68,7 @@ public:
 
     sink(sc_module_name name, double throughput = 100E9)
     : faas_module(name)
-    , throughput("throughput", throughput)
+    , throughput("throughput", throughput, file_prefix)
     , clk_in("clk_in")
     , rst_in("rst_in")
     , socket("socket") {

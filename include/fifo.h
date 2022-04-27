@@ -111,8 +111,8 @@ public:
 
     fifo(sc_core::sc_module_name name, long fifo_capacity = -1)
     : faas_module(name)
-    , fifo_capacity("fifo_capacity", fifo_capacity)
-    , occupancy_recorder(file_prefix, "occupancy", SC_FULL)
+    , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
+    , occupancy_recorder(file_prefix, "occupancy", SC_MEDIUM)
     , target("target")
     , initiator("initiator") {
         MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;

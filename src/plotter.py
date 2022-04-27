@@ -38,7 +38,7 @@ if __name__ == "__main__":
         c = next(colors)["color"]
 
         pd_df = pd.read_csv(sys.argv[i], sep=' ', header=None)
-        pd_df.sort_values(by=[0], inplace=True)
+        pd_df.sort_values(by=[0], inplace=True, kind='mergesort')
 
         if (yaxis1_name):
             if (yaxis1_name != sys.argv[i + 1]):

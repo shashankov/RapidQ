@@ -146,5 +146,4 @@ trace::trace(sc_core::sc_module_name name, const char *file_name)
     }
 
     generator.seed(time(NULL));
-
 }

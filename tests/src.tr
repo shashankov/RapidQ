@@ -4,6 +4,6 @@ setprop throughput
 wmode exp
 
 repeat -1
-1600ns 20E9
-1200ns 10E9
+5us 20E9
+1.2us 10E9
 end
