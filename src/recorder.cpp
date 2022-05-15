@@ -5,6 +5,7 @@
 std::string recorder::dir = ".";
 std::ofstream recorder::config_file;
 std::unordered_map<std::string, recorder*> recorder::recorder_map;
+bool recorder::first_stats_call = true;
 
 recorder::recorder(std::string module_name, std::string info, int verbosity)
     : verbosity(verbosity)
@@ -57,7 +58,8 @@ int recorder::plot(std::string ofile_name, std::list<std::string> plot_list) {
 
 void recorder::print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats) {
     // std::cout << "Opening file " << dir + "/" + "stats.dat" << std::endl;
-    std::ofstream avg_file((dir + "/" + "stats.dat").c_str());
+    std::ofstream avg_file((dir + "/" + "stats.dat").c_str(), (first_stats_call ? std::ios::out : std::ios::app));
+    first_stats_call = false;
 
     if (!avg_file.is_open()) {
         std::cerr << "Error: Failed to open file " << dir + "/" + "stats.dat" << std::endl;

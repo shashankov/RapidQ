@@ -21,17 +21,22 @@ void clocked_sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& del
 
     // PROBABLE BUG: What happens when multiple packets arrive out of order?
     // Can't use PEQ since using a blocking interface
-    delay += clk_in_interface->period() * ((*distribution)(generator) + 1);
+    if (next_free_time > sc_time_stamp() + delay) {
+        delay = next_free_time - sc_time_stamp();
+        next_free_time += clk_in_interface->period() * ((*distribution)(generator) + 1);
+    } else {
+        next_free_time = sc_time_stamp() + delay + clk_in_interface->period() * ((*distribution)(generator) + 1);
+    }
 
     faas_extension* ext;
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
-        sprintf(msg, "%e %s %d", (sc_time_stamp() + delay -
+        sprintf(msg, "%e %s %d", (next_free_time -
             ext->birth_time).to_seconds(), this->name(),
             ext->transaction_id);
         // ext->latency_recorder->record_event(ext->birth_time, msg);
-        ext->latency_recorder->record_event(sc_time_stamp() + delay, msg);
+        ext->latency_recorder->record_event(next_free_time, msg);
     }
 
     trans.set_response_status(tlm::TLM_OK_RESPONSE);

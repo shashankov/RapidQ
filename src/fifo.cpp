@@ -38,7 +38,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     queue_mutex.unlock();
 
     occupancy_recorder.record_event(sc_time_stamp(),
-        std::to_string(fifo_size + 1));
+        std::to_string(fifo_size));
     occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * fifo_size;
     prev_event_time = sc_time_stamp();
 
@@ -82,8 +82,8 @@ void fifo::send_process() {
 
             queue_mutex.unlock();
 
-            occupancy_recorder.record_event(sc_time_stamp(),
-                std::to_string(fifo_size - 1));
+            // occupancy_recorder.record_event(sc_time_stamp(),
+                // std::to_string(fifo_size - 1));
 
             occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * fifo_size;
             prev_event_time = sc_time_stamp();

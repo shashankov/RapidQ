@@ -26,6 +26,7 @@ class recorder {
     static std::unordered_map<std::string, recorder*> recorder_map;
 
     static std::ofstream config_file;
+    static bool first_stats_call;
 
     int verbosity;
     std::string info, module_name, file_name;
@@ -41,5 +42,5 @@ public:
 
     static void print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats);
 
-    void record_event(sc_core::sc_time time_val, std::string msg); 
+    void record_event(sc_core::sc_time time_val, std::string msg);
 };

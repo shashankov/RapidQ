@@ -23,6 +23,7 @@ private:
     std::exponential_distribution<double> *distribution;
 
     unsigned long total_packets_received = 0;
+    sc_core::sc_time next_free_time = SC_ZERO_TIME;
 
     virtual void start_of_simulation();
 

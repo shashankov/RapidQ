@@ -127,7 +127,7 @@ source::source(sc_core::sc_module_name name, double throughput,
     MODEL_REPORT(SC_MEDIUM) << "Constructing source module" << std::endl;
     module_map[(const char*)(name)] = std::make_pair(FAAS_SOURCE, this);
 
-    generator.seed(module_map.size());
+    generator.seed(time(NULL) + module_map.size());
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
