@@ -71,6 +71,6 @@ void recorder::print_average_stats(std::string module_name, std::list<std::pair<
     for (auto it = stats.begin(); it != stats.end(); it++) {
         ss << it->first << ": " << it->second << "\n";
     }
-    avg_file << ss.str() << "\n";
+    avg_file << ss.str() << std::endl;
     avg_file.close();
 }

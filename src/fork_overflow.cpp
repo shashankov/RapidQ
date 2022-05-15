@@ -19,8 +19,7 @@ unsigned fork_overflow::get_socket() {
 fork_overflow::fork_overflow(sc_core::sc_module_name name)
 : fork(name) {
     MODEL_REPORT(SC_HIGH) << "Constructing fork overflow module" << std::endl;
-    faas_module::module_map[(const char*)(name)] =
-        std::make_pair(faas_module::type::FAAS_FORK_OVERFLOW, this);
+    faas_module::module_map.emplace_back(faas_module::type::FAAS_FORK_OVERFLOW, this);
 
     this->target.register_b_transport(this, &fork_overflow::packet_received);
 }

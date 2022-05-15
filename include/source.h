@@ -35,16 +35,13 @@ private:
     sc_core::sc_time current_time = SC_ZERO_TIME;
 
     void update_packets_sent(sc_time curr_time, sc_time delay);
-
     void create_distribution();
-
-    virtual void start_of_simulation();
-
     int set_property(std::string name, std::string value);
 
-    void thread_process();
-
+    virtual void start_of_simulation();
     virtual void end_of_simulation();
+
+    void thread_process();
 
 public:
     SC_HAS_PROCESS(source);

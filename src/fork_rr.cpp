@@ -23,8 +23,7 @@ unsigned fork_rr::get_socket() {
 fork_rr::fork_rr(sc_core::sc_module_name name)
 : fork(name) {
     MODEL_REPORT(SC_HIGH) << "Constructing fork round-robin module" << std::endl;
-    faas_module::module_map[(const char*)(name)] =
-        std::make_pair(faas_module::type::FAAS_FORK_RR, this);
+    faas_module::module_map.emplace_back(faas_module::type::FAAS_FORK_RR, this);
 
     this->target.register_b_transport(this, &fork_rr::packet_received);
 }

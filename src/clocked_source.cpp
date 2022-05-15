@@ -68,7 +68,7 @@ void clocked_source::thread_process() {
     faas_extension* ext = new faas_extension;
     trans->set_extension(ext);
 
-    ext->source_module = this->name();
+    ext->source_id = module_id;
     ext->latency_recorder = &latency_recorder;
 
     unsigned data = 0xDEADBEEF;
@@ -133,7 +133,7 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 , rst_in("rst_in")
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked source module" << std::endl;
-    module_map[(const char*)(name)] = std::make_pair(FAAS_SOURCE, this);
+    module_map.emplace_back(FAAS_SOURCE, this);
 
     generator.seed(module_map.size());
 

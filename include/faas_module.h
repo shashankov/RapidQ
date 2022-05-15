@@ -13,7 +13,7 @@
 
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
-    std::string source_module;
+    unsigned source_id;
     sc_core::sc_time birth_time;
     recorder *latency_recorder;
     unsigned int transaction_id;
@@ -39,7 +39,8 @@ protected:
         FAAS_FORK_RR
     };
 
-    static std::unordered_map<std::string, std::pair<type, faas_module*>> module_map;
+    static std::unordered_map<std::string, unsigned> module_name_map;
+    static std::vector<std::pair<type, faas_module*>> module_map;
     static std::vector<bool> module_done_vec;
     static unsigned module_count;
 

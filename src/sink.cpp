@@ -1,4 +1,5 @@
 #include "sink.h"
+#include <list>
 
 void sink::start_of_simulation() {
     // Initialize distribution
@@ -31,9 +32,27 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
             ext->transaction_id);
         // ext->latency_recorder->record_event(ext->birth_time, msg);
         ext->latency_recorder->record_event(next_free_time, msg);
+        latency_sum[ext->source_id].second += (next_free_time - ext->birth_time);
+        latency_sum[ext->source_id].first++;
     }
 
+    total_packets_received++;
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
+}
+
+void sink::end_of_simulation() {
+    std::list<std::pair<std::string, std::string>> avg_stats = {
+        {"throughput", std::to_string(total_packets_received/next_free_time.to_seconds())}
+    };
+
+    sc_core::sc_time total_latency_sum = SC_ZERO_TIME;
+    for (auto& latency : latency_sum) {
+        total_latency_sum += latency.second.second;
+        avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+    }
+
+    avg_stats.push_back({"latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
+    recorder::print_average_stats(name(), avg_stats);
 }
 
 sink::sink(sc_module_name name, double throughput)
@@ -41,7 +60,7 @@ sink::sink(sc_module_name name, double throughput)
 , throughput("throughput", throughput, file_prefix)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
-    module_map[(const char*)(name)] = std::make_pair(FAAS_SINK, this);
+    module_map.emplace_back(FAAS_SINK, this);
 
     generator.seed(time(NULL) + module_map.size());
 

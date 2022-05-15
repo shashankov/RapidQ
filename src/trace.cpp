@@ -105,7 +105,7 @@ void trace::trace_process() {
                 MODEL_REPORT(SC_FULL) << "Setting property: " <<
                     tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                     token << endl;
-                faas_module::module_map[mod_name].second->set_property(prop_name, token);
+                faas_module::module_map[faas_module::module_name_map[mod_name]].second->set_property(prop_name, token);
 
                 break;
             }

@@ -108,7 +108,7 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 , target("target")
 , initiator("initiator") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
-    module_map[(const char*)(name)] = std::make_pair(FAAS_FIFO, this);
+    module_map.emplace_back(FAAS_FIFO, this);
 
     target.register_b_transport(this, &fifo::packet_received);
 

@@ -30,7 +30,6 @@ class recorder {
 
     int verbosity;
     std::string info, module_name, file_name;
-
     std::ofstream ofile;
 
 public:

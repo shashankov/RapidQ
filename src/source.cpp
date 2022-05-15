@@ -62,7 +62,7 @@ void source::thread_process() {
     faas_extension* ext = new faas_extension;
     trans->set_extension(ext);
 
-    ext->source_module = this->name();
+    ext->source_id = module_id;
     ext->latency_recorder = &latency_recorder;
 
     unsigned data = 0xDEADBEEF;
@@ -125,7 +125,7 @@ source::source(sc_core::sc_module_name name, double throughput,
 , latency_recorder(file_prefix, "latency", SC_MEDIUM)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source module" << std::endl;
-    module_map[(const char*)(name)] = std::make_pair(FAAS_SOURCE, this);
+    module_map.emplace_back(FAAS_SOURCE, this);
 
     generator.seed(time(NULL) + module_map.size());
 

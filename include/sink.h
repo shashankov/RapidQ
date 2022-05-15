@@ -13,6 +13,7 @@ using namespace sc_dt;
 
 #include <iostream>
 #include <random>
+#include <unordered_map>
 // using namespace std;
 
 class sink: public faas_module {
@@ -22,10 +23,13 @@ private:
     std::default_random_engine generator;
     std::exponential_distribution<double> *distribution;
 
-    unsigned long total_packets_received = 0;
+    unsigned total_packets_received = 0;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
 
+    std::unordered_map<unsigned, std::pair<unsigned, sc_core::sc_time>> latency_sum;
+
     virtual void start_of_simulation();
+    virtual void end_of_simulation();
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
 
