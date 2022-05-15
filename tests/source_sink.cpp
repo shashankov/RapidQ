@@ -4,24 +4,17 @@
 
 SC_MODULE(Top)
 {
-    source<512> *initiator;
-    socket_monitor<512> *monitor;
-    sink<512>    *memory;
-    sc_core::sc_clock *clk;
+    source *initiator;
+    socket_monitor *monitor;
+    sink    *memory;
 
     sc_core::sc_signal<bool> rst;
 
     SC_CTOR(Top) {
-        clk = new sc_core::sc_clock("clk", 4, sc_core::SC_NS);
-
         // Instantiate components
-        initiator = new source<512>("initiator", 100E9, 10000);
-        monitor   = new socket_monitor<512>("monitor");
-        memory    = new sink<512>("memory");
-        initiator->clk_in(*clk);
-        memory->clk_in(*clk);
-        initiator->rst_in(rst);
-        memory->rst_in(rst);
+        initiator = new source("initiator", 1, 10000);
+        monitor   = new socket_monitor("monitor");
+        memory    = new sink("memory", 10);
 
         // One initiator is bound directly to one target with no intervening bus
 
@@ -29,15 +22,21 @@ SC_MODULE(Top)
         initiator->socket.bind(monitor->target);
         monitor->initiator.bind(memory->socket);
     }
+
+    ~Top() {
+        delete initiator;
+        delete memory;
+        delete monitor;
+    }
 };
 
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_DEBUG);
+    sc_report_handler::set_verbosity_level(SC_FULL);
 
     Top top("top");
 
-    sc_start(sc_time(40000, SC_NS));
+    sc_start();
 
     return 0;
 }

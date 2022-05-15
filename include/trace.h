@@ -12,6 +12,8 @@ private:
     enum class cmd {
         COMMENT,
         WAITMODE,
+        SETDIR,
+        SETPREFIX,
         SETMOD,
         SETPROP,
         SETVAL,
@@ -53,3 +55,6 @@ public:
 
     trace(sc_core::sc_module_name name, const char *file_name);
 };
+
+// TODO:
+// Add ability to set file and dir name through traces

@@ -1,12 +1,25 @@
 .DEFAULT_GOAL := libfaas
 
 CC=g++
-CFLAGS=-std=c++14 -Wall -O2 -I./include 
+CFLAGS=-std=c++14 -Wall -O2 -I./include
 
 SRC=./src
 INC=./include
 BUILD=./build
 LIB=./lib
+
+DEPS=$(BUILD)/faas_module.o \
+     $(BUILD)/trace.o \
+	 $(BUILD)/recorder.o \
+	 $(BUILD)/source.o \
+	 $(BUILD)/clocked_source.o \
+	 $(BUILD)/sink.o \
+	 $(BUILD)/clocked_sink.o \
+	 $(BUILD)/socket_monitor.o \
+	 $(BUILD)/fork.o \
+	 $(BUILD)/fork_overflow.o \
+	 $(BUILD)/fork_rr.o \
+	 $(BUILD)/fifo.o
 
 $(LIB):
 	mkdir -p $(LIB)
@@ -17,7 +30,7 @@ $(BUILD):
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-libfaas: $(BUILD)/faas_module.o $(BUILD)/trace.o $(BUILD)/recorder.o | $(LIB)
+libfaas: $(DEPS) | $(LIB)
 	ar rcs $(LIB)/libfaas.a $^
 
 clean:

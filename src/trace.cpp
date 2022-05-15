@@ -75,14 +75,14 @@ void trace::trace_process() {
                 MODEL_REPORT(SC_FULL) << "Setting property name to: " << prop_name << endl;
                 break;
             }
-            case cmd::SETALL: 
+            case cmd::SETALL:
                 tmp_mod_name = strtok_r(nullptr, " \t", &saveptr);
                 tmp_prop_name = strtok_r(nullptr, " \t", &saveptr);
 
                 mod_known = true;
                 prop_known = true;
 
-            case cmd::SETVAL: 
+            case cmd::SETVAL:
                 token = strtok_r(nullptr, " \t", &saveptr);
 
             case cmd::VAL: {
@@ -96,15 +96,15 @@ void trace::trace_process() {
                 }
 
                 sc_time offset = sc_time::from_string(token);
-                
+
                 // Wait for simulation to reach the set time
                 wait_advanced(offset);
 
                 token = strtok_r(nullptr, " \t", &saveptr);
 
-                MODEL_REPORT(SC_FULL) << "Setting property: " << 
-                    tmp_prop_name << " of module: " << tmp_mod_name << " to: " << 
-                    token << endl; 
+                MODEL_REPORT(SC_FULL) << "Setting property: " <<
+                    tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
+                    token << endl;
                 faas_module::module_map[mod_name].second->set_property(prop_name, token);
 
                 break;
@@ -115,7 +115,7 @@ void trace::trace_process() {
 
                 token = strtok_r(nullptr, " \t", &saveptr);
                 loop_count = atoi(token);
-                
+
                 break;
             case cmd::END:
                 if (loop_count != 0) {
@@ -124,10 +124,10 @@ void trace::trace_process() {
                     return_line = line_number;
                 }
                 break;
-            case cmd::ERROR: 
+            case cmd::ERROR:
                 SC_REPORT_ERROR("Trace", ("Unknown trace command: " + string(token)).c_str());
                 break;
-            default: 
+            default:
                 SC_REPORT_ERROR("Trace", ("Command not implemented: " + string(token)).c_str());
                 break;
         }

@@ -1,3 +1,5 @@
+.DEFAULT_GOAL := all
+
 CC=g++
 
 LIB=../lib
@@ -8,18 +10,27 @@ WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas
 
-DEPS:=$(INC)/faas_module.h $(INC)/trace.h $(INC)/property.h $(INC)/recorder.h $(LIB)/libfaas.a
+DEPS:=$(INC)/faas_module.h \
+      $(INC)/trace.h \
+	  $(INC)/property.h \
+	  $(INC)/recorder.h \
+	  $(LIB)/libfaas.a
+
+$(LIB)/libfaas.a:
+
+clocked_source_sink: clocked_source_sink.cpp $(INC)/clocked_source.h $(INC)/clocked_sink.h $(DEPS)
+	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 source_sink: source_sink.cpp $(INC)/source.h $(INC)/sink.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
-fifo: fifo.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(DEPS)
+fifo_test: fifo_test.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
-nfpm: nfpm.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/fork_overflow.h $(INC)/fork_base.h $(DEPS)
+nfpm: nfpm.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/fork_overflow.h $(INC)/fork.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 clean:
-	rm -f source_sink fifo nfpm
+	rm -f source_sink fifo_test nfpm
 
-all: source_sink fifo nfpm
+all: clocked_source_sink source_sink fifo_test nfpm

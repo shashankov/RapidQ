@@ -34,7 +34,7 @@ recorder::~recorder() {
 
 void recorder::record_event(sc_core::sc_time time_val, std::string msg) {
     if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
-        ofile << time_val.to_seconds() << " " << msg << std::endl;
+        ofile << time_val.to_seconds() << " " << msg << "\n";
     }
 }
 
@@ -47,10 +47,28 @@ int recorder::plot(std::string ofile_name, std::list<std::string> plot_list) {
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
         recorder *rec = recorder_map[*it];
-        plot_cmd += dir + "/" + rec->file_name + " " + rec->info + " " + 
+        plot_cmd += dir + "/" + rec->file_name + " " + rec->info + " " +
             rec->module_name + " ";
     }
 
     std::cout << "Plotting " << plot_cmd << std::endl;
     return system(plot_cmd.c_str());
+}
+
+void recorder::print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats) {
+    // std::cout << "Opening file " << dir + "/" + "stats.dat" << std::endl;
+    std::ofstream avg_file((dir + "/" + "stats.dat").c_str());
+
+    if (!avg_file.is_open()) {
+        std::cerr << "Error: Failed to open file " << dir + "/" + "stats.dat" << std::endl;
+        return;
+    }
+
+    std::stringstream ss;
+    ss << "############ " << module_name << " ############\n";
+    for (auto it = stats.begin(); it != stats.end(); it++) {
+        ss << it->first << ": " << it->second << "\n";
+    }
+    avg_file << ss.str() << "\n";
+    avg_file.close();
 }

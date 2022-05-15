@@ -18,14 +18,33 @@ void faas_extension::copy_from(tlm::tlm_extension_base const &ext) {
 }
 
 std::unordered_map<std::string, std::pair<faas_module::type, faas_module*>> faas_module::module_map;
+std::vector<bool> faas_module::module_done_vec;
+unsigned faas_module::module_count = 0;
 
-faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix) 
+faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix)
     : sc_core::sc_module(name) {
 
     if (file_prefix != "") {
         this->file_prefix = file_prefix;
     } else {
         this->file_prefix = this->name();
+    }
+
+    module_id = module_count++;
+    module_done_vec.push_back(false);
+}
+
+void faas_module::set_module_done(bool done) {
+    module_done_vec[module_id] = done;
+
+    if (done) {
+        for (auto const &module_done: module_done_vec) {
+            if (!module_done) {
+                return;
+            }
+        }
+
+        sc_core::sc_stop();
     }
 }
 

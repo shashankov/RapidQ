@@ -5,37 +5,26 @@
 
 SC_MODULE(Top)
 {
-    source<512>             *initiator;
-    fifo<512>               *nfpm_fifo;
-    fifo<512>               *cpu_fifo;
-    sink<512>               *nfpm;
-    sink<512>               *cpu;
-    fork_overflow<512, 2>   *nfpm_fork;
-
-    sc_core::sc_clock *clk;
+    source             *initiator;
+    fifo               *nfpm_fifo;
+    fifo               *cpu_fifo;
+    sink               *nfpm;
+    sink               *cpu;
+    fork_overflow      *nfpm_fork;
 
     sc_core::sc_signal<bool> rst;
     sc_core::sc_signal<bool, SC_MANY_WRITERS> nfpm_full, cpu_full;
 
     SC_CTOR(Top)
     : nfpm_full("nfpm_full"), cpu_full("cpu_full") {
-        clk = new sc_core::sc_clock("clk", 4, sc_core::SC_NS);
 
         // Instantiate components
-        initiator   = new source<512>("initiator", 10E9);
-        nfpm_fifo   = new fifo<512>("nfpm_fifo", 40);
-        cpu_fifo    = new fifo<512>("cpu_fifo");
-        nfpm        = new sink<512>("nfpm", 15E9);
-        cpu         = new sink<512>("cpu", 1E9);
-        nfpm_fork   = new fork_overflow<512, 2>("nfpm_fork");
-
-        initiator->clk_in(*clk);
-        nfpm->clk_in(*clk);
-        cpu->clk_in(*clk);
-
-        initiator->rst_in(rst);
-        nfpm->rst_in(rst);
-        cpu->rst_in(rst);
+        initiator   = new source("initiator", 10E7);
+        nfpm_fifo   = new fifo("nfpm_fifo", 40);
+        cpu_fifo    = new fifo("cpu_fifo");
+        nfpm        = new sink("nfpm", 15E7);
+        cpu         = new sink("cpu", 1E7);
+        nfpm_fork   = new fork_overflow("nfpm_fork");
 
         nfpm_fifo->full(nfpm_full);
         cpu_fifo->full(cpu_full);
@@ -44,8 +33,8 @@ SC_MODULE(Top)
 
         // Bind initiator socket to target socket
         initiator->socket.bind(nfpm_fork->target);
-        nfpm_fork->initiators[0].bind(nfpm_fifo->target);
-        nfpm_fork->initiators[1].bind(cpu_fifo->target);
+        nfpm_fork->initiator.bind(nfpm_fifo->target);
+        nfpm_fork->initiator.bind(cpu_fifo->target);
         nfpm_fifo->initiator.bind(nfpm->socket);
         cpu_fifo->initiator.bind(cpu->socket);
     }

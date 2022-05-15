@@ -1,0 +1,41 @@
+#include "socket_monitor.h"
+
+std::string socket_monitor::recorder_msg(sc_time start_time, tlm::tlm_generic_payload& trans) {
+    char msg[256];
+    sprintf(msg, "%E", start_time.to_seconds());
+
+    return msg;
+}
+
+void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
+    MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
+        << " delay = " << delay << std::endl;
+
+    // Simple pass through without content modification
+    sc_time start_time = delay + sc_time_stamp();
+    initiator->b_transport(trans, delay);  // Blocking transport call
+
+    // Not checking for response validity here
+    // Responsibilty is delegated to the initiator
+
+    total_packets_sent++;
+
+    transport_recorder.record_event(sc_time_stamp() + delay, recorder_msg(start_time, trans));
+    trans.set_response_status(tlm::TLM_OK_RESPONSE);
+}
+
+socket_monitor::socket_monitor(sc_core::sc_module_name name)
+: faas_module(name)
+, transport_recorder(file_prefix, "transport", SC_FULL)
+, target("target")
+, initiator("initiator") {
+    MODEL_REPORT(SC_HIGH) << "Constructing socket monitor module" << std::endl;
+    module_map[(const char*)(name)] = std::make_pair(FAAS_MONITOR, this);
+
+    target.register_b_transport(this, &socket_monitor::packet_received);
+    set_module_done(true);
+}
+
+socket_monitor::~socket_monitor() {
+    MODEL_REPORT(SC_HIGH) << "Destructing socket monitor module" << std::endl;
+}

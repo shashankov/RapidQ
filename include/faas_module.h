@@ -9,6 +9,7 @@
 
 #include <iostream>
 #include <unordered_map>
+#include <vector>
 
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
@@ -39,10 +40,14 @@ protected:
     };
 
     static std::unordered_map<std::string, std::pair<type, faas_module*>> module_map;
+    static std::vector<bool> module_done_vec;
+    static unsigned module_count;
 
-    std::string file_prefix; 
+    unsigned module_id;
+    std::string file_prefix;
 
     virtual int set_property(std::string name, std::string value);
+    void set_module_done(bool done);
 
 public:
     faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
