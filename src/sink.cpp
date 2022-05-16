@@ -1,13 +1,23 @@
 #include "sink.h"
 #include <list>
 
-void sink::start_of_simulation() {
+void sink::create_distribution() {
     // Initialize distribution
     double p = throughput;
 
     MODEL_REPORT(SC_DEBUG) << "Setting up distribution p = " << p << std::endl;
 
-    distribution = new std::exponential_distribution<double>(p);
+    if (distribution != nullptr) {
+        delete distribution;
+    }
+
+    if (p > 0)    
+        distribution = new std::exponential_distribution<double>(p);
+}
+
+void sink::start_of_simulation() {
+    // Initialize distribution
+    create_distribution();
 }
 
 void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
@@ -18,9 +28,9 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     // Can't use PEQ since using a blocking interface
     if (next_free_time > sc_time_stamp() + delay) {
         delay = next_free_time - sc_time_stamp();
-        next_free_time += sc_core::sc_time::from_seconds((*distribution)(generator));
+        next_free_time += (throughput > 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
     } else {
-        next_free_time = sc_time_stamp() + delay + sc_core::sc_time::from_seconds((*distribution)(generator));
+        next_free_time = sc_time_stamp() + delay + (throughput > 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
     }
 
     faas_extension* ext;
@@ -53,6 +63,21 @@ void sink::end_of_simulation() {
 
     avg_stats.push_back({"latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
     recorder::print_average_stats(name(), avg_stats);
+}
+
+
+int sink::set_property(std::string name, std::string value) {
+    if (strcmp(name.c_str(), "throughput") == 0) {
+        throughput.set(atof(value.c_str()));
+
+        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
+        create_distribution();
+    } else {
+        SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
+        return -1;
+    }
+
+    return 0;
 }
 
 sink::sink(sc_module_name name, double throughput)

@@ -33,10 +33,12 @@ protected:
     enum type {
         FAAS_SOURCE,
         FAAS_SINK,
+        FAAS_SERVER,
         FAAS_FIFO,
         FAAS_MONITOR,
         FAAS_FORK_OVERFLOW,
-        FAAS_FORK_RR
+        FAAS_FORK_RR,
+        FAAS_FORK_DD
     };
 
     static std::unordered_map<std::string, unsigned> module_name_map;

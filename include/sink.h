@@ -28,6 +28,9 @@ private:
 
     std::unordered_map<unsigned, std::pair<unsigned, sc_core::sc_time>> latency_sum;
 
+    void create_distribution();
+    int set_property(std::string name, std::string value);
+
     virtual void start_of_simulation();
     virtual void end_of_simulation();
 

@@ -1,5 +1,3 @@
-.DEFAULT_GOAL := libfaas
-
 CC=g++
 CFLAGS=-std=c++14 -Wall -O2 -I./include
 
@@ -19,7 +17,11 @@ DEPS=$(BUILD)/faas_module.o \
 	 $(BUILD)/fork.o \
 	 $(BUILD)/fork_overflow.o \
 	 $(BUILD)/fork_rr.o \
-	 $(BUILD)/fifo.o
+	 $(BUILD)/fork_dd.o \
+	 $(BUILD)/fifo.o \
+	 $(BUILD)/server.o
+
+.DEFAULT_GOAL := $(LIB)/libfaas.a
 
 $(LIB):
 	mkdir -p $(LIB)
@@ -30,8 +32,8 @@ $(BUILD):
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-libfaas: $(DEPS) | $(LIB)
-	ar rcs $(LIB)/libfaas.a $^
+$(LIB)/libfaas.a: $(DEPS) | $(LIB)
+	ar rcs $@ $^
 
 clean:
 	rm -f $(BUILD)/*.o $(LIB)/libfaas.a

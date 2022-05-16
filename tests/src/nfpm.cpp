@@ -38,11 +38,20 @@ SC_MODULE(Top)
         nfpm_fifo->initiator.bind(nfpm->socket);
         cpu_fifo->initiator.bind(cpu->socket);
     }
+
+    ~Top() {
+        delete initiator;
+        delete nfpm_fifo;
+        delete cpu_fifo;
+        delete nfpm;
+        delete cpu;
+        delete nfpm_fork;
+    }
 };
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    recorder::set_output_dir("./nfpm_out");
+    recorder::set_output_dir("./outputs/nfpm_out");
 
     Top top("top");
     trace t("src_trace", "src.tr");
@@ -52,6 +61,7 @@ int sc_main(int argc, char* argv[]) {
     } else {
         sc_start(sc_time(10, SC_US));
     }
+    sc_stop();
 
     recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.nfpm_fifo_occupancy"});
     recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});
