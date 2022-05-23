@@ -27,13 +27,19 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     if (transaction_in_progress) {
         wait(transaction_done);
     }
-    delay = sc_time_stamp() - current_time;
+    delay = current_time - sc_time_stamp();
 
-    // Copy the transaction to the FIFO
-    current_transaction = new tlm::tlm_generic_payload;
-    unsigned char* data_copy = new unsigned char[trans.get_data_length()];
-    current_transaction->set_data_ptr(data_copy);
-    current_transaction->deep_copy_from(trans);
+    // Copy the transaction to be sent
+    if (trans.has_mm()) {
+        current_transaction = &trans;
+        current_transaction->acquire();
+        // std::cout << "Recv: " << current_transaction->get_ref_count() << std::endl;
+    } else {
+        current_transaction = new tlm::tlm_generic_payload;
+        unsigned char* data_copy = new unsigned char[trans.get_data_length()];
+        current_transaction->set_data_ptr(data_copy);
+        current_transaction->deep_copy_from(trans);
+    }
 
     // PROBABLE BUG: What happens when multiple packets arrive out of order?
     // Can't use PEQ since using a blocking interface
@@ -55,13 +61,21 @@ void server::send_process() {
 
         transaction_in_progress = true;
         sc_core::sc_time delay = next_free_time - sc_time_stamp();
+
+        current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
         initiator->b_transport(*current_transaction, delay);
 
         next_free_time = sc_time_stamp() + delay;
 
         transaction_in_progress = false;
-        delete current_transaction->get_data_ptr();
-        delete current_transaction;
+
+        if (current_transaction->has_mm()) {
+            current_transaction->release();
+            // std::cout << "Send: " << current_transaction->get_ref_count() << std::endl;
+        } else {
+            delete current_transaction->get_data_ptr();
+            delete current_transaction;
+        }
         current_transaction = nullptr;
         
         transaction_done.notify();
@@ -72,6 +86,15 @@ void server::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"throughput", std::to_string(total_packets_received/next_free_time.to_seconds())}
     });
+
+    if (current_transaction) {
+        if (current_transaction->has_mm()) {
+            current_transaction->release();
+        } else {
+            delete current_transaction->get_data_ptr();
+            delete current_transaction;
+        }
+    }
 }
 
 

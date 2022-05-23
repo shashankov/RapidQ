@@ -1,5 +1,45 @@
 #include "faas_module.h"
 
+tlm::tlm_generic_payload* faas_mm_interface::malloc() {
+    if (trans_pool.empty()) {
+        tlm::tlm_generic_payload* new_trans = new tlm::tlm_generic_payload;
+        new_trans->set_mm(this);
+
+        faas_extension* new_ext = new faas_extension;
+        new_trans->set_extension(new_ext);
+
+        trans_pool.push(new_trans);
+    }
+
+    tlm::tlm_generic_payload* trans = trans_pool.front();
+    trans->acquire();
+
+    trans_pool.pop();
+
+    return trans;
+}
+
+void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
+    if (trans->get_data_ptr()) {
+        delete[] trans->get_data_ptr();
+    }
+    trans->reset();
+    trans_pool.push(trans);
+}
+
+faas_mm_interface::faas_mm_interface() {}
+
+faas_mm_interface::~faas_mm_interface() {
+    std::cout << "Destructing memory manager with max pool size: " << trans_pool.size() << std::endl;
+    while(!trans_pool.empty()) {
+        tlm::tlm_generic_payload* trans = trans_pool.front();
+        trans->free_all_extensions();
+        delete trans;
+
+        trans_pool.pop();
+    }
+}
+
 tlm::tlm_extension_base* faas_extension::clone() const {
     faas_extension* ext = new faas_extension(this->transaction_id);
     ext->source_id = this->source_id;
@@ -17,6 +57,7 @@ void faas_extension::copy_from(tlm::tlm_extension_base const &ext) {
     this->transaction_id = other.transaction_id;
 }
 
+faas_mm_interface faas_module::mm;
 std::unordered_map<std::string, unsigned> faas_module::module_name_map;
 std::vector<std::pair<faas_module::type, faas_module*>> faas_module::module_map;
 std::vector<bool> faas_module::module_done_vec;
@@ -47,6 +88,7 @@ void faas_module::set_module_done(bool done) {
             }
         }
 
+        MODEL_REPORT(sc_core::SC_LOW) << "All modules are done" << std::endl;
         sc_core::sc_stop();
     }
 }

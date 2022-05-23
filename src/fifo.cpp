@@ -15,10 +15,16 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     }
 
     // Copy the transaction to the FIFO
-    tlm::tlm_generic_payload* trans_copy = new tlm::tlm_generic_payload;
-    unsigned char* data_copy = new unsigned char[trans.get_data_length()];
-    trans_copy->set_data_ptr(data_copy);
-    trans_copy->deep_copy_from(trans);
+    tlm::tlm_generic_payload* trans_copy;
+    if (trans.has_mm()) {
+        trans_copy = &trans;
+        trans_copy->acquire();
+    } else {
+        trans_copy = new tlm::tlm_generic_payload;
+        unsigned char* data_copy = new unsigned char[trans.get_data_length()];
+        trans_copy->set_data_ptr(data_copy);
+        trans_copy->deep_copy_from(trans);
+    }
 
     unsigned fifo_size = pkt_fifo.size();
     queue_mutex.lock();
@@ -56,8 +62,9 @@ void fifo::send_process() {
             sc_time delay = SC_ZERO_TIME;
 
             tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
+            curr_pkt->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
-
+            
             MODEL_REPORT(SC_DEBUG) << "Send trans = { data = " << std::hex <<
                 *(reinterpret_cast<unsigned *>(pkt_fifo.front()->get_data_ptr()))
                 << " }" << " delay = " << delay << " capacity = "
@@ -67,9 +74,13 @@ void fifo::send_process() {
             // correct calculation of occupancy of FIFO
             wait(delay);
 
-            // Delete the transaction pointer
-            delete curr_pkt->get_data_ptr();
-            delete curr_pkt;
+            if (!curr_pkt->has_mm()) {
+                // Delete the transaction pointer
+                delete curr_pkt->get_data_ptr();
+                delete curr_pkt;
+            } else {
+                curr_pkt->release();
+            }
 
             unsigned fifo_size = pkt_fifo.size();
             queue_mutex.lock();
@@ -98,7 +109,18 @@ void fifo::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"occupancy", std::to_string(occupancy_area/sc_time_stamp().to_seconds())},
     });
-    std::cout << occupancy_area << std::endl;
+
+    while(!pkt_fifo.empty()) {
+        tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
+        if (!curr_pkt->has_mm()) {
+            // Delete the transaction pointer
+            delete curr_pkt->get_data_ptr();
+            delete curr_pkt;
+        } else {
+            curr_pkt->release();
+        }
+        pkt_fifo.pop();
+    }
 }
 
 fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)

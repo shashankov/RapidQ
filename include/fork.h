@@ -28,6 +28,6 @@ public:
     fork(sc_core::sc_module_name name, unsigned num_sockets = 2);
 
     tlm_utils::simple_target_socket<fork> target;
-    tlm_utils::multi_passthrough_initiator_socket<fork> initiator;
+    tlm_utils::multi_passthrough_initiator_socket<fork> initiators;
     sc_core::sc_in<bool>* blocked_sockets;
 };

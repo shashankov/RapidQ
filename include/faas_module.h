@@ -2,6 +2,7 @@
 
 #include "systemc"
 #include "tlm.h"
+#include "tlm_utils/peq_with_get.h"
 
 #include "property.h"
 #include "recorder.h"
@@ -10,6 +11,17 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
+#include <queue>
+
+class faas_mm_interface: public tlm::tlm_mm_interface {
+    std::queue<tlm::tlm_generic_payload*> trans_pool;
+public:
+    tlm::tlm_generic_payload* malloc();
+    void free(tlm::tlm_generic_payload* trans);
+
+    faas_mm_interface();
+    ~faas_mm_interface();
+};
 
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
@@ -36,10 +48,13 @@ protected:
         FAAS_SERVER,
         FAAS_FIFO,
         FAAS_MONITOR,
+        FAAS_MERGE,
         FAAS_FORK_OVERFLOW,
         FAAS_FORK_RR,
         FAAS_FORK_DD
     };
+
+    static faas_mm_interface mm;
 
     static std::unordered_map<std::string, unsigned> module_name_map;
     static std::vector<std::pair<type, faas_module*>> module_map;

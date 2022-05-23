@@ -7,7 +7,7 @@ unsigned fork_dd::get_socket() {
 
 void fork_dd::create_distribution() {
     std::list<float> &probabilities_list = probabilities;
-    if (probabilities_list.size() != initiator.size()) {
+    if (probabilities_list.size() != initiators.size()) {
         SC_REPORT_ERROR("fork_dd", "probabilities must have the same size as the number of sockets");
     }
 

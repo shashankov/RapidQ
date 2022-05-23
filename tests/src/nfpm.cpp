@@ -33,8 +33,8 @@ SC_MODULE(Top)
 
         // Bind initiator socket to target socket
         initiator->socket.bind(nfpm_fork->target);
-        nfpm_fork->initiator.bind(nfpm_fifo->target);
-        nfpm_fork->initiator.bind(cpu_fifo->target);
+        nfpm_fork->initiators.bind(nfpm_fifo->target);
+        nfpm_fork->initiators.bind(cpu_fifo->target);
         nfpm_fifo->initiator.bind(nfpm->socket);
         cpu_fifo->initiator.bind(cpu->socket);
     }

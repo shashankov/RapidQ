@@ -10,6 +10,7 @@ DEPS=$(BUILD)/faas_module.o \
      $(BUILD)/trace.o \
 	 $(BUILD)/recorder.o \
 	 $(BUILD)/source.o \
+	 $(BUILD)/source_mm.o \
 	 $(BUILD)/clocked_source.o \
 	 $(BUILD)/sink.o \
 	 $(BUILD)/clocked_sink.o \
@@ -19,6 +20,7 @@ DEPS=$(BUILD)/faas_module.o \
 	 $(BUILD)/fork_rr.o \
 	 $(BUILD)/fork_dd.o \
 	 $(BUILD)/fifo.o \
+	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o
 
 .DEFAULT_GOAL := $(LIB)/libfaas.a

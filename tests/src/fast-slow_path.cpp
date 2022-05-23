@@ -19,7 +19,7 @@ SC_MODULE(Top)
     : fast_full("fast_full"), slow_full("slow_full") {
 
         // Instantiate components
-        initiator   = new source("initiator", 4);
+        initiator   = new source("initiator", 4, 1E6);
         fast_fifo   = new fifo("fast_fifo", -1);
         slow_fifo   = new fifo("slow_fifo", -1);
         fast_server = new sink("fast", 4);
@@ -33,8 +33,8 @@ SC_MODULE(Top)
 
         // Bind initiator socket to target socket
         initiator->socket.bind(split_fork->target);
-        split_fork->initiator.bind(fast_fifo->target);
-        split_fork->initiator.bind(slow_fifo->target);
+        split_fork->initiators.bind(fast_fifo->target);
+        split_fork->initiators.bind(slow_fifo->target);
         fast_fifo->initiator.bind(fast_server->socket);
         slow_fifo->initiator.bind(slow_server->socket);
     }

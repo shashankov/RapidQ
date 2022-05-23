@@ -13,7 +13,7 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         MODEL_REPORT(SC_FULL) << "Sending transaction to target id " <<
             std::hex << socket << std::endl;
     }
-    initiator[socket]->b_transport(trans, delay);  // Blocking transport call
+    initiators[socket]->b_transport(trans, delay);  // Blocking transport call
     total_packets_sent[socket]++;
 
     // Not checking for response validity here
@@ -24,7 +24,7 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 fork::fork(sc_core::sc_module_name name, unsigned num_sockets)
 : faas_module(name)
 , target("target")
-, initiator("initiator") {
+, initiators("initiators") {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];
     total_packets_sent = new unsigned long[num_sockets];
 

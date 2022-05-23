@@ -2,14 +2,14 @@
 
 unsigned fork_overflow::get_socket() {
     while(true) {
-        for (unsigned i = 0; i < initiator.size(); i++) {
+        for (unsigned i = 0; i < initiators.size(); i++) {
             if (this->blocked_sockets[i].read() == false) {
                 return i;
             }
         }
 
         sc_event_or_list unblock_events;
-        for (unsigned i = 0; i < initiator.size(); i++) {
+        for (unsigned i = 0; i < initiators.size(); i++) {
             unblock_events |= this->blocked_sockets[i].negedge_event();
         }
         wait(unblock_events);

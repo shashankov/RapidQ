@@ -5,15 +5,15 @@ unsigned fork_rr::get_socket() {
         unsigned i = curr_id;
         do {
             if (this->blocked_sockets[i].read() == false) {
-                curr_id = (i + 1) % initiator.size();
+                curr_id = (i + 1) % initiators.size();
                 return i;
             }
 
-            i = (i + 1) % initiator.size();
+            i = (i + 1) % initiators.size();
         } while (i != curr_id); // Loop until we find a socket that is not blocked
 
         sc_event_or_list unblock_events;
-        for (unsigned i = 0; i < initiator.size(); i++) {
+        for (unsigned i = 0; i < initiators.size(); i++) {
             unblock_events |= this->blocked_sockets[i].negedge_event();
         }
         wait(unblock_events);

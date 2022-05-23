@@ -1,38 +1,47 @@
 #include "sink.h"
 #include "fifo.h"
-#include "source.h"
+#include "source_mm.h"
 #include "server.h"
 #include "socket_monitor.h"
 
 SC_MODULE(Top)
 {
-    source *initiator;
-    fifo   *fifo_inst;
-    server *processor;
-    sink   *target;
+    source_mm   *initiator;
+    fifo        *fifo_1;
+    server      *processor_1;
+    fifo        *fifo_2;
+    server      *processor_2;
+    sink        *target;
 
-    sc_core::sc_signal<bool> full;
+    sc_core::sc_signal<bool> full_1, full_2;
 
     SC_CTOR(Top) {
 
         // Instantiate components
-        initiator   = new source("initiator", 1, -1, 100);
-        fifo_inst   = new fifo("fifo");
-        processor   = new server("server", 2);
+        initiator   = new source_mm("initiator", 1, -1, 100000);
+        fifo_1      = new fifo("fifo_1");
+        processor_1 = new server("server_1", 1.1);
+        fifo_2      = new fifo("fifo_2");
+        processor_2 = new server("server_2", 1.1);
         target      = new sink("target", -1);
 
-        fifo_inst->full(full);
+        fifo_1->full(full_1);
+        fifo_2->full(full_2);
 
         // Bind initiator socket to target socket
-        initiator->socket.bind(fifo_inst->target);
-        fifo_inst->initiator.bind(processor->target);
-        processor->initiator.bind(target->socket);
+        initiator->socket.bind(fifo_1->target);
+        fifo_1->initiator.bind(processor_1->target);
+        processor_1->initiator.bind(fifo_2->target);
+        fifo_2->initiator.bind(processor_2->target);
+        processor_2->initiator.bind(target->socket);
     }
 
     ~Top() {
         delete initiator;
-        delete fifo_inst;
-        delete processor;
+        delete fifo_1;
+        delete processor_1;
+        delete fifo_2;
+        delete processor_2;
         delete target;
     }
 };
@@ -51,9 +60,9 @@ int sc_main(int argc, char* argv[]) {
     }
     sc_stop();
 
-    recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
-    recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
-    recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
+    // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
+    // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
+    // recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
 
     return 0;
 }
