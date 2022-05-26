@@ -94,7 +94,7 @@ void clocked_source::thread_process() {
         ext->transaction_id++;
 
         MODEL_REPORT(SC_DEBUG) << "trans = { " << std::hex << i
-            << " } , data = " << std::hex << data << " delay = " << delay << std::endl;
+            << " } delay = " << delay << std::endl;
 
         socket->b_transport(*trans, delay);  // Blocking transport call
 

@@ -46,6 +46,7 @@ protected:
         FAAS_SOURCE,
         FAAS_SINK,
         FAAS_SERVER,
+        FAAS_PARALLEL_SERVER,
         FAAS_FIFO,
         FAAS_MONITOR,
         FAAS_MERGE,

@@ -19,8 +19,7 @@ void server::start_of_simulation() {
 }
 
 void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
-        << " delay = " << delay << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
     // Need to wait for previous transaction to complete
     sc_core::sc_time current_time = sc_time_stamp() + delay;

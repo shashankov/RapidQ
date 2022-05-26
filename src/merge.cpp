@@ -1,8 +1,7 @@
 #include "merge.h"
 
 void merge::packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
-        << " delay = " << delay << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
     // Need to wait to allow for synchronization 
     wait(delay);

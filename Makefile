@@ -21,7 +21,8 @@ DEPS=$(BUILD)/faas_module.o \
 	 $(BUILD)/fork_dd.o \
 	 $(BUILD)/fifo.o \
 	 $(BUILD)/merge.o \
-	 $(BUILD)/server.o
+	 $(BUILD)/server.o \
+	 $(BUILD)/parallel_server.o
 
 .DEFAULT_GOAL := $(LIB)/libfaas.a
 

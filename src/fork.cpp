@@ -1,8 +1,7 @@
 #include "fork.h"
 
 void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
-        << " delay = " << delay << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
     wait(delay);
     delay = SC_ZERO_TIME;

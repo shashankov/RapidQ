@@ -37,6 +37,9 @@ $(BUILD)/fifo_mm_test: $(SRC)/fifo_mm_test.cpp $(DEPS)
 $(BUILD)/server_test: $(SRC)/server_test.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/server.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
+$(BUILD)/parallel_server_test: $(SRC)/parallel_server_test.cpp $(DEPS)
+	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
+
 $(BUILD)/merge_test: $(SRC)/merge_test.cpp $(INC)/fifo.h $(INC)/source.h $(INC)/sink.h $(INC)/merge.h $(DEPS)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
@@ -59,5 +62,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/nfpm \
 	 $(BUILD)/fast-slow_path \
 	 $(BUILD)/server_test \
+	 $(BUILD)/parallel_server_test \
 	 $(BUILD)/merge_test \
 	 $(BUILD)/pigasus_arch_simple

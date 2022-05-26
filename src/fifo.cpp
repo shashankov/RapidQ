@@ -1,8 +1,7 @@
 #include "fifo.h"
 
 void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "Receive trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
-        << " } delay = " << delay << " capacity = " << pkt_fifo.size() << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "Receive trans delay = " << delay << " capacity = " << pkt_fifo.size() << std::endl;
 
     // FIFO needs synchronization to reorder packets
     // Using blocking transactions a wait becomes necessary
@@ -65,9 +64,7 @@ void fifo::send_process() {
             curr_pkt->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
             
-            MODEL_REPORT(SC_DEBUG) << "Send trans = { data = " << std::hex <<
-                *(reinterpret_cast<unsigned *>(pkt_fifo.front()->get_data_ptr()))
-                << " }" << " delay = " << delay << " capacity = "
+            MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << " capacity = "
                 << pkt_fifo.size() << std::endl;
 
             // Synchronize for packet pop from FIFO necessary for

@@ -16,8 +16,7 @@ void clocked_sink::start_of_simulation() {
 }
 
 void clocked_sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "trans = { data = " << std::hex << *(reinterpret_cast<int*>(trans.get_data_ptr()))
-        << " delay = " << delay << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
     // PROBABLE BUG: What happens when multiple packets arrive out of order?
     // Can't use PEQ since using a blocking interface
