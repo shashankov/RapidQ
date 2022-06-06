@@ -1,5 +1,6 @@
 #include "recorder.h"
 #include <sys/stat.h>
+#include <cstring>
 #include <cstdlib>
 
 std::string recorder::dir = ".";
@@ -15,8 +16,11 @@ recorder::recorder(std::string module_name, std::string info, int verbosity)
 
     struct stat st;
     if (stat(dir.c_str(), &st) == -1) {
-        mkdir(dir.c_str(), 0700);
-        std::cout << "Created directory " << dir << std::endl;
+        int status = system(("mkdir -p " + dir).c_str()); // Creating a directory
+        if (status == -1)
+            std::cerr << "Error : " << strerror(errno) << std::endl;
+        else
+            std::cout << "Created directory " << dir << std::endl;
     }
 
     ofile.open((dir + "/" + file_name).c_str());

@@ -32,7 +32,6 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     if (trans.has_mm()) {
         current_transaction = &trans;
         current_transaction->acquire();
-        // std::cout << "Recv: " << current_transaction->get_ref_count() << std::endl;
     } else {
         current_transaction = new tlm::tlm_generic_payload;
         unsigned char* data_copy = new unsigned char[trans.get_data_length()];
@@ -70,7 +69,6 @@ void server::send_process() {
 
         if (current_transaction->has_mm()) {
             current_transaction->release();
-            // std::cout << "Send: " << current_transaction->get_ref_count() << std::endl;
         } else {
             delete current_transaction->get_data_ptr();
             delete current_transaction;
