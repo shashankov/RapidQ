@@ -10,6 +10,8 @@ Run `make all` in the top level directory
 
 Run `make all` in the tests directory
 
+Build a specific test using `make build/<test_name>`
+
 ### Running the tests
 
 All executables are located in the `tests/build` directory

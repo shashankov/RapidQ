@@ -1,0 +1,5 @@
+@0000000000000000 ps:        top.initiator: Constructing source_mm module
+@0000000000000000 ps:             top.fifo: Constructing fifo module
+@0000000000000000 ps:           top.target: Constructing sink module
+@0000000000000000 ps:           fifo_trace: Constructing trace module
+Token: 

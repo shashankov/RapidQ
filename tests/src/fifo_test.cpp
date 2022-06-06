@@ -1,7 +1,6 @@
 #include "sink.h"
 #include "fifo.h"
 #include "source.h"
-#include "socket_monitor.h"
 
 SC_MODULE(Top)
 {
@@ -38,13 +37,12 @@ int sc_main(int argc, char* argv[]) {
     recorder::set_output_dir("./outputs/fifo_out");
 
     Top top("top");
-    // trace t("src_trace", "src.tr");
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
-    } else {
-        sc_start(sc_time(10000, SC_SEC));
+        trace t("fifo_trace", argv[1]);
     }
+
+    sc_start(sc_time(10000, SC_SEC));
     sc_stop();
 
     recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});

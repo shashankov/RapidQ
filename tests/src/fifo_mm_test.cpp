@@ -1,7 +1,6 @@
 #include "sink.h"
 #include "fifo.h"
 #include "source_mm.h"
-#include "socket_monitor.h"
 
 SC_MODULE(Top)
 {
@@ -34,22 +33,22 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_MEDIUM);
+    sc_report_handler::set_verbosity_level(SC_FULL);
     recorder::set_output_dir("./outputs/fifo_mm_out");
 
     Top top("top");
-    // trace t("src_trace", "src.tr");
 
-    if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
-    } else {
-        sc_start(sc_time(10000, SC_SEC));
-    }
+    char tracefile[256] = "traces/fifo.tr";
+    if (argc == 2)
+        strcpy(tracefile, argv[1]);
+    trace t("fifo_trace", tracefile);
+
+    sc_start(sc_time(10000, SC_SEC));
     sc_stop();
 
-    recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
-    recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
-    recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
+    // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
+    // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
+    // recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
 
     return 0;
 }

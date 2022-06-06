@@ -11,6 +11,7 @@ trace::cmd trace::parse_command(const char* token) {
     if (isdigit(token[0])) return cmd::VAL;
     if (strcmp(token, "setmod") == 0) return cmd::SETMOD;
     if (strcmp(token, "setprop") == 0) return cmd::SETPROP;
+    if (strcmp(token, "setall") == 0) return cmd::SETALL;
     if (strcmp(token, "setval") == 0) return cmd::SETVAL;
     if (strcmp(token, "repeat") == 0) return cmd::REPEAT;
     if (strcmp(token, "end") == 0) return cmd::END;
@@ -65,25 +66,54 @@ void trace::trace_process() {
                 break;
             case cmd::SETMOD: {
                 mod_name = strtok_r(nullptr, " \t", &saveptr);
-                mod_set = true;
                 MODEL_REPORT(SC_FULL) << "Setting model name to: " << mod_name << endl;
+                if (faas_module::module_name_map.find(mod_name) == faas_module::module_name_map.end()) {
+                    MODEL_REPORT(SC_FULL) << "Unknown module name: " << mod_name << endl;
+                    mod_set = false;
+                } else {
+                    mod_set = true;
+                }
                 break;
             }
+
             case cmd::SETPROP: {
                 prop_name = strtok_r(nullptr, " \t", &saveptr);
                 prop_set = true;
                 MODEL_REPORT(SC_FULL) << "Setting property name to: " << prop_name << endl;
                 break;
             }
+
             case cmd::SETALL:
                 tmp_mod_name = strtok_r(nullptr, " \t", &saveptr);
+                if (faas_module::module_name_map.find(tmp_mod_name) == faas_module::module_name_map.end()) {
+                    MODEL_REPORT(SC_FULL) << "Unknown module name: " << tmp_mod_name << endl;
+                    mod_known = false;
+                } else {
+                    mod_known = true;
+                }
                 tmp_prop_name = strtok_r(nullptr, " \t", &saveptr);
 
-                mod_known = true;
                 prop_known = true;
 
-            case cmd::SETVAL:
+            case cmd::SETVAL: {
+                if (!mod_known) {
+                    MODEL_REPORT(SC_FULL) << "Model name not set" << endl;
+                    break;
+                }
+                if (!prop_known) {
+                    MODEL_REPORT(SC_FULL) << "Property name not set" << endl;
+                    break;
+                }
+                
                 token = strtok_r(nullptr, " \t", &saveptr);
+
+                MODEL_REPORT(SC_FULL) << "Setting property: " <<
+                    tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
+                    token << endl;
+                faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
+
+                break;
+            }
 
             case cmd::VAL: {
                 if (!mod_known) {
@@ -105,10 +135,11 @@ void trace::trace_process() {
                 MODEL_REPORT(SC_FULL) << "Setting property: " <<
                     tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                     token << endl;
-                faas_module::module_map[faas_module::module_name_map[mod_name]].second->set_property(prop_name, token);
+                faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
 
                 break;
             }
+
             case cmd::REPEAT:
                 return_pos = file.tellg();
                 return_line = line_number;
@@ -137,13 +168,15 @@ void trace::trace_process() {
 trace::trace(sc_core::sc_module_name name, const char *file_name)
 : sc_core::sc_module(name),
   file(file_name) {
-    SC_THREAD(trace_process);
+    MODEL_REPORT(SC_MEDIUM) << "Constructing trace module: " << file_name << std::endl;
 
     // Check if file is open
     if (!file.is_open()) {
         MODEL_REPORT(SC_ERROR) << "Could not open trace file: " << file_name << endl;
         exit(-1);
     }
+
+    SC_THREAD(trace_process);
 
     generator.seed(time(NULL));
 }
