@@ -21,7 +21,10 @@ DEPS:=$(INC)/faas_module.h \
 $(LIB)/libfaas.a:
 	make -C ..
 
-$(BUILD)/%: $(SRC)/%.cpp $(DEPS)
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/%: $(SRC)/%.cpp $(DEPS) | $(BUILD)
 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 # $(BUILD)/source_sink: $(SRC)/source_sink.cpp $(DEPS)
