@@ -11,5 +11,5 @@ private:
 public:
     SC_HAS_PROCESS(fork_rr);
 
-    fork_rr(sc_core::sc_module_name name);
+    fork_rr(sc_core::sc_module_name name, unsigned num_sockets = 2);
 };

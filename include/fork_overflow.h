@@ -9,5 +9,5 @@ private:
 public:
     SC_HAS_PROCESS(fork_overflow);
 
-    fork_overflow(sc_core::sc_module_name name);
+    fork_overflow(sc_core::sc_module_name name, unsigned num_sockets = 2);
 };

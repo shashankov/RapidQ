@@ -26,7 +26,6 @@ private:
     std::exponential_distribution<double> *distribution;
 
     unsigned total_packets_received = 0;
-    sc_core::sc_time next_free_time = SC_ZERO_TIME;
 
     tlm::tlm_generic_payload* current_transaction = nullptr;
     bool transaction_in_progress = false;
@@ -50,4 +49,6 @@ public:
 
     tlm_utils::simple_target_socket<server> target;
     tlm_utils::simple_initiator_socket<server> initiator;
+
+    sc_port<sc_signal_inout_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
 };

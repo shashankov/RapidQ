@@ -21,12 +21,13 @@ void server::start_of_simulation() {
 void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
+    wait(delay);
+    delay = SC_ZERO_TIME;
+
     // Need to wait for previous transaction to complete
-    sc_core::sc_time current_time = sc_time_stamp() + delay;
     if (transaction_in_progress) {
         wait(transaction_done);
     }
-    delay = current_time - sc_time_stamp();
 
     // Copy the transaction to be sent
     if (trans.has_mm()) {
@@ -39,17 +40,18 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         current_transaction->deep_copy_from(trans);
     }
 
-    // PROBABLE BUG: What happens when multiple packets arrive out of order?
-    // Can't use PEQ since using a blocking interface
-    if (next_free_time > sc_time_stamp() + delay) {
-        delay = next_free_time - sc_time_stamp();
-        next_free_time += sc_core::sc_time::from_seconds((*distribution)(generator));
-    } else {
-        next_free_time = sc_time_stamp() + delay + sc_core::sc_time::from_seconds((*distribution)(generator));
-    }
+    // if (next_free_time > sc_time_stamp() + delay) {
+    //     delay = next_free_time - sc_time_stamp();
+    //     next_free_time += sc_core::sc_time::from_seconds((*distribution)(generator));
+    // } else {
+    //     next_free_time = sc_time_stamp() + delay + sc_core::sc_time::from_seconds((*distribution)(generator));
+    // }
 
     total_packets_received++;
-    transaction_ready.notify();
+    transaction_in_progress = true;
+    if (busy.bind_count() != 0) busy->write(true);
+
+    transaction_ready.notify(sc_core::sc_time::from_seconds((*distribution)(generator)));
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
 
@@ -57,14 +59,14 @@ void server::send_process() {
     while (true) {
         wait();
 
-        transaction_in_progress = true;
-        sc_core::sc_time delay = next_free_time - sc_time_stamp();
+        sc_time delay = SC_ZERO_TIME;
 
         current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
         initiator->b_transport(*current_transaction, delay);
 
-        next_free_time = sc_time_stamp() + delay;
+        wait(delay);
 
+        if (busy.bind_count() != 0) busy->write(false);
         transaction_in_progress = false;
 
         if (current_transaction->has_mm()) {
@@ -81,7 +83,7 @@ void server::send_process() {
 
 void server::end_of_simulation() {
     recorder::print_average_stats(name(), {
-        {"throughput", std::to_string(total_packets_received/next_free_time.to_seconds())}
+        {"throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())}
     });
 
     if (current_transaction) {
@@ -113,7 +115,8 @@ server::server(sc_module_name name, double throughput)
 : faas_module(name)
 , throughput("throughput", throughput, file_prefix)
 , target("target")
-, initiator("initiator") {
+, initiator("initiator")
+, busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
     module_map.emplace_back(FAAS_SERVER, this);
 

@@ -20,8 +20,8 @@ unsigned fork_rr::get_socket() {
     }
 }
 
-fork_rr::fork_rr(sc_core::sc_module_name name)
-: fork(name) {
+fork_rr::fork_rr(sc_core::sc_module_name name, unsigned num_sockets)
+: fork(name, num_sockets) {
     MODEL_REPORT(SC_HIGH) << "Constructing fork round-robin module" << std::endl;
     faas_module::module_map.emplace_back(faas_module::type::FAAS_FORK_RR, this);
 

@@ -18,7 +18,7 @@ SC_MODULE(Top)
     SC_CTOR(Top) {
 
         // Instantiate components
-        initiator   = new source_mm("initiator", 3.9, -1, 100000);
+        initiator   = new source_mm("initiator", 2, -1, 100000);
         fifo_1      = new fifo("fifo_1");
         processor_1 = new server("server_1", 4);
         fifo_2      = new fifo("fifo_2");
