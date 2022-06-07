@@ -44,6 +44,7 @@ private:
 protected:
     enum type {
         FAAS_SOURCE,
+        FAAS_CLOSED_SOURCE,
         FAAS_SINK,
         FAAS_SERVER,
         FAAS_PARALLEL_SERVER,

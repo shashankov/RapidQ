@@ -11,6 +11,7 @@ DEPS=$(BUILD)/faas_module.o \
 	 $(BUILD)/recorder.o \
 	 $(BUILD)/source.o \
 	 $(BUILD)/source_mm.o \
+	 $(BUILD)/closed_sys_source.o \
 	 $(BUILD)/clocked_source.o \
 	 $(BUILD)/sink.o \
 	 $(BUILD)/clocked_sink.o \

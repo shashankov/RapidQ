@@ -1,0 +1,145 @@
+#include "closed_sys_source.h"
+#include <algorithm>
+
+void closed_sys_source::update_packets_sent(sc_time curr_time, sc_time delay) {
+    total_packets_sent++;
+
+    delay_log.push_back(delay);
+    if (delay_log.size() >= avg_window) {
+        delay_log.pop_front();
+
+        std::stringstream ss;
+        ss << ((double) avg_window /
+            std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds());
+        throughput_recorder.record_event(curr_time, ss.str());
+
+        // delay_log.clear();
+    }
+
+    current_time = curr_time;
+}
+
+void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
+    MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
+        
+    faas_extension* ext;
+    trans.get_extension(ext);
+    if (ext) {
+        char msg[256];
+        sprintf(msg, "%e %s %d", (sc_time_stamp() + delay -
+            ext->birth_time).to_seconds(), this->name(),
+            ext->transaction_id);
+        // ext->latency_recorder->record_event(ext->birth_time, msg);
+        ext->latency_recorder->record_event(sc_time_stamp() + delay, msg);
+        latency_sum += (sc_time_stamp() + delay - ext->birth_time);
+    }
+
+    active_packets--;
+    not_empty.notify(delay);
+
+    total_packets_received++;
+    trans.set_response_status(tlm::TLM_OK_RESPONSE);
+}
+
+void closed_sys_source::end_of_simulation() {
+    recorder::print_average_stats(name(), {
+        {"send throughput", std::to_string(total_packets_sent/sc_time_stamp().to_seconds())},
+        {"recv throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())},
+        {"latency", std::to_string(latency_sum.to_seconds()/total_packets_received)}
+    });
+}
+
+int closed_sys_source::set_property(std::string name, std::string value) {
+    if (strcmp(name.c_str(), "mpl") == 0) {
+        mpl.set(atof(value.c_str()));
+
+        MODEL_REPORT(SC_HIGH) << "Setting MPL to " << mpl << std::endl;
+    } else {
+        SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
+        return -1;
+    }
+
+    return 0;
+}
+
+void closed_sys_source::thread_process() {
+    tlm::tlm_generic_payload* trans;
+    faas_extension* ext;
+
+    char* data;
+
+    sc_time delay = SC_ZERO_TIME, prev;
+
+    int i = 0;
+    while(total_packets_sent != max_count) {
+        if (active_packets >= mpl) {
+            wait();
+        }
+        prev = sc_time_stamp();
+
+        trans = faas_module::mm.malloc();
+        trans->get_extension(ext);    
+        data = new char[4];
+        *((unsigned*) data) = 0xDEADBEEF;
+
+        ext->source_id = module_id;
+        ext->latency_recorder = &latency_recorder;
+
+        // Initialize 8 out of the 10 attributes, byte_enable_length and extensions being unused
+        trans->set_command(tlm::TLM_WRITE_COMMAND);
+        trans->set_address(0);
+        trans->set_data_ptr(reinterpret_cast<unsigned char*>(data));
+        trans->set_data_length(4);
+        trans->set_streaming_width(4); // = data_length to indicate no streaming
+        trans->set_byte_enable_ptr(0); // 0 indicates unused
+        trans->set_dmi_allowed(false); // Mandatory initial value
+        trans->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE); // Mandatory initial value
+
+        ext->birth_time = sc_time_stamp() + delay;
+        ext->transaction_id++;
+
+        MODEL_REPORT(SC_DEBUG) << "trans = { " << std::hex << i
+            << " } , delay = " << delay << std::endl;
+
+        initiator->b_transport(*trans, delay);  // Blocking transport call
+
+        // Initiator obliged to check response status and delay
+        if (trans->is_response_error()) {
+            SC_REPORT_ERROR("TLM-2", "Response error from b_transport");
+        }
+
+        trans->release();
+
+        wait(delay);
+        delay = SC_ZERO_TIME;
+
+        update_packets_sent(sc_time_stamp(), sc_time_stamp() - prev);
+        active_packets++;
+    }
+
+    set_module_done(true);
+}
+
+closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
+    unsigned long max_count, unsigned int avg_window)
+: faas_module(name)
+, mpl("mpl", mpl, file_prefix)
+, max_count("max_count", max_count, file_prefix)
+, avg_window("avg_window", avg_window, file_prefix)
+, throughput_recorder(file_prefix, "inst_throughput", SC_MEDIUM)
+, latency_recorder(file_prefix, "latency", SC_MEDIUM)
+, initiator("inititator")
+, target("target") {
+    MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
+    module_map.emplace_back(FAAS_CLOSED_SOURCE, this);
+
+    SC_THREAD(thread_process);
+    sensitive << not_empty;
+
+    target.register_b_transport(this, &closed_sys_source::packet_received);
+    set_module_done(false);
+}
+
+closed_sys_source::~closed_sys_source() {
+    MODEL_REPORT(SC_MEDIUM) << "Destructing closed_sys_source module" << std::endl;
+}

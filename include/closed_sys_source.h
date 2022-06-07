@@ -1,0 +1,55 @@
+#pragma once
+
+// Needed for the simple_target_socket
+#define SC_INCLUDE_DYNAMIC_PROCESSES
+
+#include "faas_module.h"
+using namespace sc_core;
+using namespace sc_dt;
+
+#include "tlm.h"
+#include "tlm_utils/simple_initiator_socket.h"
+#include "tlm_utils/simple_target_socket.h"
+
+#include <iostream>
+#include <list>
+#include <random>
+
+class closed_sys_source: public faas_module {
+private:
+    friend class trace;
+
+    sc_event not_empty;
+
+    property<unsigned> mpl;
+    property<unsigned long> max_count;
+    property<unsigned int> avg_window;
+
+    sc_time latency_sum = SC_ZERO_TIME;
+
+    recorder throughput_recorder;
+    recorder latency_recorder;
+    std::list<sc_core::sc_time> delay_log;
+
+    unsigned long total_packets_sent = 0, total_packets_received = 0;
+    unsigned active_packets = 0;
+    sc_core::sc_time current_time = SC_ZERO_TIME;
+
+    void update_packets_sent(sc_time curr_time, sc_time delay);
+    int set_property(std::string name, std::string value);
+
+    virtual void end_of_simulation();
+
+    void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
+    void thread_process();
+
+public:
+    SC_HAS_PROCESS(closed_sys_source);
+
+    closed_sys_source(sc_core::sc_module_name name, unsigned mpl = 1,
+        unsigned long max_count = -1, unsigned int avg_window = 10);
+    ~closed_sys_source();
+
+    tlm_utils::simple_initiator_socket<closed_sys_source> initiator;
+    tlm_utils::simple_target_socket<closed_sys_source> target;
+};
