@@ -86,7 +86,7 @@ void fifo::send_process() {
 
             // Notify that the FIFO is not full anymore
             full.write(0);
-            not_full.notify();
+            not_full.notify(SC_ZERO_TIME);
 
             queue_mutex.unlock();
 
