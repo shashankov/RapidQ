@@ -11,7 +11,7 @@ void sink::create_distribution() {
         delete distribution;
     }
 
-    if (p > 0)    
+    if (p >= 0)    
         distribution = new std::exponential_distribution<double>(p);
 }
 
@@ -29,7 +29,7 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         delay = next_free_time - sc_time_stamp();
         next_free_time += (throughput > 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
     } else {
-        next_free_time = sc_time_stamp() + delay + (throughput > 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
+        next_free_time = sc_time_stamp() + delay + (throughput >= 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
     }
 
     faas_extension* ext;
@@ -57,10 +57,16 @@ void sink::end_of_simulation() {
     sc_core::sc_time total_latency_sum = SC_ZERO_TIME;
     for (auto& latency : latency_sum) {
         total_latency_sum += latency.second.second;
-        avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+        if (latency.second.first)
+            avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+        else
+            avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), "NA"});
     }
 
-    avg_stats.push_back({"latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
+    if (total_packets_received)
+        avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)}); 
+    else
+        avg_stats.push_back({"total latency", "NA"});
     recorder::print_average_stats(name(), avg_stats);
 }
 
