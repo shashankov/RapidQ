@@ -102,7 +102,7 @@ void source::thread_process() {
         while (next < sc_time_stamp() + delay) {
             char msg[100];
             sprintf(msg, "Packet Dropped by %s at %s", name(), sc_time_stamp().to_string().c_str());
-            SC_REPORT_WARNING("TLM-2", msg);
+            MODEL_REPORT(SC_FULL) << msg << std::endl;
             total_packets_dropped++;
 
             next += sc_core::sc_time::from_seconds((*distribution)(generator));
