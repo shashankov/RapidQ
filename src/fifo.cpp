@@ -3,6 +3,11 @@
 void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "Receive trans delay = " << delay << " capacity = " << pkt_fifo.size() << std::endl;
 
+    if (fifo_capacity == 0) {
+        initiator->b_transport(trans, delay);
+        return;
+    }
+
     // FIFO needs synchronization to reorder packets
     // Using blocking transactions a wait becomes necessary
     wait(delay);

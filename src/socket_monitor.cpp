@@ -21,7 +21,6 @@ void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
     total_packets_sent++;
 
     transport_recorder.record_event(sc_time_stamp() + delay, recorder_msg(start_time, trans));
-    trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
 
 socket_monitor::socket_monitor(sc_core::sc_module_name name)

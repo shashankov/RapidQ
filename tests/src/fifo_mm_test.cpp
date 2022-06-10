@@ -9,13 +9,13 @@ SC_MODULE(Top)
     sink        *target;
 
     sc_core::sc_signal<bool> rst;
-    sc_core::sc_signal<bool> full;
+    sc_core::sc_signal<bool, SC_MANY_WRITERS> full;
 
     SC_CTOR(Top) {
 
         // Instantiate components
         initiator   = new source_mm("initiator", 1, -1, 100);
-        fifo_inst   = new fifo("fifo");
+        fifo_inst   = new fifo("fifo", 10);
         target      = new sink("target", 2);
 
         fifo_inst->full(full);

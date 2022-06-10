@@ -1,1 +1,1 @@
-setall top.target throughput 10
+setall top.target throughput 1.5

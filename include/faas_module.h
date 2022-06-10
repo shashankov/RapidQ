@@ -23,6 +23,20 @@ public:
     ~faas_mm_interface();
 };
 
+class routing_extension: public tlm::tlm_extension<routing_extension> {
+public:
+    unsigned source_id;
+    sc_core::sc_time birth_time;
+    recorder *latency_recorder;
+    unsigned int transaction_id;
+
+    routing_extension() : transaction_id(0) {}
+    routing_extension(unsigned int id) : transaction_id(id) {}
+
+    virtual tlm::tlm_extension_base* clone() const;
+    virtual void copy_from(tlm::tlm_extension_base const &ext);
+};
+
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
     unsigned source_id;

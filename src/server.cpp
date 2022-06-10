@@ -11,6 +11,11 @@ void server::create_distribution() {
         delete distribution;
     }
     distribution = new std::exponential_distribution<double>(p);
+
+    if (p == 0 && busy.bind_count() == 0) {
+        busy->write(true);
+    }
+        
 }
 
 void server::start_of_simulation() {
