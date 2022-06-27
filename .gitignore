@@ -37,3 +37,4 @@
 # Build Folders
 build/
 outputs/
+.vscode/

@@ -28,7 +28,7 @@ void source_mm::create_distribution() {
     if (distribution != nullptr) {
         delete distribution;
     }
-    distribution = new std::exponential_distribution<double>(p);
+    distribution = new faas_exponential(p);
 }
 
 void source_mm::start_of_simulation() {

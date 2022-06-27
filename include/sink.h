@@ -14,6 +14,7 @@ using namespace sc_dt;
 #include <iostream>
 #include <random>
 #include <unordered_map>
+#include "faas_distribution.h"
 // using namespace std;
 
 class sink: public faas_module {
@@ -21,7 +22,7 @@ private:
     property<double> throughput;
 
     std::default_random_engine generator;
-    std::exponential_distribution<double> *distribution;
+    faas_distribution_base *distribution;
 
     unsigned total_packets_received = 0;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;

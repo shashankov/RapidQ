@@ -6,7 +6,9 @@ INC=./include
 BUILD=./build
 LIB=./lib
 
-DEPS=$(BUILD)/faas_module.o \
+DEPS=$(BUILD)/distribution/faas_distribution_base.o \
+     $(BUILD)/distribution/faas_exponential.o \
+	 $(BUILD)/faas_module.o \
      $(BUILD)/trace.o \
 	 $(BUILD)/recorder.o \
 	 $(BUILD)/source.o \
@@ -32,6 +34,12 @@ $(LIB):
 
 $(BUILD):
 	mkdir -p $(BUILD)
+
+$(BUILD)/distribution:
+	mkdir -p $(BUILD)/distribution
+
+$(BUILD)/distribution%.o: $(SRC)/distribution/%.cpp $(INC)/distribution/%.h | $(BUILD)/distribution
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@

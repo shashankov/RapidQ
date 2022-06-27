@@ -15,7 +15,7 @@ SC_MODULE(Top)
 
         // Instantiate components
         initiator   = new source_mm("initiator", 1, -1, 100);
-        fifo_inst   = new fifo("fifo", 10);
+        fifo_inst   = new fifo("fifo");
         target      = new sink("target", 2);
 
         fifo_inst->full(full);
@@ -43,7 +43,7 @@ int sc_main(int argc, char* argv[]) {
         strcpy(tracefile, argv[1]);
     trace t("fifo_trace", tracefile);
 
-    sc_start(sc_time(10000, SC_SEC));
+    sc_start(sc_time(100000, SC_SEC));
     sc_stop();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});

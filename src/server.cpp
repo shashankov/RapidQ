@@ -10,7 +10,7 @@ void server::create_distribution() {
     if (distribution != nullptr) {
         delete distribution;
     }
-    distribution = new std::exponential_distribution<double>(p);
+    distribution = new faas_exponential(p);
 
     if (p == 0 && busy.bind_count() == 0) {
         busy->write(true);

@@ -8,7 +8,7 @@ make: *** No rule to make target 'all'.  Stop.
 # This is free software: you are free to change and redistribute it.
 # There is NO WARRANTY, to the extent permitted by law.
 
-# Make data base, printed on Mon May 23 07:40:16 2022
+# Make data base, printed on Mon Jun 13 11:16:39 2022
 
 # Variables
 
@@ -30,8 +30,6 @@ VSCODE_LOG_NATIVE = false
 @D = $(patsubst %/,%,$(dir $@))
 # automatic
 @F = $(notdir $@)
-# default
-MAKE_VERSION := 4.1
 # makefile
 CURDIR := /home/sobla/workspace/systemc/faas
 # makefile
@@ -41,7 +39,7 @@ VSCODE_NLS_CONFIG = {"locale":"en","availableLanguages":{}}
 # environment
 _ = /home/sobla/.vscode-server/bin/c3511e6c69bb39013c4a4b7b9566ec1ca73fc4d5/node
 # makefile (from 'Makefile', line 2)
-CFLAGS = -std=c++14 -Wall -O2 -g -I./include
+CFLAGS = -std=c++14 -Wall -O2 -I./include
 # environment
 QSYS_ROOTDIR = /opt/intelFPGA_pro/21.2/qsys/bin
 # environment
@@ -53,21 +51,17 @@ GNUMAKEFLAGS :=
 # environment
 XDG_DATA_DIRS = /usr/local/share:/usr/share:/var/lib/snapd/desktop
 # environment
-DBUS_SESSION_BUS_ADDRESS = unix:path=/run/user/1000/bus
-# environment
 VSCODE_VERBOSE_LOGGING = true
 # environment
 LESSOPEN = | /usr/bin/lesspipe %s
 # environment
 VSCODE_CWD = /home/sobla
 # environment
-SSH_CONNECTION = 173.71.170.118 52033 128.2.56.248 22
+SSH_CONNECTION = 73.40.253.60 60891 128.2.56.248 22
 # environment
-PATH = /home/sobla/.vscode-server/bin/c3511e6c69bb39013c4a4b7b9566ec1ca73fc4d5/bin/remote-cli:/home/sobla/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/opt/intelFPGA_pro/21.2/quartus/bin:/home/sobla/MATLAB/R2021b/bin
+PATH = /home/sobla/.vscode-server/bin/c3511e6c69bb39013c4a4b7b9566ec1ca73fc4d5/bin/remote-cli:/home/sobla/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/snap/bin:/opt/intelFPGA_pro/21.2/quartus/bin:/home/sobla/MATLAB/R2021b/bin
 # environment
 LM_LICENSE_FILE = :5281@altera-lic.ece.cmu.edu:2101@xilinx-lic.ece.cmu.edu
-# environment
-XDG_RUNTIME_DIR = /run/user/1000
 # environment
 VSCODE_LOG_STACK = false
 # makefile (from 'Makefile', line 7)
@@ -83,7 +77,7 @@ VSCODE_PIPE_LOGGING = true
 # environment
 PWD = /home/sobla/workspace/systemc/faas
 # environment
-VSCODE_IPC_HOOK_CLI = /run/user/1000/vscode-ipc-197890d3-d988-41df-825a-c14ddf37299f.sock
+VSCODE_IPC_HOOK_CLI = /tmp/vscode-ipc-adbee2e6-0654-4e1b-a8bd-a3a14afa757e.sock
 # automatic
 *D = $(patsubst %/,%,$(dir $*))
 # environment
@@ -114,11 +108,11 @@ MAKECMDGOALS := all
 SHLVL = 3
 # makefile (from 'Makefile', line 1)
 CC = g++
-# environment
-XDG_SESSION_ID = 512
+# default
+MAKE_VERSION := 4.1
 # environment
 USER = sobla
-# makefile (from 'Makefile', line 26)
+# makefile (from 'Makefile', line 28)
 .DEFAULT_GOAL := ./lib/libfaas.a
 # automatic
 %D = $(patsubst %/,%,$(dir $%))
@@ -135,7 +129,7 @@ MAKEFLAGS = pqrR
 # environment
 MFLAGS = -pqrR
 # environment
-SSH_CLIENT = 173.71.170.118 52033 22
+SSH_CLIENT = 73.40.253.60 60891 22
 # environment
 MAIL = /var/mail/sobla
 # automatic
@@ -155,7 +149,7 @@ LC_ALL = C
 # automatic
 ^F = $(notdir $^)
 # makefile (from 'Makefile', line 9)
-DEPS = $(BUILD)/faas_module.o $(BUILD)/trace.o $(BUILD)/recorder.o $(BUILD)/source.o $(BUILD)/source_mm.o $(BUILD)/clocked_source.o $(BUILD)/sink.o $(BUILD)/clocked_sink.o $(BUILD)/socket_monitor.o $(BUILD)/fork.o $(BUILD)/fork_overflow.o $(BUILD)/fork_rr.o $(BUILD)/fork_dd.o $(BUILD)/fifo.o $(BUILD)/merge.o $(BUILD)/server.o
+DEPS = $(BUILD)/faas_module.o $(BUILD)/trace.o $(BUILD)/recorder.o $(BUILD)/source.o $(BUILD)/source_mm.o $(BUILD)/closed_sys_source.o $(BUILD)/clocked_source.o $(BUILD)/sink.o $(BUILD)/clocked_sink.o $(BUILD)/socket_monitor.o $(BUILD)/fork.o $(BUILD)/fork_overflow.o $(BUILD)/fork_rr.o $(BUILD)/fork_dd.o $(BUILD)/fifo.o $(BUILD)/merge.o $(BUILD)/server.o $(BUILD)/parallel_server.o
 # default
 SUFFIXES := 
 # environment
@@ -171,7 +165,7 @@ LANG = C
 # environment
 VSCODE_EXTHOST_WILL_SEND_SOCKET = true
 # variable set hash-table stats:
-# Load=79/1024=8%, Rehash=0, Collisions=8/130=6%
+# Load=76/1024=7%, Rehash=0, Collisions=6/129=5%
 
 # Pattern-specific Variable Values
 
@@ -180,15 +174,15 @@ VSCODE_EXTHOST_WILL_SEND_SOCKET = true
 # Directories
 
 # include (device 2050, inode 18483834): No files, no impossibilities so far.
-# . (device 2050, inode 17701857): 11 files, no impossibilities.
+# . (device 2050, inode 17701857): 12 files, no impossibilities.
 # src (device 2050, inode 18483835): No files, no impossibilities so far.
 
-# 11 files, no impossibilities in 3 directories.
+# 12 files, no impossibilities in 3 directories.
 
 # Implicit Rules
 
 build/%.o: src/%.cpp include/%.h | build
-#  recipe to execute (from 'Makefile', line 35):
+#  recipe to execute (from 'Makefile', line 37):
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # 1 implicit rules, 0 (0.0%) terminal.
@@ -220,17 +214,17 @@ build/sink.o:
 #  Modification time never checked.
 #  File has not been updated.
 
-lib/libfaas.a: build/faas_module.o build/trace.o build/recorder.o build/source.o build/source_mm.o build/clocked_source.o build/sink.o build/clocked_sink.o build/socket_monitor.o build/fork.o build/fork_overflow.o build/fork_rr.o build/fork_dd.o build/fifo.o build/merge.o build/server.o | lib
+lib/libfaas.a: build/faas_module.o build/trace.o build/recorder.o build/source.o build/source_mm.o build/closed_sys_source.o build/clocked_source.o build/sink.o build/clocked_sink.o build/socket_monitor.o build/fork.o build/fork_overflow.o build/fork_rr.o build/fork_dd.o build/fifo.o build/merge.o build/server.o build/parallel_server.o | lib
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
-#  recipe to execute (from 'Makefile', line 38):
+#  recipe to execute (from 'Makefile', line 40):
 	ar rcs $@ $^
 
 # Not a target:
 Makefile:
 #  Implicit rule search has been done.
-#  Last modified 2022-05-22 14:03:56.066624492
+#  Last modified 2022-06-07 15:09:51.718907056
 #  File has been updated.
 #  Successfully updated.
 
@@ -238,15 +232,21 @@ build:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
-#  recipe to execute (from 'Makefile', line 32):
+#  recipe to execute (from 'Makefile', line 34):
 	mkdir -p $(BUILD)
 
 lib:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
-#  recipe to execute (from 'Makefile', line 29):
+#  recipe to execute (from 'Makefile', line 31):
 	mkdir -p $(LIB)
+
+# Not a target:
+build/parallel_server.o:
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
 
 # Not a target:
 build/fork_rr.o:
@@ -267,19 +267,25 @@ build/socket_monitor.o:
 #  File has not been updated.
 
 # Not a target:
+build/closed_sys_source.o:
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+
+# Not a target:
 build/trace.o:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
 
 # Not a target:
+ 
 build/recorder.o:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
 
 # Not a target:
- 
 build/source.o:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
@@ -301,7 +307,7 @@ clean:
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
-#  recipe to execute (from 'Makefile', line 41):
+#  recipe to execute (from 'Makefile', line 43):
 	rm -f $(BUILD)/*.o $(LIB)/libfaas.a
 
 # Not a target:
@@ -341,19 +347,19 @@ build/server.o:
 #  File has not been updated.
 
 # files hash-table stats:
-# Load=24/1024=2%, Rehash=0, Collisions=4/51=8%
+# Load=26/1024=3%, Rehash=0, Collisions=4/55=7%
 # VPATH Search Paths
 
 # No 'vpath' search paths.
 
 # No general ('VPATH' variable) search path.
 
-# strcache buffers: 1 (0) / strings = 37 / storage = 446 B / avg = 12 B
-# current buf: size = 8162 B / used = 446 B / count = 37 / avg = 12 B
+# strcache buffers: 1 (0) / strings = 40 / storage = 506 B / avg = 12 B
+# current buf: size = 8162 B / used = 506 B / count = 40 / avg = 12 B
 
-# strcache performance: lookups = 51 / hit rate = 27%
+# strcache performance: lookups = 54 / hit rate = 25%
 # hash-table stats:
-# Load=37/8192=0%, Rehash=0, Collisions=2/51=4%
-# Finished Make data base on Mon May 23 07:40:16 2022
+# Load=40/8192=0%, Rehash=0, Collisions=2/54=4%
+# Finished Make data base on Mon Jun 13 11:16:39 2022
 
  

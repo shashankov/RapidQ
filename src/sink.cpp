@@ -12,7 +12,7 @@ void sink::create_distribution() {
     }
 
     if (p >= 0)    
-        distribution = new std::exponential_distribution<double>(p);
+        distribution = new faas_exponential(p);
 }
 
 void sink::start_of_simulation() {

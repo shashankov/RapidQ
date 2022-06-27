@@ -15,6 +15,7 @@ using namespace sc_dt;
 #include <iostream>
 #include <random>
 #include <map>
+#include "faas_distribution.h"
 
 class parallel_server: public faas_module {
 private:
@@ -81,7 +82,7 @@ private:
     sc_event transaction_ready, transaction_done;
 
     std::default_random_engine generator;
-    std::exponential_distribution<double> *distribution;
+    faas_distribution_base *distribution;
 
     unsigned total_packets_received = 0;
 
