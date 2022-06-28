@@ -14,7 +14,7 @@ SC_MODULE(Top)
         // Instantiate components
         initiator = new source("initiator", 1, 10000);
         monitor   = new socket_monitor("monitor");
-        memory    = new sink("memory", 10);
+        memory    = new sink("memory", "10");
 
         // One initiator is bound directly to one target with no intervening bus
 

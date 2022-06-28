@@ -48,7 +48,7 @@ clocked_sink::clocked_sink(sc_module_name name, double throughput)
 , rst_in("rst_in")
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked sink module" << std::endl;
-    module_map.emplace_back(FAAS_SINK, this);
+    module_map.emplace_back(type::FAAS_SINK, this);
 
     generator.seed(module_map.size());
 

@@ -1,25 +1,6 @@
 #include "sink.h"
 #include <list>
 
-void sink::create_distribution() {
-    // Initialize distribution
-    double p = throughput;
-
-    MODEL_REPORT(SC_DEBUG) << "Setting up distribution p = " << p << std::endl;
-
-    if (distribution != nullptr) {
-        delete distribution;
-    }
-
-    if (p >= 0)    
-        distribution = new faas_exponential(p);
-}
-
-void sink::start_of_simulation() {
-    // Initialize distribution
-    create_distribution();
-}
-
 void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
@@ -27,9 +8,9 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     // Can't use PEQ since using a blocking interface
     if (next_free_time > sc_time_stamp() + delay) {
         delay = next_free_time - sc_time_stamp();
-        next_free_time += (throughput > 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
+        next_free_time += sc_core::sc_time::from_seconds((*distribution)(generator));
     } else {
-        next_free_time = sc_time_stamp() + delay + (throughput >= 0 ? sc_core::sc_time::from_seconds((*distribution)(generator)) : SC_ZERO_TIME);
+        next_free_time = sc_time_stamp() + delay + sc_core::sc_time::from_seconds((*distribution)(generator));
     }
 
     faas_extension* ext;
@@ -64,7 +45,7 @@ void sink::end_of_simulation() {
     }
 
     if (total_packets_received)
-        avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)}); 
+        avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
     else
         avg_stats.push_back({"total latency", "NA"});
     recorder::print_average_stats(name(), avg_stats);
@@ -73,10 +54,12 @@ void sink::end_of_simulation() {
 
 int sink::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "throughput") == 0) {
-        throughput.set(atof(value.c_str()));
-
-        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
-        create_distribution();
+        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << value << std::endl;
+        distribution->set_param(value);
+    } else if (strcmp(name.c_str(), "distribution") == 0) {
+        delete distribution;
+        MODEL_REPORT(SC_HIGH) << "Setting distribution to " << value << std::endl;
+        distribution = faas_distribution_base::create_distribution(value);
     } else {
         SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
         return -1;
@@ -85,14 +68,14 @@ int sink::set_property(std::string name, std::string value) {
     return 0;
 }
 
-sink::sink(sc_module_name name, double throughput)
+sink::sink(sc_module_name name, std::string throughput)
 : faas_module(name)
-, throughput("throughput", throughput, file_prefix)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
-    module_map.emplace_back(FAAS_SINK, this);
+    module_map.emplace_back(type::FAAS_SINK, this);
 
     generator.seed(time(NULL) + module_map.size());
+    distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     socket.register_b_transport(this, &sink::packet_received);
     set_module_done(true);
@@ -100,4 +83,5 @@ sink::sink(sc_module_name name, double throughput)
 
 sink::~sink() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing sink module" << std::endl;
+    delete distribution;
 }

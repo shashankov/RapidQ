@@ -19,23 +19,6 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
     current_time = curr_time;
 }
 
-void source_mm::create_distribution() {
-    // Initialize distribution
-    double p = throughput;
-
-    MODEL_REPORT(SC_DEBUG) << "Setting up distribution p = " << p << std::endl;
-
-    if (distribution != nullptr) {
-        delete distribution;
-    }
-    distribution = new faas_exponential(p);
-}
-
-void source_mm::start_of_simulation() {
-    // Initialize distribution
-    create_distribution();
-}
-
 void source_mm::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"throughput", std::to_string(total_packets_sent/current_time.to_seconds())},
@@ -45,10 +28,12 @@ void source_mm::end_of_simulation() {
 
 int source_mm::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "throughput") == 0) {
-        throughput.set(atof(value.c_str()));
-
-        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
-        create_distribution();
+        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << value << std::endl;
+        distribution->set_param(value);
+    } else if (strcmp(name.c_str(), "distribution") == 0) {
+        delete distribution;
+        MODEL_REPORT(SC_HIGH) << "Setting distribution to " << value << std::endl;
+        distribution = faas_distribution_base::create_distribution(value);
     } else {
         SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
         return -1;
@@ -71,7 +56,7 @@ void source_mm::thread_process() {
         prev = sc_time_stamp() + delay;
 
         trans = faas_module::mm.malloc();
-        trans->get_extension(ext);    
+        trans->get_extension(ext);
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
 
@@ -121,19 +106,19 @@ void source_mm::thread_process() {
     set_module_done(true);
 }
 
-source_mm::source_mm(sc_core::sc_module_name name, double throughput,
+source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
     unsigned long max_count, unsigned int avg_window)
 : faas_module(name)
-, throughput("throughput", throughput, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
 , throughput_recorder(file_prefix, "inst_throughput", SC_MEDIUM)
 , latency_recorder(file_prefix, "latency", SC_MEDIUM)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
-    module_map.emplace_back(FAAS_SOURCE, this);
+    module_map.emplace_back(type::FAAS_SOURCE, this);
 
     generator.seed(time(NULL) + module_map.size());
+    distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
@@ -141,4 +126,5 @@ source_mm::source_mm(sc_core::sc_module_name name, double throughput,
 
 source_mm::~source_mm() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing source_mm module" << std::endl;
+    delete distribution;
 }

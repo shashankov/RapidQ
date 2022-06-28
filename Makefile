@@ -8,6 +8,7 @@ LIB=./lib
 
 DEPS=$(BUILD)/distribution/faas_distribution_base.o \
      $(BUILD)/distribution/faas_exponential.o \
+     $(BUILD)/distribution/faas_constant.o \
 	 $(BUILD)/faas_module.o \
      $(BUILD)/trace.o \
 	 $(BUILD)/recorder.o \
@@ -38,7 +39,7 @@ $(BUILD):
 $(BUILD)/distribution:
 	mkdir -p $(BUILD)/distribution
 
-$(BUILD)/distribution%.o: $(SRC)/distribution/%.cpp $(INC)/distribution/%.h | $(BUILD)/distribution
+$(BUILD)/distribution/%.o: $(SRC)/distribution/%.cpp $(INC)/distribution/%.h | $(BUILD)/distribution
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
@@ -48,4 +49,4 @@ $(LIB)/libfaas.a: $(DEPS) | $(LIB)
 	ar rcs $@ $^
 
 clean:
-	rm -f $(BUILD)/*.o $(LIB)/libfaas.a
+	rm -rf $(BUILD) $(LIB)/libfaas.a

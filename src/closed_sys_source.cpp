@@ -21,7 +21,7 @@ void closed_sys_source::update_packets_sent(sc_time curr_time, sc_time delay) {
 
 void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
-        
+
     faas_extension* ext;
     trans.get_extension(ext);
     if (ext) {
@@ -78,7 +78,7 @@ void closed_sys_source::thread_process() {
         prev = sc_time_stamp();
 
         trans = faas_module::mm.malloc();
-        trans->get_extension(ext);    
+        trans->get_extension(ext);
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
 
@@ -131,7 +131,7 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , initiator("inititator")
 , target("target") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
-    module_map.emplace_back(FAAS_CLOSED_SOURCE, this);
+    module_map.emplace_back(type::FAAS_CLOSED_SOURCE, this);
 
     SC_THREAD(thread_process);
     sensitive << not_empty;

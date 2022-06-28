@@ -16,7 +16,7 @@ SC_MODULE(Top)
         // Instantiate components
         initiator   = new source("initiator", 1, -1, 100);
         fifo_inst   = new fifo("fifo");
-        target      = new sink("target", 2);
+        target      = new sink("target", "2");
 
         fifo_inst->full(full);
 

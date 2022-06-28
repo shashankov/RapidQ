@@ -107,7 +107,7 @@ void trace::trace_process() {
                 
                 token = strtok_r(nullptr, " \t", &saveptr);
 
-                MODEL_REPORT((loop_count == 0 ? SC_MEDIUM : SC_FULL)) << "Setting property: " <<
+                MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                     tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                     token << endl;
                 faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
@@ -132,7 +132,7 @@ void trace::trace_process() {
 
                 token = strtok_r(nullptr, " \t", &saveptr);
 
-                MODEL_REPORT((loop_count == 0 ? SC_MEDIUM : SC_FULL)) << "Setting property: " <<
+                MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                     tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                     token << endl;
                 faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);

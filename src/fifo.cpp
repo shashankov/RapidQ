@@ -68,7 +68,7 @@ void fifo::send_process() {
             tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
             curr_pkt->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
-            
+
             MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << " capacity = "
                 << pkt_fifo.size() << std::endl;
 
@@ -132,7 +132,7 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 , target("target")
 , initiator("initiator") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
-    module_map.emplace_back(FAAS_FIFO, this);
+    module_map.emplace_back(type::FAAS_FIFO, this);
 
     target.register_b_transport(this, &fifo::packet_received);
 

@@ -3,7 +3,7 @@
 void merge::packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
-    // Need to wait to allow for synchronization 
+    // Need to wait to allow for synchronization
     wait(delay);
     delay = SC_ZERO_TIME;
 
@@ -32,10 +32,10 @@ void merge::start_of_simulation() {
 
 merge::merge(sc_core::sc_module_name name)
 : faas_module(name)
-, initiator("initiator") 
+, initiator("initiator")
 , targets("targets") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing merge module" << std::endl;
-    module_map.emplace_back(FAAS_MERGE, this);
+    module_map.emplace_back(type::FAAS_MERGE, this);
 
     targets.register_b_transport(this, &merge::packet_received);
     set_module_done(true);

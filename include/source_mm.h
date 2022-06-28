@@ -20,7 +20,6 @@ class source_mm: public faas_module {
 private:
     friend class trace;
 
-    property<double> throughput;
     property<unsigned long> max_count;
     property<unsigned int> avg_window;
 
@@ -36,10 +35,8 @@ private:
     sc_core::sc_time current_time = SC_ZERO_TIME;
 
     void update_packets_sent(sc_time curr_time, sc_time delay);
-    void create_distribution();
     int set_property(std::string name, std::string value);
 
-    virtual void start_of_simulation();
     virtual void end_of_simulation();
 
     void thread_process();
@@ -47,7 +44,7 @@ private:
 public:
     SC_HAS_PROCESS(source_mm);
 
-    source_mm(sc_core::sc_module_name name, double throughput = 1,
+    source_mm(sc_core::sc_module_name name, std::string throughput = "",
         unsigned long max_count = -1, unsigned int avg_window = 10);
     ~source_mm();
 

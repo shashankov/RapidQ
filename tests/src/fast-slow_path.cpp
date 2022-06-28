@@ -22,8 +22,8 @@ SC_MODULE(Top)
         initiator   = new source("initiator", 4, 1E6);
         fast_fifo   = new fifo("fast_fifo", -1);
         slow_fifo   = new fifo("slow_fifo", -1);
-        fast_server = new sink("fast", 4);
-        slow_server = new sink("slow", 1);
+        fast_server = new sink("fast", "4");
+        slow_server = new sink("slow", "1");
         split_fork  = new fork_dd("split_fork", 2, {0.8, 0.2});
 
         fast_fifo->full(fast_full);

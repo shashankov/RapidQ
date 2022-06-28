@@ -14,9 +14,9 @@ SC_MODULE(Top)
     SC_CTOR(Top) {
 
         // Instantiate components
-        initiator   = new source_mm("initiator", 1, -1, 100);
+        initiator   = new source_mm("initiator", "1", -1, 100);
         fifo_inst   = new fifo("fifo");
-        target      = new sink("target", 2);
+        target      = new sink("target", "2");
 
         fifo_inst->full(full);
 

@@ -21,7 +21,7 @@ SC_MODULE(Top)
         initiator_1     = new source("initiator_1", 4, 1E6);
         initiator_2     = new source("initiator_2", 4, 1E6);
         server_fifo     = new fifo("server_fifo", -1);
-        server          = new sink("server", 10);
+        server          = new sink("server", "10");
         flow_merge      = new merge("flow_merge");
 
         server_fifo->full(full);

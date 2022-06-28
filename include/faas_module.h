@@ -56,7 +56,7 @@ private:
     friend class trace;
 
 protected:
-    enum type {
+    enum class type {
         FAAS_SOURCE,
         FAAS_CLOSED_SOURCE,
         FAAS_SINK,

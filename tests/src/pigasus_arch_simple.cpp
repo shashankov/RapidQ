@@ -42,23 +42,23 @@ SC_MODULE(Top)
     , cpu_full("cpu_full") {
 
         // Instantiate components
-        ethernet                = new source_mm("ethernet", 10);
+        ethernet                = new source_mm("ethernet", "10");
         reassembler_fast_fifo   = new fifo("reassembler_fast_fifo", -1);
         reassembler_slow_fifo   = new fifo("reassembler_slow_fifo", -1);
-        reassembler_fast        = new server("reassembler_fast", 9);
-        reassembler_slow        = new server("reassembler_slow", 4);
+        reassembler_fast        = new server("reassembler_fast", "9");
+        reassembler_slow        = new server("reassembler_slow", "4");
         reassembler_merge       = new merge("reassembler_merge");
         reassembler_fork        = new fork_dd("reassembler_fork", 2, {0.8, 0.2});
         fpm_fifo                = new fifo("fpm_fifo", -1);
-        fpm                     = new server("fpm", 11);
+        fpm                     = new server("fpm", "11");
         fpm_output_fork         = new fork_dd("fpm_output_fork", 2, {0.2, 0.8});
-        fpm_sink                = new sink("fpm_sink", -1);
+        fpm_sink                = new sink("fpm_sink", "-1");
         nfpm_fifo               = new fifo("nfpm_fifo", -1);
-        nfpm                    = new server("nfpm", 3);
+        nfpm                    = new server("nfpm", "3");
         nfpm_output_fork        = new fork_dd("nfpm_output_fork", 2, {0.2, 0.8});
-        nfpm_sink               = new sink("nfpm_sink", -1);
+        nfpm_sink               = new sink("nfpm_sink", "-1");
         cpu_fifo                = new fifo("cpu_fifo", -1);
-        cpu_sink                = new sink("cpu_sink", 0.5);
+        cpu_sink                = new sink("cpu_sink", "0.5");
         
         ethernet->socket.bind(reassembler_fork->target);
         reassembler_fast_fifo->full(reassembler_fast_full);

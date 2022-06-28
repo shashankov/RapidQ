@@ -22,8 +22,8 @@ SC_MODULE(Top)
         initiator   = new source("initiator", 10E7);
         nfpm_fifo   = new fifo("nfpm_fifo", 40);
         cpu_fifo    = new fifo("cpu_fifo");
-        nfpm        = new sink("nfpm", 15E7);
-        cpu         = new sink("cpu", 1E7);
+        nfpm        = new sink("nfpm", "15E7");
+        cpu         = new sink("cpu", "1E7");
         nfpm_fork   = new fork_overflow("nfpm_fork");
 
         nfpm_fifo->full(nfpm_full);

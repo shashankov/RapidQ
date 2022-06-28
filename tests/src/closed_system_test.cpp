@@ -18,9 +18,9 @@ SC_MODULE(Top)
         // Instantiate components
         initiator   = new closed_sys_source("initiator", 1, -1, 100);
         fifo_1      = new fifo("fifo_1");
-        processor_1 = new server("server_1", 2);
+        processor_1 = new server("server_1", "2");
         fifo_2      = new fifo("fifo_2");
-        processor_2 = new server("server_2", 4);
+        processor_2 = new server("server_2", "4");
 
         fifo_1->full(full_1);
         fifo_2->full(full_2);

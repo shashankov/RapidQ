@@ -54,15 +54,15 @@ void parallel_server::send_process() {
 
         tlm::tlm_generic_payload* current_transaction;
 
-        while((current_transaction = ongoing_transactions.get_next_transaction()) != nullptr) {   
+        while((current_transaction = ongoing_transactions.get_next_transaction()) != nullptr) {
             MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << std::endl;
-         
+
             current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*current_transaction, delay);
 
             wait(delay);
             ongoing_transactions_count--;
-         
+
             if (current_transaction->has_mm()) {
                 current_transaction->release();
             } else {
@@ -117,7 +117,7 @@ parallel_server::parallel_server(sc_module_name name, double throughput, unsigne
 , target("target")
 , initiator("initiator") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing parallel_server module" << std::endl;
-    module_map.emplace_back(FAAS_PARALLEL_SERVER, this);
+    module_map.emplace_back(type::FAAS_PARALLEL_SERVER, this);
 
     generator.seed(time(NULL) + module_map.size());
 
@@ -127,4 +127,5 @@ parallel_server::parallel_server(sc_module_name name, double throughput, unsigne
 
 parallel_server::~parallel_server() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing parallel_server module" << std::endl;
+    delete distribution;
 }

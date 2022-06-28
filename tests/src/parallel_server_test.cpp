@@ -31,18 +31,18 @@ SC_MODULE(Top)
     , busy_2("busy_2") {
 
         // Instantiate components
-        initiator_1 = new source_mm("initiator_1", 3, -1, 100);
+        initiator_1 = new source_mm("initiator_1", "3", -1, 100);
         fifo_1      = new fifo("fifo_1");
         processor_1 = new parallel_server("server_1", 2, 2);
-        target_1    = new sink("target_1", -1);
+        target_1    = new sink("target_1", "-1");
 
-        initiator_2 = new source_mm("initiator_2", 3, -1, 100);
+        initiator_2 = new source_mm("initiator_2", "3", -1, 100);
         fifo_2      = new fifo("fifo_2");
         processor_fork = new fork_overflow("fork_overflow", 2);
-        processor_2 = new server("server_2", 2);
-        processor_3 = new server("server_3", 2);
+        processor_2 = new server("server_2", "2");
+        processor_3 = new server("server_3", "2");
         processor_merge = new merge("merge");
-        target_2    = new sink("target_2", -1);
+        target_2    = new sink("target_2", "-1");
 
         fifo_1->full(full_1);
         fifo_2->full(full_2);

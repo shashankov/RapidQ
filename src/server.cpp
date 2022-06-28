@@ -1,28 +1,6 @@
 #include "server.h"
 #include <list>
 
-void server::create_distribution() {
-    // Initialize distribution
-    double p = throughput;
-
-    MODEL_REPORT(SC_DEBUG) << "Setting up distribution p = " << p << std::endl;
-
-    if (distribution != nullptr) {
-        delete distribution;
-    }
-    distribution = new faas_exponential(p);
-
-    if (p == 0 && busy.bind_count() == 0) {
-        busy->write(true);
-    }
-        
-}
-
-void server::start_of_simulation() {
-    // Initialize distribution
-    create_distribution();
-}
-
 void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
@@ -81,8 +59,8 @@ void server::send_process() {
             delete current_transaction;
         }
         current_transaction = nullptr;
-        
-        transaction_done.notify();
+
+        transaction_done.notify(SC_ZERO_TIME);
     }
 }
 
@@ -104,11 +82,13 @@ void server::end_of_simulation() {
 
 int server::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "throughput") == 0) {
-        throughput.set(atof(value.c_str()));
-
-        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
-        create_distribution();
-    } else {
+        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << value << std::endl;
+        distribution->set_param(value);
+    } else if (strcmp(name.c_str(), "distribution") == 0) {
+        delete distribution;
+        MODEL_REPORT(SC_HIGH) << "Setting distribution to " << value << std::endl;
+        distribution = faas_distribution_base::create_distribution(value);
+    }  else {
         SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());
         return -1;
     }
@@ -116,16 +96,16 @@ int server::set_property(std::string name, std::string value) {
     return 0;
 }
 
-server::server(sc_module_name name, double throughput)
+server::server(sc_module_name name, std::string throughput)
 : faas_module(name)
-, throughput("throughput", throughput, file_prefix)
 , target("target")
 , initiator("initiator")
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
-    module_map.emplace_back(FAAS_SERVER, this);
+    module_map.emplace_back(type::FAAS_SERVER, this);
 
     generator.seed(time(NULL) + module_map.size());
+    distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &server::packet_received);
     SC_THREAD(send_process);
@@ -134,4 +114,5 @@ server::server(sc_module_name name, double throughput)
 
 server::~server() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing server module" << std::endl;
+    delete distribution;
 }
