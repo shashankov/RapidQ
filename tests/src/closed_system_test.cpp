@@ -47,7 +47,6 @@ int sc_main(int argc, char* argv[]) {
     recorder::set_output_dir("./outputs/closed_system_out");
 
     Top top("top");
-    // trace t("src_trace", "src.tr");
 
     if (argc == 2) {
         sc_start(sc_time(atof(argv[1]), SC_SEC));

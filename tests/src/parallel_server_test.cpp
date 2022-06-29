@@ -33,7 +33,7 @@ SC_MODULE(Top)
         // Instantiate components
         initiator_1 = new source_mm("initiator_1", "3", -1, 100);
         fifo_1      = new fifo("fifo_1");
-        processor_1 = new parallel_server("server_1", 2, 2);
+        processor_1 = new parallel_server("server_1", "2", 2);
         target_1    = new sink("target_1", "-1");
 
         initiator_2 = new source_mm("initiator_2", "3", -1, 100);

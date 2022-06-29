@@ -1,23 +1,6 @@
 #include "parallel_server.h"
 #include <list>
 
-void parallel_server::create_distribution() {
-    // Initialize distribution
-    double p = throughput;
-
-    MODEL_REPORT(SC_DEBUG) << "Setting up distribution p = " << p << std::endl;
-
-    if (distribution != nullptr) {
-        delete distribution;
-    }
-    distribution = new faas_exponential(p);
-}
-
-void parallel_server::start_of_simulation() {
-    // Initialize distribution
-    create_distribution();
-}
-
 void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "Receive trans delay = " << delay << std::endl;
 
@@ -93,10 +76,12 @@ void parallel_server::end_of_simulation() {
 
 int parallel_server::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "throughput") == 0) {
-        throughput.set(atof(value.c_str()));
-
-        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << throughput << std::endl;
-        create_distribution();
+        MODEL_REPORT(SC_HIGH) << "Setting throughput to " << value << std::endl;
+        distribution->set_param(value);
+    } else if (strcmp(name.c_str(), "distribution") == 0) {
+        delete distribution;
+        MODEL_REPORT(SC_HIGH) << "Setting distribution to " << value << std::endl;
+        distribution = faas_distribution_base::create_distribution(value);
     } else if (strcmp(name.c_str(), "parallelism") == 0) {
         parallelism.set(atoi(value.c_str()));
 
@@ -109,9 +94,8 @@ int parallel_server::set_property(std::string name, std::string value) {
     return 0;
 }
 
-parallel_server::parallel_server(sc_module_name name, double throughput, unsigned parallelism)
+parallel_server::parallel_server(sc_module_name name, std::string throughput, unsigned parallelism)
 : faas_module(name)
-, throughput("throughput", throughput, file_prefix)
 , parallelism("parallelism", parallelism, file_prefix)
 , ongoing_transactions("ongoing_transactions")
 , target("target")
@@ -120,6 +104,7 @@ parallel_server::parallel_server(sc_module_name name, double throughput, unsigne
     module_map.emplace_back(type::FAAS_PARALLEL_SERVER, this);
 
     generator.seed(time(NULL) + module_map.size());
+    distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &parallel_server::packet_received);
     SC_THREAD(send_process);

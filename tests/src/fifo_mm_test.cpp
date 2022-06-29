@@ -38,7 +38,7 @@ int sc_main(int argc, char* argv[]) {
 
     Top top("top");
 
-    char tracefile[256] = "traces/fifo.tr";
+    char tracefile[256] = "traces/fifo.trc";
     if (argc == 2)
         strcpy(tracefile, argv[1]);
     trace t("fifo_trace", tracefile);

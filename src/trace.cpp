@@ -7,7 +7,7 @@ using namespace sc_core;
 using namespace std;
 
 trace::cmd trace::parse_command(const char* token) {
-    if ((token == NULL) || (strcmp(token, "#") == 0)) return cmd::COMMENT;
+    if ((token == NULL) || (strncmp(token, "#", 1) == 0)) return cmd::COMMENT;
     if (isdigit(token[0])) return cmd::VAL;
     if (strcmp(token, "setmod") == 0) return cmd::SETMOD;
     if (strcmp(token, "setprop") == 0) return cmd::SETPROP;

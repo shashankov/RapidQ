@@ -1,3 +1,4 @@
 setall top.target throughput 1.5
+#setall top.target distribution constant
 setall top.initiator distribution constant
 setall top.initiator throughput 1

@@ -76,7 +76,6 @@ private:
         sc_core::sc_event m_event;
     };
 
-    property<double> throughput;
     property<unsigned> parallelism;
 
     sc_event transaction_ready, transaction_done;
@@ -93,7 +92,6 @@ private:
     void create_distribution();
     int set_property(std::string name, std::string value);
 
-    virtual void start_of_simulation();
     virtual void end_of_simulation();
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
@@ -102,7 +100,7 @@ private:
 public:
     SC_HAS_PROCESS(parallel_server);
 
-    parallel_server(sc_module_name name, double throughput = 2, unsigned parallelism = 2);
+    parallel_server(sc_module_name name, std::string throughput = "2", unsigned parallelism = 2);
     ~parallel_server();
 
     tlm_utils::simple_target_socket<parallel_server> target;
