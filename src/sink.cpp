@@ -38,14 +38,18 @@ void sink::end_of_simulation() {
     sc_core::sc_time total_latency_sum = SC_ZERO_TIME;
     for (auto& latency : latency_sum) {
         total_latency_sum += latency.second.second;
-        if (latency.second.first)
+        if (latency.second.first) {
             avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+            avg_stats.push_back({std::string("packets from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.first)});
+        }
         else
             avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), "NA"});
     }
 
-    if (total_packets_received)
+    if (total_packets_received) {
         avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
+        avg_stats.push_back({std::string("total packets"), std::to_string(total_packets_received)});
+    }
     else
         avg_stats.push_back({"total latency", "NA"});
     recorder::print_average_stats(name(), avg_stats);
