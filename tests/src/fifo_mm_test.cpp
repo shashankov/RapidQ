@@ -2,6 +2,9 @@
 #include "fifo.h"
 #include "source_mm.h"
 
+#include <iostream>
+using namespace std;
+
 SC_MODULE(Top)
 {
     source_mm   *initiator;
@@ -34,6 +37,8 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
+    sc_set_time_resolution(10, SC_US);
+    
     recorder::set_output_dir("./outputs/fifo_mm_out");
 
     Top top("top");

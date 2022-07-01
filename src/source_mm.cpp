@@ -74,7 +74,7 @@ void source_mm::thread_process() {
         trans->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE); // Mandatory initial value
 
         ext->birth_time = sc_time_stamp() + delay;
-        ext->transaction_id++;
+        ext->transaction_id = total_packets_sent;
 
         MODEL_REPORT(SC_DEBUG) << "trans = { " << std::hex << i
             << " } , delay = " << delay << std::endl;
