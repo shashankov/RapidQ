@@ -36,13 +36,15 @@ int fork_dd::set_property(std::string name, std::string value) {
         std::list<float> probabilities_list;
         std::string delimiter = ",";
 
-        size_t pos = 0;
+        size_t oldpos = 0, pos = 0;
         std::string token;
-        while ((pos = value.find(delimiter)) != std::string::npos) {
-            token = value.substr(0, pos);
-            probabilities_list.push_back(atof(token.c_str()));
-            value.erase(0, pos + delimiter.length());
-        }
+        do {
+            pos = value.find(delimiter, oldpos);
+            token = value.substr(oldpos, pos);
+            oldpos = pos + 1;
+
+            probabilities_list.push_back(std::stod(token));
+        } while(pos != std::string::npos);
 
         probabilities.set(probabilities_list);
         create_distribution();
