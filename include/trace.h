@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <random>
+#include <list>
 
 #include "faas_module.h"
 
@@ -54,6 +55,10 @@ public:
     SC_HAS_PROCESS(trace);
 
     trace(sc_core::sc_module_name name, const char *file_name);
+
+public:
+    static std::list<double> read_double_csv_util(const std::string& csv);
+    static std::list<float> read_float_csv_util(const std::string& csv);
 };
 
 // TODO:

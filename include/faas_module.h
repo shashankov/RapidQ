@@ -11,6 +11,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
+#include <deque>
 #include <queue>
 
 class faas_mm_interface: public tlm::tlm_mm_interface {
@@ -25,13 +26,9 @@ public:
 
 class routing_extension: public tlm::tlm_extension<routing_extension> {
 public:
-    unsigned source_id;
-    sc_core::sc_time birth_time;
-    recorder *latency_recorder;
-    unsigned int transaction_id;
+    std::deque<unsigned> routes;
 
-    routing_extension() : transaction_id(0) {}
-    routing_extension(unsigned int id) : transaction_id(id) {}
+    routing_extension() {}
 
     virtual tlm::tlm_extension_base* clone() const;
     virtual void copy_from(tlm::tlm_extension_base const &ext);
@@ -67,7 +64,8 @@ protected:
         FAAS_MERGE,
         FAAS_FORK_OVERFLOW,
         FAAS_FORK_RR,
-        FAAS_FORK_DD
+        FAAS_FORK_DD,
+        FAAS_FORK_BURST
     };
 
     static faas_mm_interface mm;

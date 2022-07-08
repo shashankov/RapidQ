@@ -33,20 +33,7 @@ void fork_dd::create_distribution() {
 
 int fork_dd::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "probabilities") == 0) {
-        std::list<float> probabilities_list;
-        std::string delimiter = ",";
-
-        size_t oldpos = 0, pos = 0;
-        std::string token;
-        do {
-            pos = value.find(delimiter, oldpos);
-            token = value.substr(oldpos, pos);
-            oldpos = pos + 1;
-
-            probabilities_list.push_back(std::stod(token));
-        } while(pos != std::string::npos);
-
-        probabilities.set(probabilities_list);
+        probabilities.set(trace::read_float_csv_util(value));
         create_distribution();
     } else {
         SC_REPORT_WARNING("Model", ("Unknown property: " + name).c_str());

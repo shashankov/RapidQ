@@ -38,8 +38,10 @@ public:
 
     static void set_output_dir(const char *dir);
     static int plot(std::string ofile_name, std::list<std::string> plot_list);
+    static int event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show = false);
 
     static void print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats);
 
     void record_event(sc_core::sc_time time_val, std::string msg);
+    void close_file();
 };

@@ -7,7 +7,8 @@ class faas_distribution_base {
     enum class type {
         ERROR,
         CONSTANT,
-        EXPONENTIAL
+        EXPONENTIAL,
+        ON_OFF
     };
 
 public:

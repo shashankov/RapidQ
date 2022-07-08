@@ -180,3 +180,37 @@ trace::trace(sc_core::sc_module_name name, const char *file_name)
 
     generator.seed(time(NULL));
 }
+
+std::list<double> trace::read_double_csv_util(const std::string& csv) {
+    std::list<double> values;
+    std::string delimiter = ",";
+
+    size_t oldpos = 0, pos = 0;
+    std::string token;
+    do {
+        pos = csv.find(delimiter, oldpos);
+        token = csv.substr(oldpos, pos);
+        oldpos = pos + 1;
+
+        values.push_back(std::stod(token));
+    } while(pos != std::string::npos);
+
+    return values;
+}
+
+std::list<float> trace::read_float_csv_util(const std::string& csv) {
+    std::list<float> values;
+    std::string delimiter = ",";
+
+    size_t oldpos = 0, pos = 0;
+    std::string token;
+    do {
+        pos = csv.find(delimiter, oldpos);
+        token = csv.substr(oldpos, pos);
+        oldpos = pos + 1;
+
+        values.push_back(std::stod(token));
+    } while(pos != std::string::npos);
+
+    return values;
+}

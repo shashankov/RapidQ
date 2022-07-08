@@ -12,7 +12,6 @@ using namespace sc_dt;
 #include "tlm_utils/simple_target_socket.h"
 
 #include <iostream>
-#include <deque>
 // using namespace std;
 
 class fork: public faas_module {

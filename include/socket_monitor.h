@@ -22,6 +22,7 @@ private:
     std::string recorder_msg(sc_time start_time, tlm::tlm_generic_payload& trans);
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
+    void end_of_simulation();
 
 public:
     SC_HAS_PROCESS(socket_monitor);

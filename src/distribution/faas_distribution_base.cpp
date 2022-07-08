@@ -7,6 +7,8 @@ faas_distribution_base::type faas_distribution_base::get_type(const std::string&
         return faas_distribution_base::type::CONSTANT;
     } else if (type_str == "exponential") {
         return faas_distribution_base::type::EXPONENTIAL;
+    } else if (type_str == "on_off") {
+        return faas_distribution_base::type::ON_OFF;
     } else {
         return faas_distribution_base::type::ERROR;
     }
@@ -19,6 +21,11 @@ faas_distribution_base* faas_distribution_base::create_distribution(const std::s
             return new faas_constant(atof(param.c_str()));
         case faas_distribution_base::type::EXPONENTIAL:
             return new faas_exponential(atof(param.c_str()));
+        case faas_distribution_base::type::ON_OFF: {
+            faas_on_off* tmp = new faas_on_off();
+            tmp->set_param(param);
+            return tmp;
+        }
         default:
             return nullptr;
     }
@@ -31,6 +38,8 @@ faas_distribution_base* faas_distribution_base::create_distribution(const std::s
             return new faas_constant;
         case faas_distribution_base::type::EXPONENTIAL:
             return new faas_exponential;
+        case faas_distribution_base::type::ON_OFF:
+            return new faas_on_off;
         default:
             return nullptr;
     }

@@ -23,6 +23,10 @@ void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
     transport_recorder.record_event(sc_time_stamp() + delay, recorder_msg(start_time, trans));
 }
 
+void socket_monitor::end_of_simulation() {
+    transport_recorder.close_file();
+}
+
 socket_monitor::socket_monitor(sc_core::sc_module_name name)
 : faas_module(name)
 , transport_recorder(file_prefix, "transport", SC_FULL)

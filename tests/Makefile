@@ -61,8 +61,10 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/source_sink \
 	 $(BUILD)/fifo_test \
 	 $(BUILD)/fifo_mm_test \
+	 $(BUILD)/on_off_test \
 	 $(BUILD)/nfpm \
 	 $(BUILD)/fast-slow_path \
+	 $(BUILD)/bursty_fast-slow_path \
 	 $(BUILD)/server_test \
 	 $(BUILD)/closed_system_test \
 	 $(BUILD)/parallel_server_test \

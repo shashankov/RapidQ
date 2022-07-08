@@ -8,6 +8,7 @@ LIB=./lib
 
 DEPS=$(BUILD)/distribution/faas_distribution_base.o \
      $(BUILD)/distribution/faas_exponential.o \
+     $(BUILD)/distribution/faas_on_off.o \
      $(BUILD)/distribution/faas_constant.o \
 	 $(BUILD)/faas_module.o \
      $(BUILD)/trace.o \
@@ -23,6 +24,7 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/fork_overflow.o \
 	 $(BUILD)/fork_rr.o \
 	 $(BUILD)/fork_dd.o \
+	 $(BUILD)/fork_burst.o \
 	 $(BUILD)/fifo.o \
 	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o \

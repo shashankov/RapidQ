@@ -1,5 +1,31 @@
-make --dry-run --keep-going --print-directory
+make --dry-run --always-make --keep-going --print-directory
 make: Entering directory '/home/sobla/workspace/systemc/faas'
-make: 'lib/libfaas.a' is up to date.
+mkdir -p ./build/distribution
+g++ -std=c++14 -Wall -O2 -I./include -c src/distribution/faas_distribution_base.cpp -o build/distribution/faas_distribution_base.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/distribution/faas_exponential.cpp -o build/distribution/faas_exponential.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/distribution/faas_on_off.cpp -o build/distribution/faas_on_off.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/distribution/faas_constant.cpp -o build/distribution/faas_constant.o
+mkdir -p ./build
+g++ -std=c++14 -Wall -O2 -I./include -c src/faas_module.cpp -o build/faas_module.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/trace.cpp -o build/trace.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/recorder.cpp -o build/recorder.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/source.cpp -o build/source.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/source_mm.cpp -o build/source_mm.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/closed_sys_source.cpp -o build/closed_sys_source.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/clocked_source.cpp -o build/clocked_source.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/sink.cpp -o build/sink.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/clocked_sink.cpp -o build/clocked_sink.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/socket_monitor.cpp -o build/socket_monitor.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fork.cpp -o build/fork.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fork_overflow.cpp -o build/fork_overflow.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fork_rr.cpp -o build/fork_rr.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fork_dd.cpp -o build/fork_dd.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fork_burst.cpp -o build/fork_burst.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/fifo.cpp -o build/fifo.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/merge.cpp -o build/merge.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/server.cpp -o build/server.o
+g++ -std=c++14 -Wall -O2 -I./include -c src/parallel_server.cpp -o build/parallel_server.o
+mkdir -p ./lib
+ar rcs lib/libfaas.a build/distribution/faas_distribution_base.o build/distribution/faas_exponential.o build/distribution/faas_on_off.o build/distribution/faas_constant.o build/faas_module.o build/trace.o build/recorder.o build/source.o build/source_mm.o build/closed_sys_source.o build/clocked_source.o build/sink.o build/clocked_sink.o build/socket_monitor.o build/fork.o build/fork_overflow.o build/fork_rr.o build/fork_dd.o build/fork_burst.o build/fifo.o build/merge.o build/server.o build/parallel_server.o
 make: Leaving directory '/home/sobla/workspace/systemc/faas'
  

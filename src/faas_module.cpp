@@ -30,7 +30,7 @@ void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
 faas_mm_interface::faas_mm_interface() {}
 
 faas_mm_interface::~faas_mm_interface() {
-    std::cout << "Destructing memory manager with max pool size: " << trans_pool.size() << std::endl;
+    std::cout << "Destructing memory manager with max pool size: " << std::dec << trans_pool.size() << std::endl;
     while(!trans_pool.empty()) {
         tlm::tlm_generic_payload* trans = trans_pool.front();
         trans->free_all_extensions();
@@ -38,6 +38,18 @@ faas_mm_interface::~faas_mm_interface() {
 
         trans_pool.pop();
     }
+}
+
+tlm::tlm_extension_base* routing_extension::clone() const {
+    routing_extension* ext = new routing_extension();
+    ext->routes = this->routes;
+    return ext;
+}
+
+void routing_extension::copy_from(tlm::tlm_extension_base const &ext) {
+    routing_extension const &other = static_cast<routing_extension const &>(ext);
+
+    this->routes = other.routes;
 }
 
 tlm::tlm_extension_base* faas_extension::clone() const {

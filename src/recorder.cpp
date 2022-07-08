@@ -48,13 +48,28 @@ void recorder::set_output_dir(const char *dir) {
 }
 
 int recorder::plot(std::string ofile_name, std::list<std::string> plot_list) {
-    std::string plot_cmd = "../src/plotter.py " + dir + "/" + ofile_name + " ";
+    std::string plot_cmd = "../src/plot_scripts/plotter.py " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
         recorder *rec = recorder_map[*it];
         plot_cmd += dir + "/" + rec->file_name + " " + rec->info + " " +
             rec->module_name + " ";
     }
+
+    std::cout << "Plotting " << plot_cmd << std::endl;
+    return system(plot_cmd.c_str());
+}
+
+int recorder::event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show) {
+    std::string plot_cmd = "../src/plot_scripts/event_plotter.py " + dir + "/" + ofile_name + " ";
+
+    for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
+        recorder *rec = recorder_map[*it];
+        plot_cmd += dir + "/" + rec->file_name + " " + rec->module_name + " ";
+    }
+
+    if (show)
+        plot_cmd += " show";
 
     std::cout << "Plotting " << plot_cmd << std::endl;
     return system(plot_cmd.c_str());
@@ -77,4 +92,8 @@ void recorder::print_average_stats(std::string module_name, std::list<std::pair<
     }
     avg_file << ss.str() << std::endl;
     avg_file.close();
+}
+
+void recorder::close_file() {
+    ofile.close();
 }
