@@ -8,86 +8,56 @@ make: *** No rule to make target 'all'.  Stop.
 # This is free software: you are free to change and redistribute it.
 # There is NO WARRANTY, to the extent permitted by law.
 
-# Make data base, printed on Fri Jul  8 17:15:21 2022
+# Make data base, printed on Thu Jul 14 18:29:06 2022
 
 # Variables
 
-# 'override' directive
-GNUMAKEFLAGS := 
 # automatic
 <D = $(patsubst %/,%,$(dir $<))
 # automatic
 ?F = $(notdir $?)
-# environment
-DESKTOP_SESSION = ubuntu
 # default
 .SHELLFLAGS := -c
+# environment
+VSCODE_AGENT_FOLDER = /home/sobla/.vscode-server
 # makefile (from 'Makefile', line 4)
 SRC = ./src
-# environment
-XDG_SESSION_TYPE = x11
 # automatic
 ?D = $(patsubst %/,%,$(dir $?))
-# environment
-IM_CONFIG_PHASE = 2
 # automatic
 @D = $(patsubst %/,%,$(dir $@))
-# environment
-XAUTHORITY = /run/user/1000/gdm/Xauthority
-# environment
-GDMSESSION = ubuntu
-# environment
-XMODIFIERS = @im=ibus
+# automatic
+@F = $(notdir $@)
 # makefile
 CURDIR := /home/sobla/workspace/systemc/faas
 # makefile
 SHELL = /bin/sh
 # environment
-VSCODE_NLS_CONFIG = {"locale":"en-us","availableLanguages":{},"_languagePackSupport":true}
+VSCODE_NLS_CONFIG = {"locale":"en","availableLanguages":{}}
 # environment
-_ = /usr/share/code/code
+_ = /home/sobla/.vscode-server/bin/92d25e35d9bf1a6b16f7d0758f25d48ace11e5b9/node
 # makefile (from 'Makefile', line 2)
 CFLAGS = -std=c++14 -Wall -O2 -I./include
-# environment
-XDG_CONFIG_DIRS = /etc/xdg/xdg-ubuntu:/etc/xdg
 # environment
 QSYS_ROOTDIR = /opt/intelFPGA_pro/21.2/qsys/bin
 # environment
 XILINXD_LICENSE_FILE = 2101@xilinx-lic.ece.cmu.edu
 # makefile (from 'Makefile', line 1)
 MAKEFILE_LIST :=  Makefile
-# automatic
-@F = $(notdir $@)
+# 'override' directive
+GNUMAKEFLAGS := 
 # environment
-GIO_LAUNCHED_DESKTOP_FILE = /usr/share/applications/code.desktop
-# environment
-USERNAME = sobla
-# environment
-XDG_DATA_DIRS = /usr/share/ubuntu:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop
-# environment
-DBUS_SESSION_BUS_ADDRESS = unix:path=/run/user/1000/bus
-# environment
-CLUTTER_IM_MODULE = xim
+XDG_DATA_DIRS = /usr/local/share:/usr/share:/var/lib/snapd/desktop
 # environment
 LESSOPEN = | /usr/bin/lesspipe %s
 # environment
 VSCODE_CWD = /home/sobla
-# default
-MAKE_HOST := x86_64-pc-linux-gnu
 # environment
-PATH = /home/sobla/.local/bin:/home/sobla/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/opt/intelFPGA_pro/21.2/quartus/bin:/home/sobla/MATLAB/R2021b/bin
+SSH_CONNECTION = 73.40.253.60 58014 128.2.56.248 22
+# environment
+PATH = /home/sobla/.vscode-server/bin/92d25e35d9bf1a6b16f7d0758f25d48ace11e5b9/bin/remote-cli:/home/sobla/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/snap/bin:/opt/intelFPGA_pro/21.2/quartus/bin:/home/sobla/MATLAB/R2021b/bin
 # environment
 LM_LICENSE_FILE = :5281@altera-lic.ece.cmu.edu:2101@xilinx-lic.ece.cmu.edu
-# environment
-GPG_AGENT_INFO = /run/user/1000/gnupg/S.gpg-agent:0:1
-# environment
-SESSION_MANAGER = local/zekrom:@/tmp/.ICE-unix/2772,unix/zekrom:/tmp/.ICE-unix/2772
-# environment
-XDG_RUNTIME_DIR = /run/user/1000
-# environment
-TEXTDOMAIN = im-config
-# environment
-XDG_MENU_PREFIX = gnome-
 # environment
 ELECTRON_RUN_AS_NODE = 1
 # makefile (from 'Makefile', line 7)
@@ -96,28 +66,14 @@ LIB = ./lib
 .FEATURES := target-specific order-only second-expansion else-if shortest-stem undefine oneshell archives jobserver output-sync check-symlink load
 # environment
 LS_COLORS = 
-# environment
-XDG_SESSION_DESKTOP = ubuntu
-# environment
-SSH_AUTH_SOCK = /run/user/1000/keyring/ssh
-# environment
-GIO_LAUNCHED_DESKTOP_FILE_PID = 3228
 # automatic
 %F = $(notdir $%)
 # environment
-DISPLAY = :0
-# environment
-GTK_IM_MODULE = ibus
-# environment
 PWD = /home/sobla/workspace/systemc/faas
 # environment
-XDG_SEAT = seat0
-# environment
-SSH_AGENT_PID = 2867
-# environment
-ORIGINAL_XDG_CURRENT_DESKTOP = ubuntu:GNOME
-# environment
-GTK_MODULES = gail:atk-bridge
+VSCODE_IPC_HOOK_CLI = /tmp/vscode-ipc-becab412-4163-437f-9261-bc1f8aaa52de.sock
+# automatic
+*D = $(patsubst %/,%,$(dir $*))
 # environment
 VSCODE_AMD_ENTRYPOINT = vs/workbench/api/node/extensionHostProcess
 # environment
@@ -127,21 +83,15 @@ LD_LIBRARY_PATH = :/usr/local/lib
 # environment
 LESSCLOSE = /usr/bin/lesspipe %s %s
 # environment
-VSCODE_CODE_CACHE_PATH = /home/sobla/.config/Code/CachedData/92d25e35d9bf1a6b16f7d0758f25d48ace11e5b9
-# environment
 LOGNAME = sobla
 # environment
-APPLICATION_INSIGHTS_NO_DIAGNOSTIC_CHANNEL = true
+APPLICATION_INSIGHTS_NO_DIAGNOSTIC_CHANNEL = 1
+# automatic
++F = $(notdir $+)
 # environment
 VSCODE_HANDLES_UNCAUGHT_ERRORS = true
-# default
-MAKE_VERSION := 4.1
-# environment
-GNOME_DESKTOP_SESSION_ID = this-is-deprecated
 # automatic
 ^D = $(patsubst %/,%,$(dir $^))
-# environment
-XDG_VTNR = 2
 # environment
 MAKELEVEL := 0
 # default
@@ -149,21 +99,15 @@ MAKE = $(MAKE_COMMAND)
 # default
 MAKECMDGOALS := all
 # environment
-QT_IM_MODULE = ibus
-# environment
-SHLVL = 1
+SHLVL = 3
 # makefile (from 'Makefile', line 1)
 CC = g++
-# environment
-GNOME_SHELL_SESSION_MODE = ubuntu
-# environment
-XDG_SESSION_ID = 3
+# default
+MAKE_VERSION := 4.1
 # environment
 USER = sobla
 # makefile (from 'Makefile', line 33)
 .DEFAULT_GOAL := ./lib/libfaas.a
-# environment
-XDG_CURRENT_DESKTOP = Unity
 # automatic
 %D = $(patsubst %/,%,$(dir $%))
 # default
@@ -174,24 +118,20 @@ INC = ./include
 .VARIABLES := 
 # automatic
 *F = $(notdir $*)
-# environment
-VSCODE_IPC_HOOK = /run/user/1000/vscode-37ed2061-1.69.0-main.sock
 # makefile
 MAKEFLAGS = pqrR
 # environment
 MFLAGS = -pqrR
-# automatic
-*D = $(patsubst %/,%,$(dir $*))
+# environment
+SSH_CLIENT = 73.40.253.60 58014 22
+# environment
+MAIL = /var/mail/sobla
 # automatic
 +D = $(patsubst %/,%,$(dir $+))
 # environment
-GDK_BACKEND = x11
-# automatic
-+F = $(notdir $+)
+BROWSER = /home/sobla/.vscode-server/bin/92d25e35d9bf1a6b16f7d0758f25d48ace11e5b9/bin/helpers/browser.sh
 # environment
-QT_ACCESSIBILITY = 1
-# environment
-TEXTDOMAINDIR = /usr/share/locale/
+VSCODE_HANDLES_SIGPIPE = true
 # default
 MAKEFILES := 
 # makefile (from 'Makefile', line 6)
@@ -200,10 +140,6 @@ BUILD = ./build
 <F = $(notdir $<)
 # environment
 LC_ALL = C
-# environment
-QT4_IM_MODULE = xim
-# environment
-GJS_DEBUG_TOPICS = JS ERROR;JS LOG
 # automatic
 ^F = $(notdir $^)
 # makefile (from 'Makefile', line 9)
@@ -211,23 +147,17 @@ DEPS = $(BUILD)/distribution/faas_distribution_base.o $(BUILD)/distribution/faas
 # default
 SUFFIXES := 
 # environment
-CHROME_DESKTOP = code-url-handler.desktop
-# environment
 INTELFPGAOCLSDKROOT = /opt/intelFPGA_pro/21.2/hld
-# environment
-WINDOWPATH = 2
 # default
 .INCLUDE_DIRS = /usr/include /usr/local/include /usr/include
-# environment
-GJS_DEBUG_OUTPUT = stderr
 # default
 .RECIPEPREFIX := 
+# default
+MAKE_HOST := x86_64-pc-linux-gnu
 # environment
 LANG = C
-# environment
-VSCODE_PID = 3228
 # variable set hash-table stats:
-# Load=107/1024=10%, Rehash=0, Collisions=13/170=8%
+# Load=72/1024=7%, Rehash=0, Collisions=6/135=4%
 
 # Pattern-specific Variable Values
 
@@ -279,7 +209,6 @@ build/clocked_source.o:
 # Not a target:
 build/sink.o:
 #  Implicit rule search has not been done.
- 
 #  Modification time never checked.
 #  File has not been updated.
 
@@ -357,6 +286,7 @@ build/socket_monitor.o:
 # Not a target:
 .DEFAULT:
 #  Implicit rule search has not been done.
+ 
 #  Modification time never checked.
 #  File has not been updated.
 
@@ -465,6 +395,6 @@ build/server.o:
 # strcache performance: lookups = 67 / hit rate = 23%
 # hash-table stats:
 # Load=51/8192=1%, Rehash=0, Collisions=2/67=3%
-# Finished Make data base on Fri Jul  8 17:15:21 2022
+# Finished Make data base on Thu Jul 14 18:29:06 2022
 
  

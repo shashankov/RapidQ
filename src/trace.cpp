@@ -68,7 +68,7 @@ void trace::trace_process() {
                 mod_name = strtok_r(nullptr, " \t", &saveptr);
                 MODEL_REPORT(SC_FULL) << "Setting model name to: " << mod_name << endl;
                 if (faas_module::module_name_map.find(mod_name) == faas_module::module_name_map.end()) {
-                    MODEL_REPORT(SC_FULL) << "Unknown module name: " << mod_name << endl;
+                    SC_REPORT_ERROR("Trace", ("Module name: " + mod_name + " not found").c_str());
                     mod_set = false;
                 } else {
                     mod_set = true;
@@ -86,7 +86,7 @@ void trace::trace_process() {
             case cmd::SETALL:
                 tmp_mod_name = strtok_r(nullptr, " \t", &saveptr);
                 if (faas_module::module_name_map.find(tmp_mod_name) == faas_module::module_name_map.end()) {
-                    MODEL_REPORT(SC_FULL) << "Unknown module name: " << tmp_mod_name << endl;
+                    SC_REPORT_ERROR("Trace", ("Module name: " + tmp_mod_name + " not found").c_str());
                     mod_known = false;
                 } else {
                     mod_known = true;
@@ -97,11 +97,11 @@ void trace::trace_process() {
 
             case cmd::SETVAL: {
                 if (!mod_known) {
-                    MODEL_REPORT(SC_FULL) << "Model name not set" << endl;
+                    SC_REPORT_ERROR("Trace", "Module name not set");
                     break;
                 }
                 if (!prop_known) {
-                    MODEL_REPORT(SC_FULL) << "Property name not set" << endl;
+                    SC_REPORT_ERROR("Trace", "Property name not set");
                     break;
                 }
                 
@@ -117,11 +117,11 @@ void trace::trace_process() {
 
             case cmd::VAL: {
                 if (!mod_known) {
-                    MODEL_REPORT(SC_FULL) << "Model name not set" << endl;
+                    SC_REPORT_ERROR("Trace", "Module name not set");
                     break;
                 }
                 if (!prop_known) {
-                    MODEL_REPORT(SC_FULL) << "Property name not set" << endl;
+                    SC_REPORT_ERROR("Trace", "Property name not set");
                     break;
                 }
 
