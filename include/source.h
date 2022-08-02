@@ -14,7 +14,6 @@ using namespace sc_dt;
 #include <iostream>
 #include <list>
 #include <random>
-#include "faas_distribution.h"
 
 class source: public faas_module {
 private:
@@ -23,9 +22,6 @@ private:
     property<double> throughput;
     property<unsigned long> max_count;
     property<unsigned int> avg_window;
-
-    std::default_random_engine generator;
-    faas_distribution_base *distribution;
 
     recorder throughput_recorder;
     recorder latency_recorder;

@@ -20,7 +20,6 @@ private:
     property<double> throughput;
     sc_clock *clk_in_interface;
 
-    std::default_random_engine generator;
     std::geometric_distribution<int> *distribution;
 
     unsigned long total_packets_received = 0;

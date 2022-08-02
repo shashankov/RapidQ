@@ -25,7 +25,6 @@ private:
 
     sc_clock *clk_in_interface;
 
-    std::default_random_engine generator;
     std::geometric_distribution<int> *distribution;
 
     recorder throughput_recorder;

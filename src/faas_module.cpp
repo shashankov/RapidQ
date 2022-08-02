@@ -110,3 +110,23 @@ int faas_module::set_property(std::string name, std::string value) {
 
     return -1;
 }
+
+void faas_module::replace_distribution(const std::string& type_str, const std::string& param) {
+    if (this->distribution != nullptr) {
+        delete this->distribution;
+        this->distribution = nullptr;
+    }
+    this->distribution = faas_distribution_base::create_distribution(type_str, param);
+}
+
+void faas_module::replace_distribution(const std::string& type_str) {
+    if (this->distribution != nullptr) {
+        delete this->distribution;
+        this->distribution = nullptr;
+    }
+    this->distribution = faas_distribution_base::create_distribution(type_str);
+}
+
+unsigned faas_module::get_id() {
+    return module_id;
+}

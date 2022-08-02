@@ -7,7 +7,6 @@ class fork_dd: public fork {
 private:
     property_unrecorded<std::list<float>> probabilities;
 
-    std::default_random_engine generator;
     std::discrete_distribution<unsigned> *distribution;
 
     void create_distribution();

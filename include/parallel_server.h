@@ -15,14 +15,13 @@ using namespace sc_dt;
 #include <iostream>
 #include <random>
 #include <map>
-#include "faas_distribution.h"
 
 class parallel_server: public faas_module {
 private:
     template <class PAYLOAD>
     class server_peq : public sc_core::sc_object
     {
-    public:        
+    public:
         typedef PAYLOAD transaction_type;
         typedef std::pair<const sc_core::sc_time, transaction_type*> pair_type;
 
@@ -79,9 +78,6 @@ private:
     property<unsigned> parallelism;
 
     sc_event transaction_ready, transaction_done;
-
-    std::default_random_engine generator;
-    faas_distribution_base *distribution;
 
     unsigned total_packets_received = 0;
 

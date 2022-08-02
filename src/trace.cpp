@@ -104,7 +104,7 @@ void trace::trace_process() {
                     SC_REPORT_ERROR("Trace", "Property name not set");
                     break;
                 }
-                
+
                 token = strtok_r(nullptr, " \t", &saveptr);
 
                 MODEL_REPORT(SC_HIGH) << "Setting property: " <<

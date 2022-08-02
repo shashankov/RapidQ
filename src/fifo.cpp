@@ -129,6 +129,7 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 : faas_module(name)
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_MEDIUM)
+, full((std::string(name) + "_full").c_str())
 , target("target")
 , initiator("initiator") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
@@ -144,5 +145,5 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 }
 
 fifo::~fifo() {
-    MODEL_REPORT(SC_DEBUG) << "Destructing fifo module" << std::endl;
+    MODEL_REPORT(SC_MEDIUM) << "Destructing fifo module" << std::endl;
 }

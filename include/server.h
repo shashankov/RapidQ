@@ -14,15 +14,11 @@ using namespace sc_dt;
 #include <iostream>
 #include <random>
 #include <unordered_map>
-#include "faas_distribution.h"
 // using namespace std;
 
 class server: public faas_module {
 private:
     sc_event transaction_ready, transaction_done;
-
-    std::default_random_engine generator;
-    faas_distribution_base *distribution;
 
     unsigned total_packets_received = 0;
 
@@ -47,5 +43,5 @@ public:
     tlm_utils::simple_target_socket<server> target;
     tlm_utils::simple_initiator_socket<server> initiator;
 
-    sc_port<sc_signal_inout_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
+    sc_port<sc_signal_write_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
 };

@@ -7,11 +7,11 @@
 #include "property.h"
 #include "recorder.h"
 #include "trace.h"
+#include "faas_distribution.h"
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include <deque>
 #include <queue>
 
 class faas_mm_interface: public tlm::tlm_mm_interface {
@@ -26,7 +26,7 @@ public:
 
 class routing_extension: public tlm::tlm_extension<routing_extension> {
 public:
-    std::deque<unsigned> routes;
+    std::unordered_map<unsigned, unsigned> routes;
 
     routing_extension() {}
 
@@ -65,7 +65,11 @@ protected:
         FAAS_FORK_OVERFLOW,
         FAAS_FORK_RR,
         FAAS_FORK_DD,
-        FAAS_FORK_BURST
+        FAAS_FORK_BURST,
+        FAAS_ROUTE_MODIFIER,
+        FAAS_CROSSBAR,
+        FAAS_ROUTER,
+        FAAS_ROUTING_TABLE
     };
 
     static faas_mm_interface mm;
@@ -78,10 +82,17 @@ protected:
     unsigned module_id;
     std::string file_prefix;
 
+    std::default_random_engine generator;
+    faas_distribution_base *distribution = nullptr;
+
     virtual int set_property(std::string name, std::string value);
     void set_module_done(bool done);
 
 public:
+    void replace_distribution(const std::string& type_str, const std::string& param);
+    void replace_distribution(const std::string& type_str);
+    unsigned get_id();
+
     faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
     virtual ~faas_module() {};
 };

@@ -6,8 +6,23 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     wait(delay);
     delay = SC_ZERO_TIME;
 
-    // Simple pass through without content modification
-    int socket = get_socket();
+    // Check for routing extension else use defined logic
+    routing_extension *ext;
+    trans.get_extension(ext);
+    int socket;
+    if (ext) {
+        auto it = ext->routes.find(this->module_id);
+        if (it != ext->routes.end()) {
+            socket = it->second;
+        }
+        else {
+            socket = get_socket();
+        }
+    }
+    else {
+        socket = get_socket();
+    }
+    
     {
         MODEL_REPORT(SC_FULL) << "Sending transaction to target id " <<
             std::hex << socket << std::endl;

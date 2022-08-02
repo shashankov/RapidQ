@@ -1,16 +1,20 @@
 #include "sink.h"
+#include "server.h"
 #include "fifo.h"
-#include "source.h"
+#include "source_mm.h"
 #include "fork_dd.h"
+#include "merge.h"
 
 SC_MODULE(Top)
 {
-    source             *initiator;
+    source_mm          *initiator;
     fifo               *fast_fifo;
     fifo               *slow_fifo;
-    sink               *fast_server;
-    sink               *slow_server;
+    server             *fast_server;
+    server             *slow_server;
     fork_dd            *split_fork;
+    merge              *split_merge;
+    sink               *last_sink;    
 
     sc_core::sc_signal<bool> rst;
     sc_core::sc_signal<bool, SC_MANY_WRITERS> fast_full, slow_full;
@@ -19,12 +23,14 @@ SC_MODULE(Top)
     : fast_full("fast_full"), slow_full("slow_full") {
 
         // Instantiate components
-        initiator   = new source("initiator", 4, 1E6);
+        initiator   = new source_mm("initiator", "1");
         fast_fifo   = new fifo("fast_fifo", -1);
         slow_fifo   = new fifo("slow_fifo", -1);
-        fast_server = new sink("fast", "4");
-        slow_server = new sink("slow", "1");
-        split_fork  = new fork_dd("split_fork", 2, {0.8, 0.2});
+        fast_server = new server("fast", "0.7");
+        slow_server = new server("slow", "0.7");
+        split_fork  = new fork_dd("split_fork", 2, {0.5, 0.5});
+        split_merge = new merge("split_merge");
+        last_sink   = new sink("last_sink", "-1");
 
         fast_fifo->full(fast_full);
         slow_fifo->full(slow_full);
@@ -35,8 +41,11 @@ SC_MODULE(Top)
         initiator->socket.bind(split_fork->target);
         split_fork->initiators.bind(fast_fifo->target);
         split_fork->initiators.bind(slow_fifo->target);
-        fast_fifo->initiator.bind(fast_server->socket);
-        slow_fifo->initiator.bind(slow_server->socket);
+        fast_fifo->initiator.bind(fast_server->target);
+        slow_fifo->initiator.bind(slow_server->target);
+        fast_server->initiator.bind(split_merge->targets);
+        slow_server->initiator.bind(split_merge->targets);
+        split_merge->initiator.bind(last_sink->socket);
     }
 
     ~Top() {
@@ -46,6 +55,8 @@ SC_MODULE(Top)
         delete fast_server;
         delete slow_server;
         delete split_fork;
+        delete split_merge;
+        delete last_sink;
     }
 };
 
@@ -54,10 +65,10 @@ int sc_main(int argc, char* argv[]) {
     recorder::set_output_dir("./outputs/fast-slow_path_out");
 
     Top top("top");
-    trace t("fifo_trace", argv[1]);
+    // trace t("fifo_trace", argv[1]);
 
-    if (argc == 3) {
-        sc_start(sc_time(atof(argv[2]), SC_SEC));
+    if (argc == 2) {
+        sc_start(sc_time(atof(argv[1]), SC_SEC));
     } else {
         sc_start(sc_time(10000, SC_SEC));
     }

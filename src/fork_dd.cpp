@@ -50,7 +50,7 @@ void fork_dd::start_of_simulation() {
 fork_dd::fork_dd(sc_core::sc_module_name name, unsigned num_sockets, std::list<float> probabilities)
 : fork(name, num_sockets),
   probabilities("probabilities", probabilities, file_prefix) {
-    MODEL_REPORT(SC_HIGH) << "Constructing discrete distribution fork module" << std::endl;
+    MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
     faas_module::module_map.emplace_back(type::FAAS_FORK_DD, this);
 
     generator.seed(time(NULL) + module_map.size());

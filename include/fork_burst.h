@@ -7,7 +7,6 @@ class fork_burst: public fork {
 private:
     property_unrecorded<std::list<float>> probabilities;
 
-    std::default_random_engine generator;
     std::geometric_distribution<unsigned> *distributions;
 
     void create_distribution();

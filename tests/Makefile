@@ -69,4 +69,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/closed_system_test \
 	 $(BUILD)/parallel_server_test \
 	 $(BUILD)/merge_test \
+	 $(BUILD)/route_modifier_test \
+	 $(BUILD)/router_test \
 	 $(BUILD)/pigasus_arch_simple

@@ -79,9 +79,8 @@ int parallel_server::set_property(std::string name, std::string value) {
         MODEL_REPORT(SC_HIGH) << "Setting throughput to " << value << std::endl;
         distribution->set_param(value);
     } else if (strcmp(name.c_str(), "distribution") == 0) {
-        delete distribution;
         MODEL_REPORT(SC_HIGH) << "Setting distribution to " << value << std::endl;
-        distribution = faas_distribution_base::create_distribution(value);
+        replace_distribution(value);
     } else if (strcmp(name.c_str(), "parallelism") == 0) {
         parallelism.set(atoi(value.c_str()));
 

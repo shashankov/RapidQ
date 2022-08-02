@@ -28,7 +28,11 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/fifo.o \
 	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o \
-	 $(BUILD)/parallel_server.o
+	 $(BUILD)/route_modifier.o \
+	 $(BUILD)/parallel_server.o \
+	 $(BUILD)/noc_utils/crossbar.o \
+	 $(BUILD)/noc_utils/routing_table.o \
+	 $(BUILD)/noc_utils/router.o
 
 .DEFAULT_GOAL := $(LIB)/libfaas.a
 
@@ -42,6 +46,12 @@ $(BUILD)/distribution:
 	mkdir -p $(BUILD)/distribution
 
 $(BUILD)/distribution/%.o: $(SRC)/distribution/%.cpp $(INC)/distribution/%.h | $(BUILD)/distribution
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/noc_utils:
+	mkdir -p $(BUILD)/noc_utils
+
+$(BUILD)/noc_utils/%.o: $(SRC)/noc_utils/%.cpp $(INC)/noc_utils/%.h | $(BUILD)/noc_utils
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)

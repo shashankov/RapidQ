@@ -1,4 +1,5 @@
 #include "faas_distribution.h"
+#include <iostream>
 
 faas_distribution_base::~faas_distribution_base() {};
 
@@ -26,6 +27,9 @@ faas_distribution_base* faas_distribution_base::create_distribution(const std::s
             tmp->set_param(param);
             return tmp;
         }
+        case faas_distribution_base::type::ERROR:
+            throw(std::runtime_error("Unknown distribution type: " + type_str));
+            return nullptr;
         default:
             return nullptr;
     }

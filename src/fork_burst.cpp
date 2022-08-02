@@ -54,7 +54,7 @@ fork_burst::fork_burst(sc_core::sc_module_name name, unsigned num_sockets, std::
 : fork(name, num_sockets)
 , probabilities("probabilities", probabilities, file_prefix)
 , current_socket(num_sockets - 1) {
-    MODEL_REPORT(SC_HIGH) << "Constructing discrete distribution fork module" << std::endl;
+    MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
     faas_module::module_map.emplace_back(type::FAAS_FORK_BURST, this);
 
     generator.seed(time(NULL) + module_map.size());
