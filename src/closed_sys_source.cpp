@@ -8,10 +8,8 @@ void closed_sys_source::update_packets_sent(sc_time curr_time, sc_time delay) {
     if (delay_log.size() >= avg_window) {
         delay_log.pop_front();
 
-        std::stringstream ss;
-        ss << ((double) avg_window /
-            std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds());
-        throughput_recorder.record_event(curr_time, ss.str());
+        throughput_recorder.record_event(curr_time, ((double) avg_window /
+            std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds()));
 
         // delay_log.clear();
     }
@@ -26,11 +24,11 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
-        sprintf(msg, "%e %s %d", (sc_time_stamp() + delay -
-            ext->birth_time).to_seconds(), this->name(),
+        sprintf(msg, "%s,%d", this->name(),
             ext->transaction_id);
         // ext->latency_recorder->record_event(ext->birth_time, msg);
-        ext->latency_recorder->record_event(sc_time_stamp() + delay, msg);
+        ext->latency_recorder->record_event(sc_time_stamp() + delay, (sc_time_stamp() + delay -
+            ext->birth_time).to_seconds(), msg);
         latency_sum += (sc_time_stamp() + delay - ext->birth_time);
     }
 

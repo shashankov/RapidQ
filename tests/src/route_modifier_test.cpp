@@ -14,7 +14,7 @@ SC_MODULE(Top)
     fifo               *slow_fifo;
     sink               *fast_server;
     sink               *slow_server;
-    fork_dd            *split_fork;    
+    fork_dd            *split_fork;
 
     sc_core::sc_signal<bool> rst;
     sc_core::sc_signal<bool, SC_MANY_WRITERS> fast_full, slow_full;
@@ -58,15 +58,15 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_HIGH);
-    recorder::set_output_dir("./outputs/route_modifier_test_out");
+    faas::set_output_dir("./outputs/route_modifier_test_out");
 
     Top top("top");
     // trace t("fifo_trace", argv[1]);
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
+        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        sc_start(sc_time(10000, SC_SEC));
+        faas::run_simulation(sc_time(10000, SC_SEC));
     }
     sc_stop();
 

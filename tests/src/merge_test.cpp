@@ -44,14 +44,14 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    recorder::set_output_dir("./outputs/merge_out");
+    faas::set_output_dir("./outputs/merge_out");
 
     Top top("top");
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
+        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        sc_start();
+        faas::run_simulation();
     }
     sc_stop();
 

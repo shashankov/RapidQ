@@ -8,10 +8,8 @@ void source::update_packets_sent(sc_time curr_time, sc_time delay) {
     if (delay_log.size() >= avg_window) {
         delay_log.pop_front();
 
-        std::stringstream ss;
-        ss << ((double) avg_window /
-            std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds());
-        throughput_recorder.record_event(curr_time, ss.str());
+        throughput_recorder.record_event(curr_time, ((double) avg_window /
+            std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds()));
 
         // delay_log.clear();
     }

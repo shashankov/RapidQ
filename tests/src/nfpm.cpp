@@ -51,21 +51,21 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    recorder::set_output_dir("./outputs/nfpm_out");
+    faas::set_output_dir("./outputs/nfpm_out");
 
     Top top("top");
     trace t("src_trace", "traces/src.trc");
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_US));
+        faas::run_simulation(sc_time(atof(argv[1]), SC_US));
     } else {
-        sc_start(sc_time(10, SC_US));
+        faas::run_simulation(sc_time(10, SC_US));
     }
     sc_stop();
 
-    recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.nfpm_fifo_occupancy"});
-    recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});
-    recorder::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"});
+    faas::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.nfpm_fifo_occupancy"});
+    faas::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});
+    faas::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"});
 
     return 0;
 }

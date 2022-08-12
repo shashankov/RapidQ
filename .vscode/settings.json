@@ -1,9 +1,0 @@
-{
-    "files.associations": {
-        "list": "cpp",
-        "stl_list.h": "c",
-        "queue": "cpp",
-        "vector": "c",
-        "stl_vector.h": "c"
-    }
-}

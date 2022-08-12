@@ -17,13 +17,18 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
-        sprintf(msg, "%e %s %d", (next_free_time -
-            ext->birth_time).to_seconds(), this->name(),
+        sprintf(msg, "%s,%d", this->name(),
             ext->transaction_id);
         // ext->latency_recorder->record_event(ext->birth_time, msg);
-        ext->latency_recorder->record_event(next_free_time, msg);
-        latency_sum[ext->source_id].second += (next_free_time - ext->birth_time);
-        latency_sum[ext->source_id].first++;
+        ext->latency_recorder->record_event(next_free_time, (next_free_time -
+            ext->birth_time).to_seconds(), msg);
+
+        if (latency_recorders.find(ext->source_id) == latency_recorders.end()) {
+            latency_recorders[ext->source_id] = new recorder(this->name(), "latency from source " + std::to_string(ext->source_id), SC_NONE, recorder::data_type::SC_TIME);
+            latency_recorders[ext->source_id]->add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
+        }
+        latency_recorders[ext->source_id]->record_event(sc_time_stamp(), next_free_time - ext->birth_time);
+        total_latency_recorder.record_event(sc_time_stamp(), next_free_time - ext->birth_time);
     }
 
     total_packets_received++;
@@ -31,28 +36,28 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 }
 
 void sink::end_of_simulation() {
-    std::list<std::pair<std::string, std::string>> avg_stats = {
-        {"throughput", std::to_string(total_packets_received/next_free_time.to_seconds())}
-    };
+    // std::list<std::pair<std::string, std::string>> avg_stats = {
+    //     {"throughput", std::to_string(total_packets_received/next_free_time.to_seconds())}
+    // };
 
-    sc_core::sc_time total_latency_sum = SC_ZERO_TIME;
-    for (auto& latency : latency_sum) {
-        total_latency_sum += latency.second.second;
-        if (latency.second.first) {
-            avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
-            avg_stats.push_back({std::string("packets from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.first)});
-        }
-        else
-            avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), "NA"});
-    }
+    // sc_core::sc_time total_latency_sum = SC_ZERO_TIME;
+    // for (auto& latency : latency_sum) {
+    //     total_latency_sum += latency.second.second;
+    //     if (latency.second.first) {
+    //         avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+    //         avg_stats.push_back({std::string("packets from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.first)});
+    //     }
+    //     else
+    //         avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), "NA"});
+    // }
 
-    if (total_packets_received) {
-        avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
-        avg_stats.push_back({std::string("total packets"), std::to_string(total_packets_received)});
-    }
-    else
-        avg_stats.push_back({"total latency", "NA"});
-    recorder::print_average_stats(name(), avg_stats);
+    // if (total_packets_received) {
+    //     avg_stats.push_back({"total latency", std::to_string(total_latency_sum.to_seconds()/total_packets_received)});
+    //     avg_stats.push_back({std::string("total packets"), std::to_string(total_packets_received)});
+    // }
+    // else
+    //     avg_stats.push_back({"total latency", "NA"});
+    // recorder::print_average_stats(name(), avg_stats);
 }
 
 
@@ -73,6 +78,7 @@ int sink::set_property(std::string name, std::string value) {
 
 sink::sink(sc_module_name name, std::string throughput)
 : faas_module(name)
+, total_latency_recorder(this->name(), "total latency", SC_NONE, recorder::data_type::SC_TIME)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
     module_map.emplace_back(type::FAAS_SINK, this);
@@ -82,6 +88,8 @@ sink::sink(sc_module_name name, std::string throughput)
 
     socket.register_b_transport(this, &sink::packet_received);
     set_module_done(true);
+
+    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
 }
 
 sink::~sink() {

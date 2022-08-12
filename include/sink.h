@@ -21,7 +21,8 @@ private:
     unsigned total_packets_received = 0;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
 
-    std::unordered_map<unsigned, std::pair<unsigned, sc_core::sc_time>> latency_sum;
+    std::unordered_map<unsigned, recorder*> latency_recorders;
+    recorder total_latency_recorder;
 
     int set_property(std::string name, std::string value);
 

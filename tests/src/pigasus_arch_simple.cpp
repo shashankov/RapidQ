@@ -28,8 +28,8 @@ SC_MODULE(Top)
     fifo        *cpu_fifo;
     sink        *cpu_sink;
 
-    sc_core::sc_signal<bool, SC_MANY_WRITERS> reassembler_fast_full, 
-        reassembler_slow_full, fpm_full, fpm_sink_full, nfpm_full, 
+    sc_core::sc_signal<bool, SC_MANY_WRITERS> reassembler_fast_full,
+        reassembler_slow_full, fpm_full, fpm_sink_full, nfpm_full,
         nfpm_sink_full, cpu_full;
 
     SC_CTOR(Top)
@@ -59,7 +59,7 @@ SC_MODULE(Top)
         nfpm_sink               = new sink("nfpm_sink", "-1");
         cpu_fifo                = new fifo("cpu_fifo", -1);
         cpu_sink                = new sink("cpu_sink", "0.5");
-        
+
         ethernet->socket.bind(reassembler_fork->target);
         reassembler_fast_fifo->full(reassembler_fast_full);
         reassembler_slow_fifo->full(reassembler_slow_full);
@@ -116,14 +116,14 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    recorder::set_output_dir("./outputs/pigasus_simple_out");
+    faas::set_output_dir("./outputs/pigasus_simple_out");
 
     Top top("top");
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
+        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        sc_start(sc_time(100000, SC_SEC));
+        faas::run_simulation(sc_time(100000, SC_SEC));
     }
     sc_stop();
 

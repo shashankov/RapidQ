@@ -24,7 +24,7 @@ SC_MODULE(Top)
     sc_core::sc_signal<bool> full_1, full_2;
     sc_core::sc_signal<bool, SC_MANY_WRITERS> busy_1, busy_2;//, full_2;
 
-    SC_CTOR(Top) 
+    SC_CTOR(Top)
     : full_1("full_1")
     , full_2("full_2")
     , busy_1("busy_1")
@@ -83,14 +83,14 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    recorder::set_output_dir("./outputs/parallel_server_out");
+    faas::set_output_dir("./outputs/parallel_server_out");
 
     Top top("top");
 
     if (argc == 2) {
-        sc_start(sc_time(atof(argv[1]), SC_SEC));
+        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        sc_start(sc_time(100000, SC_SEC));
+        faas::run_simulation(sc_time(100000, SC_SEC));
     }
     sc_stop();
 

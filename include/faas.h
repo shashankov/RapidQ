@@ -1,0 +1,36 @@
+#pragma once
+
+#include "systemc"
+
+#include <iostream>
+#include <list>
+#include <iomanip>
+
+#define MODEL_REPORT(VERB) std::ostringstream ss;           \
+    ss << "@";                                              \
+    ss.fill('0');                                           \
+    ss.width(16);                                           \
+    ss << std::fixed << std::setprecision(0) <<             \
+    (sc_core::sc_time_stamp().to_seconds()*1E12) << " ps: ";\
+    ss.fill(' ');                                           \
+    ss.width(20);                                           \
+    ss << this->name() << ": ";                             \
+    if (sc_core::sc_report_handler::get_verbosity_level() >= VERB)   \
+        std::cout << ss.str().c_str()
+
+class faas {
+    static std::string dir;
+    static std::ofstream config_file;
+
+public:
+    static void set_output_dir(const char *dir);
+    static std::string get_output_dir();
+
+    static void print_stats(std::string file_name);
+    static void clear_stats();
+
+    static void run_simulation(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_windows = 1, unsigned num_warmup_windows = 0);
+
+    static int plot(std::string ofile_name, std::list<std::string> plot_list);
+    static int event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show = false);
+};
