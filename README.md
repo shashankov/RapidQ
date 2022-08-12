@@ -4,7 +4,7 @@ Tested using SystemC 2.3.3
 
 ## Building the Library 
 
-Run `make all` in the top level directory
+Run `make` in the top level directory
 
 ## Building the tests
 
