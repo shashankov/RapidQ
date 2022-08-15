@@ -13,19 +13,19 @@ LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas
 
 DEPS:=$(INC)/faas_module.h \
-      $(INC)/trace.h \
-      $(INC)/property.h \
-      $(INC)/recorder.h \
-      $(LIB)/libfaas.a
+	  $(INC)/trace.h \
+	  $(INC)/property.h \
+	  $(INC)/recorder.h \
+	  $(LIB)/libfaas.a
 
 $(LIB)/libfaas.a:
-    make -C ..
+	make -C ..
 
 $(BUILD):
-    mkdir -p $(BUILD)
+	mkdir -p $(BUILD)
 
 $(BUILD)/%: $(SRC)/%.cpp $(DEPS) | $(BUILD)
-    $(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 # $(BUILD)/source_sink: $(SRC)/source_sink.cpp $(DEPS)
 # 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
@@ -55,20 +55,20 @@ $(BUILD)/%: $(SRC)/%.cpp $(DEPS) | $(BUILD)
 # 	$(CC) $(CFLAGS) $(WFLAGS) $(LDFLAGS) $< $(LDLIBS) -o $@
 
 clean:
-    rm -f $(BUILD)/*
+	rm -f $(BUILD)/*
 
 all: $(BUILD)/clocked_source_sink \
-     $(BUILD)/source_sink \
-     $(BUILD)/fifo_test \
-     $(BUILD)/fifo_mm_test \
-     $(BUILD)/on_off_test \
-     $(BUILD)/nfpm \
-     $(BUILD)/fast-slow_path \
-     $(BUILD)/bursty_fast-slow_path \
-     $(BUILD)/server_test \
-     $(BUILD)/closed_system_test \
-     $(BUILD)/parallel_server_test \
-     $(BUILD)/merge_test \
-     $(BUILD)/route_modifier_test \
-     $(BUILD)/router_test \
-     $(BUILD)/pigasus_arch_simple
+	 $(BUILD)/source_sink \
+	 $(BUILD)/fifo_test \
+	 $(BUILD)/fifo_mm_test \
+	 $(BUILD)/on_off_test \
+	 $(BUILD)/nfpm \
+	 $(BUILD)/fast-slow_path \
+	 $(BUILD)/bursty_fast-slow_path \
+	 $(BUILD)/server_test \
+	 $(BUILD)/closed_system_test \
+	 $(BUILD)/parallel_server_test \
+	 $(BUILD)/merge_test \
+	 $(BUILD)/route_modifier_test \
+	 $(BUILD)/router_test \
+	 $(BUILD)/pigasus_arch_simple
