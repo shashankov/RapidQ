@@ -1,5 +1,4 @@
 #include "faas.h"
-#include "recorder.h"
 
 #include <fstream>
 #include <sys/stat.h>
@@ -7,7 +6,12 @@
 #include <cstring>
 
 std::string faas::dir = ".";
-std::ofstream faas::config_file;
+// std::ofstream faas::config_file;
+
+bool faas::tracking_on = false;
+std::string faas::tracked_stat;
+recorder *faas::tracked_recorder;
+std::shared_ptr<recorder> faas::tracked_stat_recorder;
 
 void faas::set_output_dir(const char *dir) {
     faas::dir = dir;
@@ -20,19 +24,32 @@ void faas::set_output_dir(const char *dir) {
         else
             std::cout << "Created directory " << dir << std::endl;
     }
+
+    recorder::set_output_dir(dir);
 }
 
 std::string faas::get_output_dir() {
     return faas::dir;
 }
 
+void faas::set_tracked_stat(std::string module_name, std::string metric, std::string stat) {
+    std::string recorder_name = module_name + "_" + metric;
+
+    tracking_on = true;
+    tracked_stat = stat;
+    tracked_recorder = recorder::get_recorder(recorder_name);
+
+    tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" + recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
+    tracked_stat_recorder->add_stats<double>({recorder::stat_type::MEAN, recorder::stat_type::COUNT, recorder::stat_type::VAR});
+}
+
 void faas::print_stats(std::string file_prefix) {
     std::unordered_map<std::string, std::list<std::string>> stats_messages;
-    for (auto &recorder: recorder::recorder_map) {
-        if (stats_messages.find(recorder.second->module_name) == stats_messages.end()) {
-            stats_messages[recorder.second->module_name] = std::list<std::string>();
+    for (auto recorder_it = recorder::recorder_map_begin(); recorder_it != recorder::recorder_map_end(); ++recorder_it) {
+        if (stats_messages.find(recorder_it->second->get_module_name()) == stats_messages.end()) {
+            stats_messages[recorder_it->second->get_module_name()] = std::list<std::string>();
         }
-        stats_messages[recorder.second->module_name].push_back(recorder.second->get_stats());
+        stats_messages[recorder_it->second->get_module_name()].push_back(recorder_it->second->get_stats());
     }
 
     std::string json = "{\"modules\":[";
@@ -48,7 +65,7 @@ void faas::print_stats(std::string file_prefix) {
     json.pop_back();
     json += "]}";
 
-    std::string file_path = dir + "/" + file_prefix + ".json"; 
+    std::string file_path = dir + "/" + file_prefix + ".json";
     std::ofstream avg_file(file_path.c_str(), std::ios::out);
 
     if (!avg_file.is_open()) {
@@ -65,8 +82,8 @@ void faas::print_stats(std::string file_prefix) {
 }
 
 void faas::clear_stats() {
-    for (auto &recorder: recorder::recorder_map) {
-        recorder.second->clear_stats();
+    for (auto recorder_it = recorder::recorder_map_begin(); recorder_it != recorder::recorder_map_end(); ++recorder_it) {
+        recorder_it->second->clear_stats();
     }
 }
 
@@ -78,15 +95,23 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
         std::cout << "Warming up..." << std::endl;
         for (unsigned i = 0; i < num_warmup_windows; i++) {
             sc_core::sc_start(window);
+            if (tracking_on) {
+                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(), tracked_recorder->get_stat(tracked_stat));
+                tracked_recorder->clear_stats();
+            }
         }
-        
+
         print_stats("warmup_stats");
         clear_stats();
         std::cout << "Stats cleared... Continuing simulation..." << std::endl;
-        
+
         // Clear stats collected during warmup
         for (unsigned i = 0; i < num_windows; i++) {
             sc_core::sc_start(window);
+            if (tracking_on) {
+                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(), tracked_recorder->get_stat(tracked_stat));
+                tracked_recorder->clear_stats();
+            }
         }
         sc_core::sc_stop();
     }
@@ -98,9 +123,9 @@ int faas::plot(std::string ofile_name, std::list<std::string> plot_list) {
     std::string plot_cmd = "../src/plot_scripts/plotter.py " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
-        recorder *rec = recorder::recorder_map[*it];
-        plot_cmd += dir + "/" + rec->file_name + " " + rec->info + " " +
-            rec->module_name + " ";
+        recorder *rec = recorder::get_recorder(*it);
+        plot_cmd += dir + "/" + rec->get_file_name() + " " + rec->get_info() + " " +
+            rec->get_module_name() + " ";
     }
 
     std::cout << "Plotting " << plot_cmd << std::endl;
@@ -111,8 +136,8 @@ int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, b
     std::string plot_cmd = "../src/plot_scripts/event_plotter.py " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
-        recorder *rec = recorder::recorder_map[*it];
-        plot_cmd += dir + "/" + rec->file_name + " " + rec->module_name + " ";
+        recorder *rec = recorder::get_recorder(*it);
+        plot_cmd += dir + "/" + rec->get_file_name() + " " + rec->get_module_name() + " ";
     }
 
     if (show)

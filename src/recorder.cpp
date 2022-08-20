@@ -1,11 +1,13 @@
 #include "recorder.h"
 #include <fstream>
 #include <sstream>
+#include <sys/stat.h>
 
 std::unordered_map<std::string, recorder*> recorder::recorder_map;
 bool recorder::first_stats_call = true;
+std::string recorder::dir = ".";
 
-double recorder::to_double(void* data) {
+double recorder::to_double(void* data) const {
     switch (dtype) {
         case data_type::SC_TIME:
             return ((sc_core::sc_time*)data)->to_seconds();
@@ -37,13 +39,22 @@ void recorder::from_double(double data, void* result) {
         }
     }
 
-std::unordered_map<recorder::stat_type, std::string> recorder::stat_string = {
+const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string = {
     {recorder::stat_type::MEAN, "mean"},
     {recorder::stat_type::MAX, "max"},
     {recorder::stat_type::MIN, "min"},
     {recorder::stat_type::VAR, "var"},
     {recorder::stat_type::STD, "std"},
     {recorder::stat_type::COUNT, "count"}
+};
+
+const std::unordered_map<std::string, recorder::stat_type> recorder::string_stat = {
+    {"mean", recorder::stat_type::MEAN},
+    {"max", recorder::stat_type::MAX},
+    {"min", recorder::stat_type::MIN},
+    {"var", recorder::stat_type::VAR},
+    {"std", recorder::stat_type::STD},
+    {"count", recorder::stat_type::COUNT}
 };
 
 recorder::recorder(std::string module_name, std::string info, int verbosity, data_type type)
@@ -53,8 +64,7 @@ recorder::recorder(std::string module_name, std::string info, int verbosity, dat
     , file_name(module_name + "_" + info + ".dat")
     , dtype(type) {
 
-    if (verbosity >= sc_core::sc_report_handler::get_verbosity_level()) {
-        std::string dir = faas::get_output_dir();
+    if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
         ofile.open((dir + "/" + file_name).c_str());
 
         if (!ofile.is_open()) {
@@ -72,25 +82,49 @@ recorder::~recorder() {
     stats_list.clear();
 }
 
+void recorder::set_output_dir(const char *dir) {
+    recorder::dir = dir;
+    struct stat st;
+
+    if (stat(dir, &st) == -1) {
+        int status = system(("mkdir -p " + std::string(dir)).c_str()); // Creating a directory
+        if (status != 0)
+            std::cerr << "Could not create directory " << dir << "\nError: Returned " << status << std::endl;
+        else
+            std::cout << "Created directory " << dir << std::endl;
+    }
+}
+
+double recorder::get_stat(stat_type stat) const {
+    if (stats_list.find(stat) == stats_list.end()) {
+        SC_REPORT_ERROR("stat not added", stat_string.at(stat).c_str());
+    }
+
+    switch(stat) {
+        case stat_type::MEAN:
+            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get())/count);
+        case stat_type::COUNT:
+            return (count);
+        case stat_type::VAR: {
+            double xsquare = *((double *) (stats_list.at(stat).get()))/count;
+            double mean = to_double(stats_list.at(stat_type::MEAN).get())/count;
+            return count == 0 ? 0 : (xsquare - mean*mean);
+        }
+        default:
+            SC_REPORT_ERROR("unknown stat type", stat_string.at(stat).c_str());
+    }
+
+    return 0;
+}
+
 std::string recorder::get_stats() {
     std::string json = "{";
     json += "\"name\":\"" + info + "\",";
     json += "\"stats\":[";
     if (stats_list.empty()) json += ",";
     for (auto &stat: stats_list) {
-        json += "{\"type\":\"" + stat_string[stat.first] + "\",";
-        json += "\"value\":";
-        switch(stat.first) {
-            case stat_type::MEAN:
-                json += std::to_string(to_double(stat.second.get())/count);
-                break;
-            case stat_type::COUNT:
-                json += std::to_string(count);
-                break;
-            default:
-                SC_REPORT_ERROR("unknown stat type", stat_string[stat.first].c_str());
-        }
-        json += "},";
+        json += "{\"type\":\"" + stat_string.at(stat.first) + "\",";
+        json += "\"value\":" + std::to_string(get_stat(stat.first)) + "},";
     }
     json.pop_back();
     json += "]},";
@@ -99,7 +133,6 @@ std::string recorder::get_stats() {
 
 void recorder::print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats) {
     // std::cout << module_name << " " << stats.size() << std::endl;
-    std::string dir = faas::get_output_dir();
     std::ofstream avg_file((dir + "/" + "stats.dat").c_str(), (first_stats_call ? std::ios::out : std::ios::app));
     first_stats_call = false;
 
@@ -126,8 +159,11 @@ void recorder::clear_stats() {
                 break;
             case stat_type::COUNT:
                 break;
+            case stat_type::VAR:
+                *((double *)stat.second.get()) = 0;
+                break;
             default:
-                SC_REPORT_ERROR("unknown stat type", stat_string[stat.first].c_str());
+                SC_REPORT_ERROR("unknown stat type", stat_string.at(stat.first).c_str());
         }
     }
 }

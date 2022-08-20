@@ -1,6 +1,7 @@
 #pragma once
 
 #include "systemc"
+#include "recorder.h"
 
 #include <iostream>
 #include <list>
@@ -20,11 +21,18 @@
 
 class faas {
     static std::string dir;
-    static std::ofstream config_file;
+    // static std::ofstream config_file;
+
+    static bool tracking_on;
+    static std::string tracked_stat;
+    static recorder *tracked_recorder;
+    static std::shared_ptr<recorder> tracked_stat_recorder;
 
 public:
     static void set_output_dir(const char *dir);
     static std::string get_output_dir();
+
+    static void set_tracked_stat(std::string module_name, std::string metric, std::string stat);
 
     static void print_stats(std::string file_name);
     static void clear_stats();

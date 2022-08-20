@@ -124,8 +124,8 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , mpl("mpl", mpl, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
-, throughput_recorder(file_prefix, "inst_throughput", SC_MEDIUM)
-, latency_recorder(file_prefix, "latency", SC_MEDIUM)
+, throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
+, latency_recorder(file_prefix, "latency", SC_HIGH)
 , initiator("inititator")
 , target("target") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;

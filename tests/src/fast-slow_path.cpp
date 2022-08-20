@@ -63,9 +63,12 @@ SC_MODULE(Top)
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_HIGH);
     faas::set_output_dir("./outputs/fast-slow_path_out");
+    sc_set_time_resolution(10, SC_US);
 
     Top top("top");
-    // trace t("fifo_trace", argv[1]);
+    trace t("fifo_trace", "traces/fsp.trc");
+
+    faas::set_tracked_stat("top.last_sink", "total latency", "mean");
 
     if (argc == 4) {
         faas::run_simulation(sc_time(atof(argv[1]), SC_SEC), atof(argv[2]), atof(argv[3]));

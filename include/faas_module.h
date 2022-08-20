@@ -7,6 +7,7 @@
 #include "property.h"
 #include "recorder.h"
 #include "trace.h"
+#include "faas.h"
 #include "faas_distribution.h"
 
 #include <iostream>

@@ -19,7 +19,7 @@ public:
         const std::string& file_prefix)
         : name(name)
         , value(value)
-        , property_recorder(file_prefix, name, sc_core::SC_MEDIUM) {}
+        , property_recorder(file_prefix, name, sc_core::SC_FULL) {}
 
     // Getter
     operator T&() {

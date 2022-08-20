@@ -127,8 +127,8 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 , throughput("throughput", throughput, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
-, throughput_recorder(file_prefix, "inst_throughput", SC_MEDIUM)
-, latency_recorder(file_prefix, "latency", SC_MEDIUM)
+, throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
+, latency_recorder(file_prefix, "latency", SC_HIGH)
 , clk_in("clk_in")
 , rst_in("rst_in")
 , socket("socket") {

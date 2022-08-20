@@ -24,7 +24,7 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
             ext->birth_time).to_seconds(), msg);
 
         if (latency_recorders.find(ext->source_id) == latency_recorders.end()) {
-            latency_recorders[ext->source_id] = new recorder(this->name(), "latency from source " + std::to_string(ext->source_id), SC_NONE, recorder::data_type::SC_TIME);
+            latency_recorders[ext->source_id] = new recorder(this->name(), "latency from source " + std::to_string(ext->source_id), SC_DEBUG, recorder::data_type::SC_TIME);
             latency_recorders[ext->source_id]->add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
         }
         latency_recorders[ext->source_id]->record_event(sc_time_stamp(), next_free_time - ext->birth_time);
@@ -78,7 +78,7 @@ int sink::set_property(std::string name, std::string value) {
 
 sink::sink(sc_module_name name, std::string throughput)
 : faas_module(name)
-, total_latency_recorder(this->name(), "total latency", SC_NONE, recorder::data_type::SC_TIME)
+, total_latency_recorder(this->name(), "total latency", SC_DEBUG, recorder::data_type::SC_TIME)
 , socket("socket") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
     module_map.emplace_back(type::FAAS_SINK, this);
@@ -89,7 +89,7 @@ sink::sink(sc_module_name name, std::string throughput)
     socket.register_b_transport(this, &sink::packet_received);
     set_module_done(true);
 
-    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
+    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT, recorder::stat_type::VAR});
 }
 
 sink::~sink() {

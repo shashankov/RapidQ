@@ -128,7 +128,7 @@ void fifo::end_of_simulation() {
 fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 : faas_module(name)
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
-, occupancy_recorder(file_prefix, "occupancy", SC_MEDIUM)
+, occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , full((std::string(name) + "_full").c_str())
 , target("target")
 , initiator("initiator") {

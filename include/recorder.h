@@ -1,7 +1,6 @@
 #pragma once
 
 #include "systemc"
-#include "faas.h"
 
 #include <iostream>
 #include <fstream>
@@ -28,9 +27,10 @@ public:
     };
 
 private:
-    friend class faas;
+    static std::string dir;
 
-    static std::unordered_map<stat_type, std::string> stat_string;
+    static const std::unordered_map<stat_type, std::string> stat_string;
+    static const std::unordered_map<std::string, stat_type> string_stat;
     static std::unordered_map<std::string, recorder*> recorder_map;
     static bool first_stats_call;
 
@@ -42,13 +42,28 @@ private:
     std::unordered_map<stat_type, std::shared_ptr<void>> stats_list;
     unsigned count = 0;
 
-    double to_double(void* data);
+    double to_double(void* data) const;
     void from_double(double data, void* result);
 
-public:
+    double get_stat(stat_type stat) const;
 
-    recorder(std::string prefix, std::string info, int verbosity, data_type type = data_type::STRING);
+public:
+    recorder(std::string module_name, std::string info, int verbosity, data_type type = data_type::STRING);
     ~recorder();
+
+    static void set_output_dir(const char *dir);
+    static inline std::string get_output_dir() { return recorder::dir; }
+
+    static inline recorder* get_recorder(std::string name) {
+        if (recorder_map.find(name) == recorder_map.end()) SC_REPORT_ERROR("recorder not found", name.c_str());
+        return recorder_map.at(name);
+    }
+    static inline std::unordered_map<std::string, recorder*>::const_iterator recorder_map_begin() {
+        return recorder_map.begin();
+    }
+    static inline std::unordered_map<std::string, recorder*>::const_iterator recorder_map_end() {
+        return recorder_map.end();
+    }
 
     static void print_average_stats(std::string module_name, std::list<std::pair<std::string, std::string>> stats);
 
@@ -56,7 +71,7 @@ public:
     void add_stats(std::vector<recorder::stat_type> types) {
         for (auto &type: types) {
             if (stats_list.find(type) != stats_list.end()) {
-                SC_REPORT_ERROR("stat already exists", stat_string[type].c_str());
+                SC_REPORT_WARNING("stat already exists", stat_string.at(type).c_str());
             }
             switch (type) {
                 case stat_type::MEAN: {
@@ -68,8 +83,13 @@ public:
                 case stat_type::COUNT:
                     stats_list[type] = std::shared_ptr<bool>(new bool(1));
                     break;
+                case stat_type::VAR: {
+                    this->add_stats<T>({stat_type::MEAN});
+                    stats_list[type] = std::shared_ptr<double>(new double(0));
+                    break;
+                }
                 default:
-                    SC_REPORT_ERROR("unknown stat type", stat_string[type].c_str());
+                    SC_REPORT_ERROR("unknown stat type", stat_string.at(type).c_str());
             }
         }
     }
@@ -77,9 +97,9 @@ public:
     template <typename T>
     void record_event(sc_core::sc_time time_val, T val, std::string msg = "") {
         if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
-                ofile << time_val.to_seconds() << "," << val;
-                if (msg != "") ofile << "," << msg;
-                ofile << "\n";
+            ofile << time_val.to_seconds() << "," << val;
+            if (msg != "") ofile << "," << msg;
+            ofile << "\n";
         }
 
         count++;
@@ -90,21 +110,34 @@ public:
                     break;
                 case stat_type::COUNT:
                     break;
+                case stat_type::VAR:
+                    *((double *)stat.second.get()) += to_double((void *)&val) * to_double((void *)&val);
+                    break;
                 default:
-                    SC_REPORT_WARNING("Unsupported stat type", stat_string[stat.first].c_str());
+                    SC_REPORT_WARNING("Unsupported stat type", stat_string.at(stat.first).c_str());
             }
         }
     }
 
     void record_event(sc_core::sc_time time_val, std::string val, std::string msg = "") {
         if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
-                ofile << time_val.to_seconds() << "," << val;
-                if (msg != "") ofile << "," << msg;
-                ofile << "\n";
+            ofile << time_val.to_seconds() << "," << val;
+            if (msg != "") ofile << "," << msg;
+            ofile << "\n";
         }
     }
 
     std::string get_stats();
+    inline std::string get_module_name() const { return module_name; }
+    inline std::string get_info() const { return info; }
+    inline std::string get_file_name() const { return file_name; }
+    inline double get_stat(std::string stat) const {
+        if (string_stat.find(stat) == string_stat.end()) {
+            SC_REPORT_ERROR("unknown stat type", stat.c_str());
+        }
+        return get_stat(string_stat.at(stat));
+    }
+
     void clear_stats();
     void close_file();
 };
