@@ -75,17 +75,19 @@ public:
             }
             switch (type) {
                 case stat_type::MEAN: {
-                    T* new_T = new T;
-                    stats_list[type] = std::shared_ptr<T>(new_T);
+                    stats_list[type] = std::make_shared<T>();
                     from_double(0, stats_list[type].get());
                     break;
                 }
                 case stat_type::COUNT:
-                    stats_list[type] = std::shared_ptr<bool>(new bool(1));
+                    stats_list[type] = std::make_shared<bool>(1);
                     break;
                 case stat_type::VAR: {
-                    this->add_stats<T>({stat_type::MEAN});
-                    stats_list[type] = std::shared_ptr<double>(new double(0));
+                    stats_list[type] = std::make_shared<double>(0);
+                    break;
+                }
+                case stat_type::STD: {
+                    stats_list[type] = std::make_shared<bool>(1);
                     break;
                 }
                 default:
@@ -93,6 +95,8 @@ public:
             }
         }
     }
+
+    void validate_stats() const;
 
     template <typename T>
     void record_event(sc_core::sc_time time_val, T val, std::string msg = "") {
@@ -113,6 +117,8 @@ public:
                 case stat_type::VAR:
                     *((double *)stat.second.get()) += to_double((void *)&val) * to_double((void *)&val);
                     break;
+                case stat_type::STD:
+                    break;
                 default:
                     SC_REPORT_WARNING("Unsupported stat type", stat_string.at(stat.first).c_str());
             }
@@ -127,7 +133,7 @@ public:
         }
     }
 
-    std::string get_stats();
+    std::string get_stats() const;
     inline std::string get_module_name() const { return module_name; }
     inline std::string get_info() const { return info; }
     inline std::string get_file_name() const { return file_name; }

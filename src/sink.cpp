@@ -89,7 +89,7 @@ sink::sink(sc_module_name name, std::string throughput)
     socket.register_b_transport(this, &sink::packet_received);
     set_module_done(true);
 
-    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT, recorder::stat_type::VAR});
+    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
 }
 
 sink::~sink() {

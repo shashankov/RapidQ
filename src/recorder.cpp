@@ -95,6 +95,30 @@ void recorder::set_output_dir(const char *dir) {
     }
 }
 
+void recorder::validate_stats() const {
+    for (auto& stat : stats_list) {
+        switch (stat.first) {
+            case stat_type::MEAN:
+                break;
+            case stat_type::VAR:
+                if (stats_list.find(stat_type::MEAN) == stats_list.end()) {
+                    SC_REPORT_ERROR("stat missing", "mean is required for variance");
+                }
+                break;
+            case stat_type::STD:
+                if (stats_list.find(stat_type::VAR) == stats_list.end()) {
+                    SC_REPORT_ERROR("stat missing", "variance is required for standard deviation");
+                }
+                break;
+            case stat_type::COUNT:
+                break;
+            default:
+                SC_REPORT_ERROR("unknown stat type", "unknown");
+                break;
+        }
+    }
+}
+
 double recorder::get_stat(stat_type stat) const {
     if (stats_list.find(stat) == stats_list.end()) {
         SC_REPORT_ERROR("stat not added", stat_string.at(stat).c_str());
@@ -110,6 +134,10 @@ double recorder::get_stat(stat_type stat) const {
             double mean = to_double(stats_list.at(stat_type::MEAN).get())/count;
             return count == 0 ? 0 : (xsquare - mean*mean);
         }
+        case stat_type::STD: {
+            double var = get_stat(stat_type::VAR);
+            return count == 0 ? 0 : sqrt(var);
+        }
         default:
             SC_REPORT_ERROR("unknown stat type", stat_string.at(stat).c_str());
     }
@@ -117,7 +145,7 @@ double recorder::get_stat(stat_type stat) const {
     return 0;
 }
 
-std::string recorder::get_stats() {
+std::string recorder::get_stats() const {
     std::string json = "{";
     json += "\"name\":\"" + info + "\",";
     json += "\"stats\":[";
@@ -161,6 +189,8 @@ void recorder::clear_stats() {
                 break;
             case stat_type::VAR:
                 *((double *)stat.second.get()) = 0;
+                break;
+            case stat_type::STD:
                 break;
             default:
                 SC_REPORT_ERROR("unknown stat type", stat_string.at(stat.first).c_str());

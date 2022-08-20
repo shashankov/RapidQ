@@ -39,8 +39,11 @@ void faas::set_tracked_stat(std::string module_name, std::string metric, std::st
     tracked_stat = stat;
     tracked_recorder = recorder::get_recorder(recorder_name);
 
-    tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" + recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
-    tracked_stat_recorder->add_stats<double>({recorder::stat_type::MEAN, recorder::stat_type::COUNT, recorder::stat_type::VAR});
+    tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" +
+        recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
+    tracked_stat_recorder->add_stats<double>({recorder::stat_type::MEAN,
+        recorder::stat_type::COUNT, recorder::stat_type::VAR,
+        recorder::stat_type::STD});
 }
 
 void faas::print_stats(std::string file_prefix) {
@@ -76,7 +79,8 @@ void faas::print_stats(std::string file_prefix) {
     avg_file << json << std::endl;
     avg_file.close();
 
-    int status = std::system(("cd " + dir + " && python3 -m json.tool " + file_prefix + ".json > " + file_prefix + ".pretty.json").c_str());
+    int status = std::system(("cd " + dir + " && python3 -m json.tool " +
+        file_prefix + ".json > " + file_prefix + ".pretty.json").c_str());
     if (status != 0)
         std::cerr << "Could not make json pretty\nError: Returned " << status << std::endl;
 }
@@ -96,7 +100,8 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
         for (unsigned i = 0; i < num_warmup_windows; i++) {
             sc_core::sc_start(window);
             if (tracking_on) {
-                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(), tracked_recorder->get_stat(tracked_stat));
+                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
+                    tracked_recorder->get_stat(tracked_stat));
                 tracked_recorder->clear_stats();
             }
         }
@@ -109,7 +114,8 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
         for (unsigned i = 0; i < num_windows; i++) {
             sc_core::sc_start(window);
             if (tracking_on) {
-                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(), tracked_recorder->get_stat(tracked_stat));
+                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
+                    tracked_recorder->get_stat(tracked_stat));
                 tracked_recorder->clear_stats();
             }
         }
