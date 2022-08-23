@@ -136,7 +136,7 @@ double recorder::get_stat(stat_type stat) const {
         }
         case stat_type::STD: {
             double var = get_stat(stat_type::VAR);
-            return count == 0 ? 0 : sqrt(var);
+            return sqrt(var);
         }
         default:
             SC_REPORT_ERROR("unknown stat type", stat_string.at(stat).c_str());

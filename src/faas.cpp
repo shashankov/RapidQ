@@ -95,21 +95,25 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
     if (window == sc_core::SC_ZERO_TIME) {
         sc_core::sc_start();
     } else {
-        // Warming up
-        std::cout << "Warming up..." << std::endl;
-        for (unsigned i = 0; i < num_warmup_windows; i++) {
-            sc_core::sc_start(window);
-            if (tracking_on) {
-                tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
-                    tracked_recorder->get_stat(tracked_stat));
-                tracked_recorder->clear_stats();
+        if (num_warmup_windows == 0) {
+            // Warming up
+            std::cout << "Warming up..." << std::endl;
+            for (unsigned i = 0; i < num_warmup_windows; i++) {
+                sc_core::sc_start(window);
+                if (tracking_on) {
+                    tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
+                        tracked_recorder->get_stat(tracked_stat));
+                    tracked_recorder->clear_stats();
+                }
             }
+
+            print_stats("warmup_stats");
+            clear_stats();
+            std::cout << "Stats cleared... Continuing simulation..." << std::endl;
+        } else {
+            std::cout << "Skipping warmup..." << std::endl;
         }
-
-        print_stats("warmup_stats");
-        clear_stats();
-        std::cout << "Stats cleared... Continuing simulation..." << std::endl;
-
+        
         // Clear stats collected during warmup
         for (unsigned i = 0; i < num_windows; i++) {
             sc_core::sc_start(window);
