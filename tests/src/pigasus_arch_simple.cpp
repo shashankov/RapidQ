@@ -120,12 +120,13 @@ int sc_main(int argc, char* argv[]) {
 
     Top top("top");
 
+    faas::initialize_graph("pigasus_simple");
     if (argc == 2) {
         faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
         faas::run_simulation(sc_time(100000, SC_SEC));
     }
-    sc_stop();
+    faas::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

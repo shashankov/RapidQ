@@ -89,10 +89,17 @@ protected:
     virtual int set_property(std::string name, std::string value);
     void set_module_done(bool done);
 
+    void end_of_elaboration();
+
+protected:
+    Agnode_t *n;
+
 public:
     void replace_distribution(const std::string& type_str, const std::string& param);
     void replace_distribution(const std::string& type_str);
+
     unsigned get_id();
+    inline Agnode_t *get_node() { return n; }
 
     faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
     virtual ~faas_module() {};

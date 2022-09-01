@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <list>
@@ -40,12 +39,11 @@ private:
     void create_distribution();
 
     virtual void start_of_simulation();
+    virtual void end_of_simulation();
 
     int set_property(std::string name, std::string value);
 
     void thread_process();
-
-    virtual void end_of_simulation();
 
 public:
     SC_HAS_PROCESS(clocked_source);
@@ -57,5 +55,5 @@ public:
     // clock interface providing a reference clock that is used for timing annotations inside the model functionality
     sc_core::sc_in_clk clk_in;
     sc_core::sc_in<bool> rst_in;
-    tlm_utils::simple_initiator_socket<clocked_source> socket;
+    faas_simple_initiator_socket<clocked_source> socket;
 };

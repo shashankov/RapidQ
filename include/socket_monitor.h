@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 // using namespace std;
@@ -22,6 +21,8 @@ private:
     std::string recorder_msg(sc_time start_time, tlm::tlm_generic_payload& trans);
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
+
+    void start_of_simulation();
     void end_of_simulation();
 
 public:
@@ -30,6 +31,6 @@ public:
     socket_monitor(sc_core::sc_module_name name);
     ~socket_monitor();
 
-    tlm_utils::simple_target_socket<socket_monitor> target;
-    tlm_utils::simple_initiator_socket<socket_monitor> initiator;
+    faas_simple_target_socket<socket_monitor> target;
+    faas_simple_initiator_socket<socket_monitor> initiator;
 };

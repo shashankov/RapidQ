@@ -1,5 +1,7 @@
 #pragma once
 
+#include <graphviz/gvc.h>
+
 #include "systemc"
 #include "recorder.h"
 
@@ -28,7 +30,13 @@ class faas {
     static recorder *tracked_recorder;
     static std::shared_ptr<recorder> tracked_stat_recorder;
 
+    static bool graph_on;
+    static GVC_t *gvc;
+    static std::string graph_file_name;
+
 public:
+    static Agraph_t *g;
+
     static void set_output_dir(const char *dir);
     static std::string get_output_dir();
 
@@ -41,4 +49,7 @@ public:
 
     static int plot(std::string ofile_name, std::list<std::string> plot_list);
     static int event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show = false);
+
+    static void initialize_graph(std::string graph_name);
+    static void create_graph();
 };

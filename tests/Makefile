@@ -10,7 +10,7 @@ SRC=./src
 CFLAGS=-std=c++14 -O2
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
-LDLIBS= -lsystemc -lfaas
+LDLIBS= -lsystemc -lfaas -lcgraph -lgvc
 
 DEPS:=$(INC)/faas_module.h \
 	  $(INC)/trace.h \

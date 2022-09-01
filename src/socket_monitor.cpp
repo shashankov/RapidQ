@@ -23,6 +23,10 @@ void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
     transport_recorder.record_event(sc_time_stamp() + delay, recorder_msg(start_time, trans));
 }
 
+void socket_monitor::start_of_simulation() {
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+}
+
 void socket_monitor::end_of_simulation() {
     transport_recorder.close_file();
 }
@@ -30,8 +34,8 @@ void socket_monitor::end_of_simulation() {
 socket_monitor::socket_monitor(sc_core::sc_module_name name)
 : faas_module(name)
 , transport_recorder(file_prefix, "transport", SC_FULL)
-, target("target")
-, initiator("initiator") {
+, target("target", this)
+, initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing socket monitor module" << std::endl;
     module_map.emplace_back(type::FAAS_MONITOR, this);
 

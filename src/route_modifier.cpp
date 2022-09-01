@@ -22,12 +22,14 @@ void route_modifier::start_of_simulation() {
         processed_routes[faas_module::module_name_map[route.first]] = route.second;
     }
     delete routes;
+
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
 }
 
 route_modifier::route_modifier(sc_core::sc_module_name name, std::vector<std::pair<std::string, unsigned>> routes)
 : faas_module(name)
-, target("target")
-, initiator("initiator") {
+, target("target", this)
+, initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing route modifier module" << std::endl;
     module_map.emplace_back(type::FAAS_ROUTE_MODIFIER, this);
 

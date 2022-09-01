@@ -32,6 +32,8 @@ void source::create_distribution() {
 void source::start_of_simulation() {
     // Initialize distribution
     create_distribution();
+
+    Agedge_t *e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
 }
 
 void source::end_of_simulation() {
@@ -121,7 +123,7 @@ source::source(sc_core::sc_module_name name, double throughput,
 , avg_window("avg_window", avg_window, file_prefix)
 , throughput_recorder(file_prefix, "inst_throughput", SC_HIGH)
 , latency_recorder(file_prefix, "latency", SC_FULL)
-, socket("socket") {
+, socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source module" << std::endl;
     module_map.emplace_back(type::FAAS_SOURCE, this);
 
@@ -129,6 +131,8 @@ source::source(sc_core::sc_module_name name, double throughput,
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
+
+    // socket.get_interface() =
 }
 
 source::~source() {

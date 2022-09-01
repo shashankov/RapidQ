@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/multi_passthrough_target_socket.h"
-#include "tlm_utils/simple_initiator_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <deque>
@@ -18,8 +17,8 @@ using namespace sc_dt;
 class merge: public faas_module {
 protected:
     unsigned long* total_packets_received;
-    
-    sc_mutex send_mutex; 
+
+    sc_mutex send_mutex;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
 
     void start_of_simulation();
@@ -31,6 +30,6 @@ public:
     merge(sc_core::sc_module_name name);
     ~merge();
 
-    tlm_utils::simple_initiator_socket<merge> initiator;
-    tlm_utils::multi_passthrough_target_socket<merge> targets;
+    faas_simple_initiator_socket<merge> initiator;
+    faas_multi_passthrough_target_socket<merge> targets;
 };

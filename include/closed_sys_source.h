@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <list>
@@ -38,6 +37,7 @@ private:
     void update_packets_sent(sc_time curr_time, sc_time delay);
     int set_property(std::string name, std::string value);
 
+    void start_of_simulation();
     virtual void end_of_simulation();
 
     void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
@@ -50,6 +50,6 @@ public:
         unsigned long max_count = -1, unsigned int avg_window = 10);
     ~closed_sys_source();
 
-    tlm_utils::simple_initiator_socket<closed_sys_source> initiator;
-    tlm_utils::simple_target_socket<closed_sys_source> target;
+    faas_simple_initiator_socket<closed_sys_source> initiator;
+    faas_simple_target_socket<closed_sys_source> target;
 };

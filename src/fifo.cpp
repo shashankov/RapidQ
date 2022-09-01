@@ -106,6 +106,10 @@ void fifo::send_process() {
     }
 }
 
+void fifo::start_of_simulation() {
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+}
+
 void fifo::end_of_simulation() {
     occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * pkt_fifo.size();
     recorder::print_average_stats(name(), {
@@ -130,8 +134,8 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , full((std::string(name) + "_full").c_str())
-, target("target")
-, initiator("initiator") {
+, target("target", this)
+, initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
     module_map.emplace_back(type::FAAS_FIFO, this);
 

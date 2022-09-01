@@ -34,8 +34,8 @@
 //     next_free_time = new sc_time[initiators.size()];
 // }
 
-router::router(sc_core::sc_module_name name, unsigned noc_id, 
-    std::vector<unsigned> table, unsigned num_inputs, 
+router::router(sc_core::sc_module_name name, unsigned noc_id,
+    std::vector<unsigned> table, unsigned num_inputs,
     unsigned num_outputs, unsigned buffer_capacity, double delay)
 : faas_module(name)
 , crossbar_switch("crossbar")
@@ -48,6 +48,9 @@ router::router(sc_core::sc_module_name name, unsigned noc_id,
     noc_id = (noc_id == (unsigned) -1) ? this->module_id : noc_id;
 
     for (unsigned i = 0; i < num_inputs; i++) {
+        initiators[i].set_module(this);
+        targets[i].set_module(this);
+
         input_buffers.emplace_back(("input_buffer_" + std::to_string(i)).c_str(), buffer_capacity);
         routing_tables.emplace_back(("routing_table_" + std::to_string(i)).c_str(), table, noc_id, crossbar_switch.get_id());
         delay_elements.emplace_back(("delay_element_" + std::to_string(i)).c_str(), std::to_string(delay));

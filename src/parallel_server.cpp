@@ -58,6 +58,10 @@ void parallel_server::send_process() {
     }
 }
 
+void parallel_server::start_of_simulation() {
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+}
+
 void parallel_server::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())}
@@ -97,8 +101,8 @@ parallel_server::parallel_server(sc_module_name name, std::string throughput, un
 : faas_module(name)
 , parallelism("parallelism", parallelism, file_prefix)
 , ongoing_transactions("ongoing_transactions")
-, target("target")
-, initiator("initiator") {
+, target("target", this)
+, initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing parallel_server module" << std::endl;
     module_map.emplace_back(type::FAAS_PARALLEL_SERVER, this);
 

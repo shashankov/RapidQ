@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <random>
@@ -29,6 +28,7 @@ private:
 
     int set_property(std::string name, std::string value);
 
+    void start_of_simulation();
     virtual void end_of_simulation();
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
@@ -40,8 +40,8 @@ public:
     server(sc_module_name name, std::string throughput = "2");
     ~server();
 
-    tlm_utils::simple_target_socket<server> target;
-    tlm_utils::simple_initiator_socket<server> initiator;
+    faas_simple_target_socket<server> target;
+    faas_simple_initiator_socket<server> initiator;
 
     sc_port<sc_signal_write_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
 };

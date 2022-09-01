@@ -32,6 +32,8 @@ void clocked_source::create_distribution() {
         delete distribution;
     }
     distribution = new std::geometric_distribution<int>(p);
+
+    Agedge_t *e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
 }
 
 void clocked_source::start_of_simulation() {
@@ -131,7 +133,7 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 , latency_recorder(file_prefix, "latency", SC_HIGH)
 , clk_in("clk_in")
 , rst_in("rst_in")
-, socket("socket") {
+, socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked source module" << std::endl;
     module_map.emplace_back(type::FAAS_SOURCE, this);
 

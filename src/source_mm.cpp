@@ -19,6 +19,12 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
     current_time = curr_time;
 }
 
+void source_mm::start_of_simulation() {
+    Agedge_t *e;
+
+    e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
+}
+
 void source_mm::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"throughput", std::to_string(total_packets_sent/current_time.to_seconds())},
@@ -112,7 +118,7 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
 , avg_window("avg_window", avg_window, file_prefix)
 , throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
-, socket("socket") {
+, socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
     module_map.emplace_back(type::FAAS_SOURCE, this);
 

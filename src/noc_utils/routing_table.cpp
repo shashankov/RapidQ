@@ -19,8 +19,8 @@ routing_table::routing_table(sc_core::sc_module_name name, std::vector<unsigned>
 , table(table)
 , crossbar_id(crossbar_id)
 , noc_id(noc_id)
-, target("target")
-, initiator("initiator") {
+, target("target", this)
+, initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing routing table module" << std::endl;
     module_map.emplace_back(type::FAAS_ROUTING_TABLE, this);
 

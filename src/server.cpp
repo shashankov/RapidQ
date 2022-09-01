@@ -64,6 +64,10 @@ void server::send_process() {
     }
 }
 
+void server::start_of_simulation() {
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+}
+
 void server::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())}
@@ -97,8 +101,8 @@ int server::set_property(std::string name, std::string value) {
 
 server::server(sc_module_name name, std::string throughput)
 : faas_module(name)
-, target("target")
-, initiator("initiator")
+, target("target", this)
+, initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
     module_map.emplace_back(type::FAAS_SERVER, this);

@@ -13,6 +13,11 @@ std::string faas::tracked_stat;
 recorder *faas::tracked_recorder;
 std::shared_ptr<recorder> faas::tracked_stat_recorder;
 
+bool faas::graph_on = false;
+GVC_t *faas::gvc = nullptr;
+Agraph_t *faas::g = nullptr;
+std::string faas::graph_file_name = "";
+
 void faas::set_output_dir(const char *dir) {
     faas::dir = dir;
     struct stat st;
@@ -156,4 +161,25 @@ int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, b
 
     std::cout << "Plotting " << plot_cmd << std::endl;
     return system(plot_cmd.c_str());
+}
+
+void faas::initialize_graph(std::string graph_name) {
+    graph_on = true;
+    graph_file_name = graph_name;
+
+    gvc = gvContext();
+    g = agopen((char *)graph_name.c_str(), Agdirected, NULL);
+    agsafeset(g, (char *)"rankdir", "LR", "TD");
+}
+
+void faas::create_graph() {
+    if (graph_on) {
+        gvLayout(gvc, g, "dot");
+        gvRenderFilename(gvc, g, "svg", (dir + "/" + graph_file_name + ".svg").c_str());
+        gvFreeLayout(gvc, g);
+        agclose(g);
+        gvFreeContext(gvc);
+    } else {
+        std::cerr << "No graph to create" << std::endl;
+    }
 }

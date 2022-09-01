@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <list>
@@ -35,8 +34,8 @@ private:
     void create_distribution();
     int set_property(std::string name, std::string value);
 
-    virtual void start_of_simulation();
-    virtual void end_of_simulation();
+    void start_of_simulation();
+    void end_of_simulation();
 
     void thread_process();
 
@@ -47,5 +46,5 @@ public:
         unsigned long max_count = -1, unsigned int avg_window = 10);
     ~source();
 
-    tlm_utils::simple_initiator_socket<source> socket;
+    faas_simple_initiator_socket<source> socket;
 };

@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/multi_passthrough_initiator_socket.h"
-#include "tlm_utils/multi_passthrough_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 // using namespace std;
@@ -27,6 +26,6 @@ public:
     crossbar(sc_core::sc_module_name name);
     ~crossbar();
 
-    tlm_utils::multi_passthrough_target_socket<crossbar> targets;
-    tlm_utils::multi_passthrough_initiator_socket<crossbar> initiators;
+    faas_multi_passthrough_target_socket<crossbar> targets;
+    faas_multi_passthrough_initiator_socket<crossbar> initiators;
 };

@@ -8,8 +8,7 @@ using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "tlm_utils/simple_initiator_socket.h"
-#include "tlm_utils/simple_target_socket.h"
+#include "faas_sockets.h"
 
 #include <iostream>
 #include <vector>
@@ -29,6 +28,6 @@ public:
     route_modifier(sc_core::sc_module_name name, std::vector<std::pair<std::string, unsigned>> routes);
     ~route_modifier();
 
-    tlm_utils::simple_target_socket<route_modifier> target;
-    tlm_utils::simple_initiator_socket<route_modifier> initiator;
+    faas_simple_target_socket<route_modifier> target;
+    faas_simple_initiator_socket<route_modifier> initiator;
 };

@@ -79,7 +79,7 @@ int sink::set_property(std::string name, std::string value) {
 sink::sink(sc_module_name name, std::string throughput)
 : faas_module(name)
 , total_latency_recorder(this->name(), "total latency", SC_DEBUG, recorder::data_type::SC_TIME)
-, socket("socket") {
+, socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
     module_map.emplace_back(type::FAAS_SINK, this);
 

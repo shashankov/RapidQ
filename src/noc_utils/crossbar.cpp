@@ -36,8 +36,8 @@ void crossbar::start_of_simulation() {
 
 crossbar::crossbar(sc_core::sc_module_name name)
 : faas_module(name)
-, targets("targets")
-, initiators("initiators") {
+, targets("targets", this)
+, initiators("initiators", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing crossbar module" << std::endl;
     module_map.emplace_back(type::FAAS_CROSSBAR, this);
 

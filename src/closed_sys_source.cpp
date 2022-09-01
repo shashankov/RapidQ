@@ -39,6 +39,10 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
 
+void closed_sys_source::start_of_simulation() {
+    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+}
+
 void closed_sys_source::end_of_simulation() {
     recorder::print_average_stats(name(), {
         {"send throughput", std::to_string(total_packets_sent/sc_time_stamp().to_seconds())},
@@ -126,8 +130,8 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , avg_window("avg_window", avg_window, file_prefix)
 , throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
-, initiator("inititator")
-, target("target") {
+, initiator("inititator", this)
+, target("target", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
     module_map.emplace_back(type::FAAS_CLOSED_SOURCE, this);
 

@@ -26,11 +26,11 @@ SC_MODULE(Top)
         initiator   = new source_mm("initiator", "1");
         fast_fifo   = new fifo("fast_fifo", -1);
         slow_fifo   = new fifo("slow_fifo", -1);
-        fast_server = new server("fast", "0.7");
-        slow_server = new server("slow", "0.7");
-        split_fork  = new fork_dd("split_fork", 2, {0.5, 0.5});
-        split_merge = new merge("split_merge");
-        last_sink   = new sink("last_sink", "-1");
+        fast_server = new server("fast_server", "0.7");
+        slow_server = new server("slow_server", "0.7");
+        split_fork  = new fork_dd("fork", 2, {0.5, 0.5});
+        split_merge = new merge("merge");
+        last_sink   = new sink("sink", "-1");
 
         fast_fifo->full(fast_full);
         slow_fifo->full(slow_full);
@@ -68,13 +68,16 @@ int sc_main(int argc, char* argv[]) {
     Top top("top");
     trace t("fifo_trace", "traces/fsp.trc");
 
-    faas::set_tracked_stat("top.last_sink", "total latency", "mean");
+    faas::set_tracked_stat("top.sink", "total latency", "mean");
+    faas::initialize_graph("fast-slow_path");
 
     if (argc == 4) {
         faas::run_simulation(sc_time(atof(argv[1]), SC_SEC), atof(argv[2]), atof(argv[3]));
     } else {
         faas::run_simulation(sc_time(10000, SC_SEC), 1, 1);
     }
+
+    faas::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

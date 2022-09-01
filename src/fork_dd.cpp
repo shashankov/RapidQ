@@ -45,6 +45,12 @@ int fork_dd::set_property(std::string name, std::string value) {
 
 void fork_dd::start_of_simulation() {
     create_distribution();
+
+    Agedge_t *e;
+
+    for (auto &module: initiators.get_target_modules()) {
+        e = agedge(faas::g, n, module->get_node(), 0, 1);
+    }
 }
 
 fork_dd::fork_dd(sc_core::sc_module_name name, unsigned num_sockets, std::list<float> probabilities)
