@@ -27,14 +27,14 @@ if __name__ == "__main__":
     colors = plt.rcParams["axes.prop_cycle"]()
 
     manager = plt.get_current_fig_manager()
-    manager.full_screen_toggle()
+    # manager.full_screen_toggle()
 
     ax[0][0].set_xlabel("Time (s)")
 
     for i in range(0, len(sys.argv), 2):
         c = next(colors)["color"]
 
-        pd_df = pd.read_csv(sys.argv[i], sep=' ', header=None)
+        pd_df = pd.read_csv(sys.argv[i], sep=',', header=None)
        #  pd_df.sort_values(by=[0], inplace=True, kind='mergesort')
 
         ax[i][0].set(ylim=(0, 2), yticks=np.arange(1, 2))

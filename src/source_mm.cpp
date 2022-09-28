@@ -22,7 +22,7 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
 void source_mm::start_of_simulation() {
     Agedge_t *e;
 
-    e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
 }
 
 void source_mm::end_of_simulation() {
@@ -122,7 +122,6 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
     module_map.emplace_back(type::FAAS_SOURCE, this);
 
-    generator.seed(time(NULL) + module_map.size());
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     SC_THREAD(thread_process);

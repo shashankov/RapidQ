@@ -83,7 +83,6 @@ sink::sink(sc_module_name name, std::string throughput)
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
     module_map.emplace_back(type::FAAS_SINK, this);
 
-    generator.seed(time(NULL) + module_map.size());
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     socket.register_b_transport(this, &sink::packet_received);

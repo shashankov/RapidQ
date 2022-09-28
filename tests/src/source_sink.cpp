@@ -34,8 +34,11 @@ SC_MODULE(Top)
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
     faas::set_output_dir("./outputs/ss_out");
+    sc_set_time_resolution(10, SC_US);
+    faas::set_global_seed(time(NULL));
 
     Top top("top");
+    faas::initialize_graph("source_sink");
 
     faas::run_simulation();
 

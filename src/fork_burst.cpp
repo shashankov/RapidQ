@@ -49,10 +49,12 @@ int fork_burst::set_property(std::string name, std::string value) {
 void fork_burst::start_of_simulation() {
     create_distribution();
 
-    Agedge_t *e;
+    if (faas::is_graph_on()) {
+        Agedge_t *e;
 
-    for (auto &module: initiators.get_target_modules()) {
-        e = agedge(faas::g, n, module->get_node(), 0, 1);
+        for (auto &module: initiators.get_target_modules()) {
+            e = agedge(faas::g, n, module->get_node(), 0, 1);
+        }
     }
 }
 
@@ -62,8 +64,6 @@ fork_burst::fork_burst(sc_core::sc_module_name name, unsigned num_sockets, std::
 , current_socket(num_sockets - 1) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
     faas_module::module_map.emplace_back(type::FAAS_FORK_BURST, this);
-
-    generator.seed(time(NULL) + module_map.size());
 
     this->target.register_b_transport(this, &fork_burst::packet_received);
 }

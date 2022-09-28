@@ -59,7 +59,7 @@ void parallel_server::send_process() {
 }
 
 void parallel_server::start_of_simulation() {
-    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
 }
 
 void parallel_server::end_of_simulation() {
@@ -106,7 +106,6 @@ parallel_server::parallel_server(sc_module_name name, std::string throughput, un
     MODEL_REPORT(SC_MEDIUM) << "Constructing parallel_server module" << std::endl;
     module_map.emplace_back(type::FAAS_PARALLEL_SERVER, this);
 
-    generator.seed(time(NULL) + module_map.size());
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &parallel_server::packet_received);

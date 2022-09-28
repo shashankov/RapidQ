@@ -65,7 +65,7 @@ void server::send_process() {
 }
 
 void server::start_of_simulation() {
-    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
 }
 
 void server::end_of_simulation() {
@@ -82,7 +82,6 @@ void server::end_of_simulation() {
         }
     }
 }
-
 
 int server::set_property(std::string name, std::string value) {
     if (strcmp(name.c_str(), "throughput") == 0) {
@@ -107,7 +106,6 @@ server::server(sc_module_name name, std::string throughput)
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
     module_map.emplace_back(type::FAAS_SERVER, this);
 
-    generator.seed(time(NULL) + module_map.size());
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &server::packet_received);

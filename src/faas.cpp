@@ -18,6 +18,8 @@ GVC_t *faas::gvc = nullptr;
 Agraph_t *faas::g = nullptr;
 std::string faas::graph_file_name = "";
 
+uint64_t faas::global_seed = 0;
+
 void faas::set_output_dir(const char *dir) {
     faas::dir = dir;
     struct stat st;
@@ -31,10 +33,6 @@ void faas::set_output_dir(const char *dir) {
     }
 
     recorder::set_output_dir(dir);
-}
-
-std::string faas::get_output_dir() {
-    return faas::dir;
 }
 
 void faas::set_tracked_stat(std::string module_name, std::string metric, std::string stat) {
@@ -60,7 +58,10 @@ void faas::print_stats(std::string file_prefix) {
         stats_messages[recorder_it->second->get_module_name()].push_back(recorder_it->second->get_stats());
     }
 
-    std::string json = "{\"modules\":[";
+    std::string json = "{";
+    json += "\"seed\": " + std::to_string(faas::global_seed) + ",";
+
+    json += "\"modules\":[";
     for (auto &stats_message: stats_messages) {
         json += "{\"name\":\"" + stats_message.first + "\",";
         json += "\"counters\":[";

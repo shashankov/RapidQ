@@ -61,14 +61,15 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_HIGH);
+    sc_report_handler::set_verbosity_level(SC_NONE);
     faas::set_output_dir("./outputs/fast-slow_path_out");
     sc_set_time_resolution(10, SC_US);
+    faas::set_global_seed(time(NULL));
 
     Top top("top");
     trace t("fifo_trace", "traces/fsp.trc");
 
-    faas::set_tracked_stat("top.sink", "total latency", "mean");
+    // faas::set_tracked_stat("top.sink", "total latency", "mean");
     faas::initialize_graph("fast-slow_path");
 
     if (argc == 4) {
@@ -76,7 +77,6 @@ int sc_main(int argc, char* argv[]) {
     } else {
         faas::run_simulation(sc_time(10000, SC_SEC), 1, 1);
     }
-
     faas::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});

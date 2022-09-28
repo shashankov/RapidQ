@@ -46,10 +46,12 @@ int fork_dd::set_property(std::string name, std::string value) {
 void fork_dd::start_of_simulation() {
     create_distribution();
 
-    Agedge_t *e;
+    if (faas::is_graph_on()) {
+        Agedge_t *e;
 
-    for (auto &module: initiators.get_target_modules()) {
-        e = agedge(faas::g, n, module->get_node(), 0, 1);
+        for (auto &module: initiators.get_target_modules()) {
+            e = agedge(faas::g, n, module->get_node(), 0, 1);
+        }
     }
 }
 
@@ -58,8 +60,6 @@ fork_dd::fork_dd(sc_core::sc_module_name name, unsigned num_sockets, std::list<f
   probabilities("probabilities", probabilities, file_prefix) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
     faas_module::module_map.emplace_back(type::FAAS_FORK_DD, this);
-
-    generator.seed(time(NULL) + module_map.size());
 
     this->target.register_b_transport(this, &fork_dd::packet_received);
 }

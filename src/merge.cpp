@@ -29,7 +29,7 @@ void merge::packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_t
 void merge::start_of_simulation() {
     total_packets_received = new unsigned long[targets.size()];
 
-    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
 }
 
 merge::merge(sc_core::sc_module_name name)

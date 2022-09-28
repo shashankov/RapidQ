@@ -23,7 +23,7 @@ void route_modifier::start_of_simulation() {
     }
     delete routes;
 
-    Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) Agedge_t *e = agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
 }
 
 route_modifier::route_modifier(sc_core::sc_module_name name, std::vector<std::pair<std::string, unsigned>> routes)

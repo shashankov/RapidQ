@@ -7,7 +7,7 @@ INC=../include
 BUILD=./build
 SRC=./src
 
-CFLAGS=-std=c++14 -O2
+CFLAGS=-std=c++14 -O2 -g
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas -lcgraph -lgvc

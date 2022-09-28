@@ -88,6 +88,8 @@ faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix)
     module_done_vec.push_back(false);
 
     module_name_map[this->name()] = module_id;
+
+    this->generator.seed(faas::get_global_seed() + module_id);
 }
 
 void faas_module::set_module_done(bool done) {
@@ -106,43 +108,45 @@ void faas_module::set_module_done(bool done) {
 }
 
 void faas_module::end_of_elaboration() {
-    std::string name = this->name();
-    n = agnode(faas::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);
-    agsafeset(n, (char*) "colorscheme", "dark28", "");
-    agsafeset(n, (char*) "shape", "box", "");
-    switch(module_map[module_name_map[name]].first) {
-        case faas_module::type::FAAS_SOURCE:
-        case faas_module::type::FAAS_CLOSED_SOURCE:
-            agsafeset(n, (char*) "color", "1", "");
-            break;
-        case faas_module::type::FAAS_SINK:
-            agsafeset(n, (char*) "color", "2", "");
-            break;
-        case faas_module::type::FAAS_SERVER:
-        case faas_module::type::FAAS_PARALLEL_SERVER:
-            agsafeset(n, (char*) "color", "3", "");
-            break;
-        case faas_module::type::FAAS_FIFO:
-            agsafeset(n, (char*) "color", "4", "");
-            break;
-        case faas_module::type::FAAS_MONITOR:
-            agsafeset(n, (char*) "color", "5", "");
-            break;
-        case faas_module::type::FAAS_MERGE:
-            agsafeset(n, (char*) "color", "6", "");
-            break;
-        case faas_module::type::FAAS_FORK_OVERFLOW:
-        case faas_module::type::FAAS_FORK_RR:
-        case faas_module::type::FAAS_FORK_DD:
-        case faas_module::type::FAAS_FORK_BURST:
-            agsafeset(n, (char*) "color", "7", "");
-            break;
-        case faas_module::type::FAAS_ROUTE_MODIFIER:
-        case faas_module::type::FAAS_CROSSBAR:
-        case faas_module::type::FAAS_ROUTER:
-        case faas_module::type::FAAS_ROUTING_TABLE:
-            agsafeset(n, (char*) "color", "8", "");
-            break;
+    if (faas::is_graph_on()) {
+        std::string name = this->name();
+        n = agnode(faas::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);
+        agsafeset(n, (char*) "colorscheme", "dark28", "");
+        agsafeset(n, (char*) "shape", "box", "");
+        switch(module_map[module_name_map[name]].first) {
+            case faas_module::type::FAAS_SOURCE:
+            case faas_module::type::FAAS_CLOSED_SOURCE:
+                agsafeset(n, (char*) "color", "1", "");
+                break;
+            case faas_module::type::FAAS_SINK:
+                agsafeset(n, (char*) "color", "2", "");
+                break;
+            case faas_module::type::FAAS_SERVER:
+            case faas_module::type::FAAS_PARALLEL_SERVER:
+                agsafeset(n, (char*) "color", "3", "");
+                break;
+            case faas_module::type::FAAS_FIFO:
+                agsafeset(n, (char*) "color", "4", "");
+                break;
+            case faas_module::type::FAAS_MONITOR:
+                agsafeset(n, (char*) "color", "5", "");
+                break;
+            case faas_module::type::FAAS_MERGE:
+                agsafeset(n, (char*) "color", "6", "");
+                break;
+            case faas_module::type::FAAS_FORK_OVERFLOW:
+            case faas_module::type::FAAS_FORK_RR:
+            case faas_module::type::FAAS_FORK_DD:
+            case faas_module::type::FAAS_FORK_BURST:
+                agsafeset(n, (char*) "color", "7", "");
+                break;
+            case faas_module::type::FAAS_ROUTE_MODIFIER:
+            case faas_module::type::FAAS_CROSSBAR:
+            case faas_module::type::FAAS_ROUTER:
+            case faas_module::type::FAAS_ROUTING_TABLE:
+                agsafeset(n, (char*) "color", "8", "");
+                break;
+        }
     }
 }
 

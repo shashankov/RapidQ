@@ -22,6 +22,8 @@
         std::cout << ss.str().c_str()
 
 class faas {
+    static uint64_t global_seed;
+
     static std::string dir;
     // static std::ofstream config_file;
 
@@ -38,7 +40,7 @@ public:
     static Agraph_t *g;
 
     static void set_output_dir(const char *dir);
-    static std::string get_output_dir();
+    static inline std::string get_output_dir() { return dir; }
 
     static void set_tracked_stat(std::string module_name, std::string metric, std::string stat);
 
@@ -52,4 +54,8 @@ public:
 
     static void initialize_graph(std::string graph_name);
     static void create_graph();
+    static inline bool is_graph_on() { return graph_on; };
+
+    static inline void set_global_seed(uint64_t seed) { global_seed = seed; }
+    static inline uint64_t get_global_seed() { return global_seed; }
 };
