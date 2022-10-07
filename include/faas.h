@@ -31,6 +31,7 @@ class faas {
     static std::string tracked_stat;
     static recorder *tracked_recorder;
     static std::shared_ptr<recorder> tracked_stat_recorder;
+    static double (*tracked_stat_func)(double);
 
     static bool graph_on;
     static GVC_t *gvc;
@@ -42,7 +43,7 @@ public:
     static void set_output_dir(const char *dir);
     static inline std::string get_output_dir() { return dir; }
 
-    static void set_tracked_stat(std::string module_name, std::string metric, std::string stat);
+    static void set_tracked_stat(std::string module_name, std::string metric, std::string stat, double (*stat_func)(double) = [] (double x) { return x; });
 
     static void print_stats(std::string file_name);
     static void clear_stats();

@@ -2,10 +2,8 @@
 
 void fork::start_of_simulation() {
     if (faas::is_graph_on()) {
-        Agedge_t *e;
-
         for (auto &module: initiators.get_target_modules()) {
-            e = agedge(faas::g, n, module->get_node(), 0, 1);
+            agedge(faas::g, n, module->get_node(), 0, 1);
         }
     }
 }

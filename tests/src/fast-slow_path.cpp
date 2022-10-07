@@ -70,6 +70,7 @@ int sc_main(int argc, char* argv[]) {
     trace t("fifo_trace", "traces/fsp.trc");
 
     // faas::set_tracked_stat("top.sink", "total latency", "mean");
+    faas::set_tracked_stat("top.sink", "total latency", "mean", [](double v) { return log(v); });
     faas::initialize_graph("fast-slow_path");
 
     if (argc == 4) {

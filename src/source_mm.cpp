@@ -20,9 +20,7 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
 }
 
 void source_mm::start_of_simulation() {
-    Agedge_t *e;
-
-    if (faas::is_graph_on()) e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
 }
 
 void source_mm::end_of_simulation() {

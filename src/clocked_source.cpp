@@ -33,7 +33,7 @@ void clocked_source::create_distribution() {
     }
     distribution = new std::geometric_distribution<int>(p);
 
-    Agedge_t *e = agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on()) agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
 }
 
 void clocked_source::start_of_simulation() {

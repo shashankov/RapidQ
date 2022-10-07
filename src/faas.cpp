@@ -12,6 +12,7 @@ bool faas::tracking_on = false;
 std::string faas::tracked_stat;
 recorder *faas::tracked_recorder;
 std::shared_ptr<recorder> faas::tracked_stat_recorder;
+double (*faas::tracked_stat_func)(double) = NULL;
 
 bool faas::graph_on = false;
 GVC_t *faas::gvc = nullptr;
@@ -35,12 +36,13 @@ void faas::set_output_dir(const char *dir) {
     recorder::set_output_dir(dir);
 }
 
-void faas::set_tracked_stat(std::string module_name, std::string metric, std::string stat) {
+void faas::set_tracked_stat(std::string module_name, std::string metric, std::string stat, double (*stat_func)(double)) {
     std::string recorder_name = module_name + "_" + metric;
 
     tracking_on = true;
     tracked_stat = stat;
     tracked_recorder = recorder::get_recorder(recorder_name);
+    tracked_stat_func = stat_func;
 
     tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" +
         recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
@@ -98,6 +100,7 @@ void faas::clear_stats() {
 }
 
 void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows) {
+
     if (window == sc_core::SC_ZERO_TIME) {
         sc_core::sc_start();
     } else {
@@ -108,7 +111,7 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
                 sc_core::sc_start(window);
                 if (tracking_on) {
                     tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
-                        tracked_recorder->get_stat(tracked_stat));
+                        tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
                     tracked_recorder->clear_stats();
                 }
             }
@@ -126,7 +129,7 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
             sc_core::sc_start(window);
             if (tracking_on) {
                 tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
-                    tracked_recorder->get_stat(tracked_stat));
+                    tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
                 tracked_recorder->clear_stats();
             }
         }
