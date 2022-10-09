@@ -19,9 +19,11 @@ SC_MODULE(Top)
 
     sc_core::sc_signal<bool> rst;
     sc_core::sc_signal<bool, SC_MANY_WRITERS> full_1, full_2;
+    sc_core::sc_signal<bool, SC_MANY_WRITERS> router_full_1, router_full_2;
 
     SC_CTOR(Top)
-    : full_1("full_1"), full_2("full_2") {
+    : full_1("full_1"), full_2("full_2")
+    , router_full_1("router_full_1"), router_full_2("router_full_2") {
 
         // Instantiate components
         initiator_1     = new source_mm("initiator_1", "1");
@@ -36,6 +38,9 @@ SC_MODULE(Top)
 
         server_1_fifo->full(full_1);
         server_2_fifo->full(full_2);
+
+        test_router->buffer_full[0](router_full_1);
+        test_router->buffer_full[1](router_full_2);
 
         // Bind initiator socket to target socket
         initiator_1->socket.bind(route_modifier_1->target);
@@ -66,10 +71,10 @@ int sc_main(int argc, char* argv[]) {
     faas::set_output_dir("./outputs/router_test_out");
     sc_set_time_resolution(10, SC_US);
     faas::set_global_seed(time(NULL));
+    faas::initialize_graph("router_test", 1);
 
     Top top("top");
 
-    faas::initialize_graph("router_test");
     if (argc == 2) {
         faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {

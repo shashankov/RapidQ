@@ -52,6 +52,7 @@ public:
 class faas_module: public sc_core::sc_module {
 private:
     friend class trace;
+    friend class faas;
 
 protected:
     enum class type {
@@ -90,7 +91,7 @@ protected:
     virtual int set_property(std::string name, std::string value);
     void set_module_done(bool done);
 
-    void end_of_elaboration();
+    void before_end_of_elaboration();
 
 protected:
     Agnode_t *n;
@@ -100,7 +101,9 @@ public:
     void replace_distribution(const std::string& type_str);
 
     unsigned get_id();
-    inline Agnode_t *get_node() { return n; }
+    inline const Agedge_t *make_edge(Agnode_t *m) { return agedge(faas::g, m, n, 0, 1); }
+    inline void delete_node() { agdelnode(faas::g, n); n = nullptr; }
+    inline void add_to_subgraph(Agraph_t *sub_graph) { n = agsubnode(sub_graph, n, 1); }
 
     faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
     virtual ~faas_module() {};

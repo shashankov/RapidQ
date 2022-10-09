@@ -28,11 +28,49 @@
 //     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 // }
 
-// void router::start_of_simulation() {
-//     // Allocate now that the number of outputs are knowns
-//     send_mutex = new sc_mutex[initiators.size()];
-//     next_free_time = new sc_time[initiators.size()];
-// }
+void router::end_of_elaboration() {
+    if (faas::is_graph_on() && n) {
+        if (depth == faas::get_graph_depth()) {
+            crossbar_switch.delete_node();
+            for (auto &input_buffer: input_buffers) {
+                input_buffer.delete_node();
+            }
+            for (auto &routing_table: routing_tables) {
+                routing_table.delete_node();
+            }
+            for (auto &delay_element: delay_elements) {
+                delay_element.delete_node();
+            }
+        } else if (depth < faas::get_graph_depth()) {
+            agdelnode(faas::g, n);
+            sub_graph = agsubg(faas::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
+            crossbar_switch.add_to_subgraph(sub_graph);
+            for (auto &input_buffer: input_buffers) {
+                input_buffer.add_to_subgraph(sub_graph);
+            }
+            for (auto &routing_table: routing_tables) {
+                routing_table.add_to_subgraph(sub_graph);
+            }
+            for (auto &delay_element: delay_elements) {
+                delay_element.add_to_subgraph(sub_graph);
+            }
+
+            for (unsigned int i = 0; i < initiators.size(); i++) {
+                delay_elements[i].initiator.override_target_module(initiators[i].get_target_module());
+            }
+        }
+    }
+}
+
+void router::start_of_simulation() {
+    if (faas::is_graph_on() && n) {
+        if (depth == faas::get_graph_depth()) {
+            for (auto &initiator: initiators) {
+                initiator.get_target_module()->make_edge(n);
+            }
+        }
+    }
+}
 
 router::router(sc_core::sc_module_name name, unsigned noc_id,
     std::vector<unsigned> table, unsigned num_inputs,
@@ -45,26 +83,43 @@ router::router(sc_core::sc_module_name name, unsigned noc_id,
     MODEL_REPORT(SC_MEDIUM) << "Constructing router module" << std::endl;
     module_map.emplace_back(type::FAAS_ROUTER, this);
 
+    depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
+
     noc_id = (noc_id == (unsigned) -1) ? this->module_id : noc_id;
 
     for (unsigned i = 0; i < num_inputs; i++) {
-        initiators[i].set_module(this);
-        targets[i].set_module(this);
-
         input_buffers.emplace_back(("input_buffer_" + std::to_string(i)).c_str(), buffer_capacity);
         routing_tables.emplace_back(("routing_table_" + std::to_string(i)).c_str(), table, noc_id, crossbar_switch.get_id());
-        delay_elements.emplace_back(("delay_element_" + std::to_string(i)).c_str(), std::to_string(delay));
-
-        delay_elements[i].replace_distribution("constant", std::to_string(delay));
 
         input_buffers[i].full.bind(buffer_full[i]);
         targets[i].bind(input_buffers[i].target);
         input_buffers[i].initiator.bind(routing_tables[i].target);
         routing_tables[i].initiator.bind(crossbar_switch.targets);
+    }
+
+    for (unsigned i = 0; i < num_outputs; i++) {
+        delay_elements.emplace_back(("delay_element_" + std::to_string(i)).c_str(), std::to_string(delay));
+        delay_elements[i].replace_distribution("constant", std::to_string(delay));
+
         crossbar_switch.initiators.bind(delay_elements[i].target);
         delay_elements[i].initiator.bind(initiators[i]);
     }
 
+    if (depth == faas::get_graph_depth()) {
+        for (auto &target: targets) {
+            target.set_module(this);
+        }
+        for (auto &initiator: initiators) {
+            initiator.set_module(this);
+        }
+    } else if (depth < faas::get_graph_depth()) {
+        for (unsigned i = 0; i < num_inputs; i++) {
+            targets[i].set_module(&input_buffers[i]);
+        }
+        for (unsigned i = 0; i < num_outputs; i++) {
+            initiators[i].set_module(&delay_elements[i]);
+        }
+    }
     set_module_done(true);
 }
 

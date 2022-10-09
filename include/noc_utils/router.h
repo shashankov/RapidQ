@@ -24,6 +24,12 @@ class router: public faas_module {
     std::deque<server> delay_elements;
     crossbar crossbar_switch;
 
+    unsigned depth;
+    void end_of_elaboration();
+    void start_of_simulation();
+
+    Agraph_t *sub_graph;
+
     void packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_time& delay);
 
 public:

@@ -14,6 +14,10 @@ void routing_table::packet_received(tlm::tlm_generic_payload& trans, sc_time& de
     initiator->b_transport(trans, delay);  // Blocking transport call
 }
 
+void routing_table::start_of_simulation() {
+    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+}
+
 routing_table::routing_table(sc_core::sc_module_name name, std::vector<unsigned> table, unsigned noc_id, unsigned crossbar_id)
 : faas_module(name)
 , table(table)

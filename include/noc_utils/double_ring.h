@@ -18,6 +18,12 @@ using namespace sc_dt;
 class double_ring: public faas_module {
     std::deque<router> routers;
 
+    void end_of_elaboration();
+    void start_of_simulation();
+
+    unsigned depth;
+    Agraph_t *sub_graph;
+
 public:
     double_ring(sc_core::sc_module_name name, unsigned num_routers = 2,
         unsigned buffer_capacity = -1, double delay = -1);

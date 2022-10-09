@@ -22,6 +22,31 @@
         std::cout << ss.str().c_str()
 
 class faas {
+    friend class faas_module;
+    friend class crossbar;
+    friend class double_ring;
+    friend class source;
+    friend class source_mm;
+    friend class closed_sys_source;
+    friend class clocked_source;
+    friend class sink;
+    friend class clocked_sink;
+    friend class socket_monitor;
+    friend class fork;
+    friend class fork_overflow;
+    friend class fork_rr;
+    friend class fork_dd;
+    friend class fork_burst;
+    friend class fifo;
+    friend class merge;
+    friend class server;
+    friend class route_modifier;
+    friend class parallel_server;
+    friend class crossbar;
+    friend class routing_table;
+    friend class router;
+    friend class double_ring;
+
     static uint64_t global_seed;
 
     static std::string dir;
@@ -38,9 +63,9 @@ class faas {
     static std::string graph_file_name;
     static unsigned graph_depth;
 
-public:
     static Agraph_t *g;
 
+public:
     static void set_output_dir(const char *dir);
     static inline std::string get_output_dir() { return dir; }
 
@@ -55,9 +80,10 @@ public:
     static int plot(std::string ofile_name, std::list<std::string> plot_list);
     static int event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show = false);
 
-    static void initialize_graph(std::string graph_name);
+    static void initialize_graph(std::string graph_name, unsigned depth = -1);
     static void create_graph();
     static inline bool is_graph_on() { return graph_on; };
+    static inline unsigned get_graph_depth() { return graph_depth; };
 
     static inline void set_global_seed(uint64_t seed) { global_seed = seed; }
     static inline uint64_t get_global_seed() { return global_seed; }

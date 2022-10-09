@@ -49,9 +49,9 @@ int fork_burst::set_property(std::string name, std::string value) {
 void fork_burst::start_of_simulation() {
     create_distribution();
 
-    if (faas::is_graph_on()) {
+    if (faas::is_graph_on() && n) {
         for (auto &module: initiators.get_target_modules()) {
-            agedge(faas::g, n, module->get_node(), 0, 1);
+            module->make_edge(n);
         }
     }
 }

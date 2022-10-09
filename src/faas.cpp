@@ -220,9 +220,10 @@ int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, b
     return system(plot_cmd.c_str());
 }
 
-void faas::initialize_graph(std::string graph_name) {
+void faas::initialize_graph(std::string graph_name, unsigned depth) {
     graph_on = true;
     graph_file_name = graph_name;
+    graph_depth = depth;
 
     gvc = gvContext();
     g = agopen((char *)graph_name.c_str(), Agdirected, NULL);
@@ -231,7 +232,7 @@ void faas::initialize_graph(std::string graph_name) {
 
 void faas::create_graph() {
     if (graph_on) {
-        gvLayout(gvc, g, "dot");
+        gvLayout(gvc, g, "circo");
         gvRenderFilename(gvc, g, "svg", (dir + "/" + graph_file_name + ".svg").c_str());
         gvFreeLayout(gvc, g);
         agclose(g);

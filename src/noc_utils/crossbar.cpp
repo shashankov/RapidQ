@@ -32,6 +32,12 @@ void crossbar::start_of_simulation() {
     // Allocate now that the number of outputs are knowns
     send_mutex = new sc_mutex[initiators.size()];
     next_free_time = new sc_time[initiators.size()];
+
+    if (faas::is_graph_on() && n) {
+        for (auto &module: initiators.get_target_modules()) {
+            module->make_edge(n);
+        }
+    }
 }
 
 crossbar::crossbar(sc_core::sc_module_name name)

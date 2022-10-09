@@ -31,9 +31,10 @@ public:
         target_module = s.get_module();
     }
 
-    void set_module(faas_module *m) { initiator_module = m; }
-    faas_module *get_module() { return initiator_module; }
-    faas_module *get_target_module() { return target_module; }
+    inline void set_module(faas_module *m) { initiator_module = m; }
+    inline void override_target_module(faas_module *m) { target_module = m; }
+    inline faas_module *get_module() { return initiator_module; }
+    inline faas_module *get_target_module() { return target_module; }
 };
 
 template <unsigned int BUSWIDTH = 32,
@@ -58,9 +59,10 @@ public:
         initiator_module = s.get_module();
     }
 
-    void set_module(faas_module *m) { target_module = m; }
-    faas_module *get_initiator_module() { return initiator_module; }
-    faas_module *get_module() { return target_module; }
+    inline void set_module(faas_module *m) { target_module = m; }
+    inline void override_initiator_module(faas_module *m) { initiator_module = m; }
+    inline faas_module *get_initiator_module() { return initiator_module; }
+    inline faas_module *get_module() { return target_module; }
 };
 
 template< typename MODULE, unsigned int BUSWIDTH = 32
@@ -83,9 +85,10 @@ public:
         target_module = s.get_module();
     }
 
-    void set_module(faas_module *m) { initiator_module = m; }
-    faas_module *get_module() { return initiator_module; }
-    faas_module *get_target_module() { return target_module; }
+    inline void set_module(faas_module *m) { initiator_module = m; }
+    inline void override_target_module(faas_module *m) { target_module = m; }
+    inline faas_module *get_module() { return initiator_module; }
+    inline faas_module *get_target_module() { return target_module; }
 };
 
 template< typename MODULE, unsigned int BUSWIDTH = 32
@@ -108,9 +111,10 @@ public:
         initiator_module = s.get_module();
     }
 
-    void set_module(faas_module *m) { target_module = m; }
-    faas_module *get_initiator_module() { return initiator_module; }
-    faas_module *get_module() { return target_module; }
+    inline void set_module(faas_module *m) { target_module = m; }
+    inline void override_initiator_module(faas_module *m) { initiator_module = m; }
+    inline faas_module *get_initiator_module() { return initiator_module; }
+    inline faas_module *get_module() { return target_module; }
 };
 
 template <typename MODULE,

@@ -20,6 +20,7 @@ private:
     unsigned crossbar_id, noc_id;
 
     void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
+    void start_of_simulation();
 public:
     SC_HAS_PROCESS(routing_table);
 

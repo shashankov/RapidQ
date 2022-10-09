@@ -1,5 +1,36 @@
 #include "noc_utils/double_ring.h"
 
+void double_ring::end_of_elaboration() {
+    if (faas::is_graph_on() && n) {
+        if (depth == faas::get_graph_depth()) {
+            for (auto &router: routers) {
+                router.delete_node();
+            }
+        } else if (depth < faas::get_graph_depth()) {
+            agdelnode(faas::g, n);
+            sub_graph = agsubg(faas::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
+
+            for (auto &router: routers) {
+                router.add_to_subgraph(sub_graph);
+            }
+
+            for (unsigned int i = 0; i < initiators.size(); i++) {
+                routers[i].initiators[0].override_target_module(initiators[i].get_target_module());
+            }
+        }
+    }
+}
+
+void double_ring::start_of_simulation() {
+    if (faas::is_graph_on() && n) {
+        if (depth == faas::get_graph_depth()) {
+            for (auto &initiator: initiators) {
+                initiator.get_target_module()->make_edge(n);
+            }
+        }
+    }
+}
+
 double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
     unsigned buffer_capacity, double delay)
 : faas_module(name)
@@ -10,10 +41,9 @@ double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
     MODEL_REPORT(SC_MEDIUM) << "Constructing double ring NoC module" << std::endl;
     module_map.emplace_back(type::FAAS_DOUBLE_RING, this);
 
-    for (unsigned i = 0; i < num_routers; i++) {
-        initiators[i].set_module(this);
-        targets[i].set_module(this);
+    depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 
+    for (unsigned i = 0; i < num_routers; i++) {
         std::vector<unsigned> table(num_routers);
         for (unsigned j = 0; j < num_routers; j++) {
             unsigned forward = (j + num_routers - i) % num_routers;
@@ -34,8 +64,23 @@ double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
         routers[i].initiators[2].bind(routers[(i + num_routers - 1) % num_routers].targets[1]);
     }
 
+    if (depth == faas::get_graph_depth()) {
+        for (auto &target: targets) {
+            target.set_module(this);
+        }
+        for (auto &initiator: initiators) {
+            initiator.set_module(this);
+        }
+    } else if (depth < faas::get_graph_depth()) {
+        for (unsigned i = 0; i < num_routers; i++) {
+            targets[i].set_module(&routers[i]);
+            initiators[i].set_module(&routers[i]);
+        }
+    }
+
     set_module_done(true);
 }
+
 
 double_ring::~double_ring() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing double ring NoC module" << std::endl;

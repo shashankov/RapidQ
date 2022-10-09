@@ -70,7 +70,7 @@ void server::send_process() {
 }
 
 void server::start_of_simulation() {
-    if (faas::is_graph_on()) agedge(faas::g, n, initiator.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void server::end_of_simulation() {

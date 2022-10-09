@@ -107,7 +107,7 @@ void faas_module::set_module_done(bool done) {
     }
 }
 
-void faas_module::end_of_elaboration() {
+void faas_module::before_end_of_elaboration() {
     if (faas::is_graph_on()) {
         std::string name = this->name();
         n = agnode(faas::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);

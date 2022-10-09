@@ -33,7 +33,7 @@ void source::start_of_simulation() {
     // Initialize distribution
     create_distribution();
 
-    if (faas::is_graph_on()) agedge(faas::g, n, socket.get_target_module()->get_node(), 0, 1);
+    if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 
 void source::end_of_simulation() {
