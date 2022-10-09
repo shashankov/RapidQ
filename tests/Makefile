@@ -71,4 +71,5 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/merge_test \
 	 $(BUILD)/route_modifier_test \
 	 $(BUILD)/router_test \
-	 $(BUILD)/pigasus_arch_simple
+	 $(BUILD)/pigasus_arch_simple \
+	 $(BUILD)/double_ring_test

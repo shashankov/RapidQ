@@ -70,7 +70,8 @@ protected:
         FAAS_ROUTE_MODIFIER,
         FAAS_CROSSBAR,
         FAAS_ROUTER,
-        FAAS_ROUTING_TABLE
+        FAAS_ROUTING_TABLE,
+        FAAS_DOUBLE_RING
     };
 
     static faas_mm_interface mm;

@@ -144,6 +144,7 @@ void faas_module::end_of_elaboration() {
             case faas_module::type::FAAS_CROSSBAR:
             case faas_module::type::FAAS_ROUTER:
             case faas_module::type::FAAS_ROUTING_TABLE:
+            case faas_module::type::FAAS_DOUBLE_RING:
                 agsafeset(n, (char*) "color", "8", "");
                 break;
         }

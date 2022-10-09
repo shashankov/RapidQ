@@ -34,6 +34,8 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     transaction_in_progress = true;
     if (busy.bind_count() != 0) busy->write(true);
 
+    utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
+
     transaction_ready.notify(sc_core::sc_time::from_seconds((*distribution)(generator)));
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
@@ -41,6 +43,8 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 void server::send_process() {
     while (true) {
         wait();
+        utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
+        backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
         sc_time delay = SC_ZERO_TIME;
 
@@ -48,6 +52,7 @@ void server::send_process() {
         initiator->b_transport(*current_transaction, delay);
 
         wait(delay);
+        backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
 
         if (busy.bind_count() != 0) busy->write(false);
         transaction_in_progress = false;
@@ -100,6 +105,8 @@ int server::set_property(std::string name, std::string value) {
 
 server::server(sc_module_name name, std::string throughput)
 : faas_module(name)
+, utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
+, backpressure_recorder(this->name(), "backpressure", SC_MEDIUM, recorder::data_type::TAVG)
 , target("target", this)
 , initiator("initiator", this)
 , busy("busy") {
@@ -111,6 +118,11 @@ server::server(sc_module_name name, std::string throughput)
     target.register_b_transport(this, &server::packet_received);
     SC_THREAD(send_process);
     sensitive << transaction_ready;
+
+    utilization_recorder.add_stats<uint64_t>({
+        recorder::stat_type::TIME_AVERAGE, recorder::stat_type::COUNT});
+    backpressure_recorder.add_stats<uint64_t>({
+        recorder::stat_type::TIME_AVERAGE, recorder::stat_type::COUNT});
 }
 
 server::~server() {

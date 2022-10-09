@@ -22,6 +22,7 @@ private:
 
     std::unordered_map<unsigned, recorder*> latency_recorders;
     recorder total_latency_recorder;
+    recorder utilization_recorder;
 
     int set_property(std::string name, std::string value);
 

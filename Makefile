@@ -33,7 +33,8 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/parallel_server.o \
 	 $(BUILD)/noc_utils/crossbar.o \
 	 $(BUILD)/noc_utils/routing_table.o \
-	 $(BUILD)/noc_utils/router.o
+	 $(BUILD)/noc_utils/router.o \
+	 $(BUILD)/noc_utils/double_ring.o
 
 .DEFAULT_GOAL := $(LIB)/libfaas.a
 

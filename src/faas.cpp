@@ -18,6 +18,7 @@ bool faas::graph_on = false;
 GVC_t *faas::gvc = nullptr;
 Agraph_t *faas::g = nullptr;
 std::string faas::graph_file_name = "";
+unsigned faas::graph_depth = -1;
 
 uint64_t faas::global_seed = 0;
 
@@ -100,7 +101,6 @@ void faas::clear_stats() {
 }
 
 void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows) {
-
     if (window == sc_core::SC_ZERO_TIME) {
         sc_core::sc_start();
     } else {
@@ -131,6 +131,59 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
                 tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
                     tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
                 tracked_recorder->clear_stats();
+            }
+        }
+        sc_core::sc_stop();
+    }
+
+    print_stats("stats");
+}
+
+
+void faas::run_simulation_interactive(sc_core::sc_time window, unsigned num_warmup_windows) {
+    if (window == sc_core::SC_ZERO_TIME) {
+        SC_REPORT_ERROR("faas", "Interactive mode is not supported for zero time window");
+    } else {
+        if (num_warmup_windows != 0) {
+            // Warming up
+            std::cout << "Warming up..." << std::endl;
+            for (unsigned i = 0; i < num_warmup_windows; i++) {
+                sc_core::sc_start(window);
+                if (tracking_on) {
+                    tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
+                        tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
+                    tracked_recorder->clear_stats();
+                }
+            }
+
+            print_stats("warmup_stats");
+
+            // Clear stats collected during warmup
+            clear_stats();
+            std::cout << "Stats cleared... Continuing simulation..." << std::endl;
+        } else {
+            std::cout << "Skipping warmup..." << std::endl;
+        }
+
+        unsigned num_windows = 1;
+        while (true) {
+            for (unsigned i = 0; i < num_windows; i++) {
+                sc_core::sc_start(window);
+                if (tracking_on) {
+                    tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
+                        tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
+                    tracked_recorder->clear_stats();
+                }
+            }
+
+            std::cout << "Continue for how many more windows? (0 to exit) ";
+            std::cin >> num_windows;
+            if (num_windows == 0) {
+                break;
+            }
+
+            for (auto recorder_it = recorder::recorder_map_begin(); recorder_it != recorder::recorder_map_end(); ++recorder_it) {
+                recorder_it->second->clear_stats();
             }
         }
         sc_core::sc_stop();

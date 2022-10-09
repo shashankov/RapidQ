@@ -37,5 +37,5 @@ public:
     // for the systemc sockets. Deques also provide constant time random access.
     sc_vector<faas_target_socket<>> targets;
     sc_vector<faas_initiator_socket<>> initiators;
-    sc_vector<sc_core::sc_signal<bool, SC_MANY_WRITERS>> buffer_full;
+    sc_vector<sc_core::sc_out<bool>> buffer_full;
 };

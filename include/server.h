@@ -20,6 +20,7 @@ private:
     sc_event transaction_ready, transaction_done;
 
     unsigned total_packets_received = 0;
+    recorder utilization_recorder, backpressure_recorder;
 
     tlm::tlm_generic_payload* current_transaction = nullptr;
     bool transaction_in_progress = false;

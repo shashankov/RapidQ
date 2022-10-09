@@ -36,6 +36,7 @@ class faas {
     static bool graph_on;
     static GVC_t *gvc;
     static std::string graph_file_name;
+    static unsigned graph_depth;
 
 public:
     static Agraph_t *g;
@@ -49,6 +50,7 @@ public:
     static void clear_stats();
 
     static void run_simulation(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_windows = 1, unsigned num_warmup_windows = 0);
+    static void run_simulation_interactive(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_warmup_windows = 0);
 
     static int plot(std::string ofile_name, std::list<std::string> plot_list);
     static int event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show = false);

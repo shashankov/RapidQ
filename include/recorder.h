@@ -13,6 +13,7 @@ class recorder {
 public:
     enum class stat_type {
         MEAN,
+        TIME_AVERAGE,
         MAX,
         MIN,
         VAR,
@@ -23,10 +24,19 @@ public:
     enum class data_type {
         SC_TIME,
         DOUBLE,
+        TAVG,
         STRING
     };
 
 private:
+
+    typedef struct {
+        double old_value = 0;
+        double tavg_value = 0;
+        sc_core::sc_time time = sc_core::SC_ZERO_TIME;
+        sc_core::sc_time start_time = sc_core::SC_ZERO_TIME;
+    } tavg_t;
+
     static std::string dir;
 
     static const std::unordered_map<stat_type, std::string> stat_string;
@@ -42,8 +52,9 @@ private:
     std::unordered_map<stat_type, std::shared_ptr<void>> stats_list;
     unsigned count = 0;
 
-    double to_double(void* data) const;
-    void from_double(double data, void* result);
+    static double to_double(void* data, data_type type);
+    static void reset_data(void *result, data_type type);
+    static void from_double(double data, void* result, data_type type);
 
     double get_stat(stat_type stat) const;
 
@@ -76,7 +87,12 @@ public:
             switch (type) {
                 case stat_type::MEAN: {
                     stats_list[type] = std::make_shared<T>();
-                    from_double(0, stats_list[type].get());
+                    reset_data(stats_list[type].get(), dtype);
+                    break;
+                }
+                case stat_type::TIME_AVERAGE: {
+                    stats_list[type] = std::make_shared<tavg_t>();
+                    reset_data(stats_list[type].get(), data_type::TAVG);
                     break;
                 }
                 case stat_type::COUNT:
@@ -115,7 +131,44 @@ public:
                 case stat_type::COUNT:
                     break;
                 case stat_type::VAR:
-                    *((double *)stat.second.get()) += to_double((void *)&val) * to_double((void *)&val);
+                    *((double *)stat.second.get()) +=
+                        pow(to_double((void *)&val, this->dtype), 2);
+                    break;
+                case stat_type::STD:
+                    break;
+                default:
+                    SC_REPORT_WARNING("Unsupported stat type", stat_string.at(stat.first).c_str());
+            }
+        }
+    }
+
+    void record_event(sc_core::sc_time time_val, uint64_t val, std::string msg = "") {
+        typedef uint64_t T;
+
+        if (verbosity <= sc_core::sc_report_handler::get_verbosity_level()) {
+            ofile << time_val.to_seconds() << "," << val;
+            if (msg != "") ofile << "," << msg;
+            ofile << "\n";
+        }
+
+        count++;
+        for (auto &stat: stats_list) {
+            switch (stat.first) {
+                case stat_type::MEAN:
+                    *((T *)stat.second.get()) += val;
+                    break;
+                case stat_type::TIME_AVERAGE: {
+                    tavg_t *tavg = (tavg_t *)stat.second.get();
+                    tavg->tavg_value += tavg->old_value * (time_val - tavg->time).to_seconds();
+                    tavg->old_value = val;
+                    tavg->time = time_val;
+                    break;
+                }
+                case stat_type::COUNT:
+                    break;
+                case stat_type::VAR:
+                    *((double *)stat.second.get()) +=
+                        pow(to_double((void *)&val, this->dtype), 2);
                     break;
                 case stat_type::STD:
                     break;

@@ -34,6 +34,7 @@ private:
     };
 
     std::ifstream file;
+    std::string file_name;
 
     char line[256];
     char* saveptr;
@@ -46,10 +47,14 @@ private:
     cmd parse_command(const char* token);
     wait_mode set_wait_mode(const char* token);
 
+    sc_core::sc_event reset_event;
     void trace_process();
+    void open_file();
 
     std::default_random_engine generator;
     void wait_advanced(sc_core::sc_time wait_time);
+
+    static std::vector<trace*> traces;
 
 public:
     SC_HAS_PROCESS(trace);
@@ -59,6 +64,8 @@ public:
 public:
     static std::list<double> read_double_csv_util(const std::string& csv);
     static std::list<float> read_float_csv_util(const std::string& csv);
+
+    static void reset_traces();
 };
 
 // TODO:

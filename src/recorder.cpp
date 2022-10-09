@@ -7,10 +7,12 @@ std::unordered_map<std::string, recorder*> recorder::recorder_map;
 bool recorder::first_stats_call = true;
 std::string recorder::dir = ".";
 
-double recorder::to_double(void* data) const {
-    switch (dtype) {
+double recorder::to_double(void* data, data_type type) {
+    switch (type) {
         case data_type::SC_TIME:
             return ((sc_core::sc_time*)data)->to_seconds();
+        case data_type::TAVG:
+            return ((tavg_t*)data)->tavg_value;
         case data_type::DOUBLE:
             return *((double*)data);
         case data_type::STRING:
@@ -22,25 +24,50 @@ double recorder::to_double(void* data) const {
     }
 }
 
-void recorder::from_double(double data, void* result) {
-    switch (dtype) {
-            case data_type::SC_TIME:
-                *((sc_core::sc_time *)result) = sc_core::sc_time::from_seconds(data);
-                break;
-            case data_type::DOUBLE:
-                *((double *)result) = data;
-                break;
-            case data_type::STRING:
-                SC_REPORT_ERROR("data type cannot be converted from double", "string");
-                break;
-            default:
-                SC_REPORT_ERROR("unknown data type", "unknown");
-                break;
-        }
+void recorder::reset_data(void *result, data_type type) {
+    switch (type) {
+        case data_type::SC_TIME:
+            *((sc_core::sc_time*)result) = sc_core::SC_ZERO_TIME;
+            break;
+        case data_type::DOUBLE:
+            *((double*)result) = 0;
+            break;
+        case data_type::TAVG:
+            ((tavg_t*)result)->tavg_value = 0;
+            ((tavg_t*)result)->start_time = sc_core::sc_time_stamp();
+            break;
+        case data_type::STRING:
+            *((std::string*)result) = "";
+            break;
+        default:
+            SC_REPORT_ERROR("unknown data type", "unknown");
+            break;
     }
+}
+
+void recorder::from_double(double data, void* result, data_type type) {
+    switch (type) {
+        case data_type::SC_TIME:
+            *((sc_core::sc_time *)result) = sc_core::sc_time::from_seconds(data);
+            break;
+        case data_type::DOUBLE:
+            *((double *)result) = data;
+            break;
+        case data_type::TAVG:
+            SC_REPORT_ERROR("data type cannot be converted from double", "time average type");
+            break;
+        case data_type::STRING:
+            SC_REPORT_ERROR("data type cannot be converted from double", "string");
+            break;
+        default:
+            SC_REPORT_ERROR("unknown data type", "unknown");
+            break;
+    }
+}
 
 const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string = {
     {recorder::stat_type::MEAN, "mean"},
+    {recorder::stat_type::TIME_AVERAGE, "time average"},
     {recorder::stat_type::MAX, "max"},
     {recorder::stat_type::MIN, "min"},
     {recorder::stat_type::VAR, "var"},
@@ -50,6 +77,7 @@ const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string
 
 const std::unordered_map<std::string, recorder::stat_type> recorder::string_stat = {
     {"mean", recorder::stat_type::MEAN},
+    {"time average", recorder::stat_type::TIME_AVERAGE},
     {"max", recorder::stat_type::MAX},
     {"min", recorder::stat_type::MIN},
     {"var", recorder::stat_type::VAR},
@@ -99,6 +127,7 @@ void recorder::validate_stats() const {
     for (auto& stat : stats_list) {
         switch (stat.first) {
             case stat_type::MEAN:
+            case stat_type::TIME_AVERAGE:
                 break;
             case stat_type::VAR:
                 if (stats_list.find(stat_type::MEAN) == stats_list.end()) {
@@ -126,12 +155,17 @@ double recorder::get_stat(stat_type stat) const {
 
     switch(stat) {
         case stat_type::MEAN:
-            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get())/count);
+            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get(), this->dtype)/count);
+        case stat_type::TIME_AVERAGE: {
+            tavg_t *tavg = (tavg_t*)stats_list.at(stat).get();
+            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get(), data_type::TAVG)
+                / (sc_core::sc_time_stamp() - tavg->start_time).to_seconds());
+        }
         case stat_type::COUNT:
             return (count);
         case stat_type::VAR: {
             double xsquare = *((double *) (stats_list.at(stat).get()))/count;
-            double mean = to_double(stats_list.at(stat_type::MEAN).get())/count;
+            double mean = to_double(stats_list.at(stat_type::MEAN).get(), this->dtype)/count;
             return count == 0 ? 0 : (xsquare - mean*mean);
         }
         case stat_type::STD: {
@@ -183,13 +217,15 @@ void recorder::clear_stats() {
     for (auto &stat: stats_list) {
         switch(stat.first) {
             case stat_type::MEAN:
-                from_double(0, stat.second.get());
+                reset_data(stat.second.get(), this->dtype);
                 break;
-            case stat_type::COUNT:
+            case stat_type::TIME_AVERAGE:
+                reset_data(stat.second.get(), data_type::TAVG);
                 break;
             case stat_type::VAR:
-                *((double *)stat.second.get()) = 0;
+                reset_data(stat.second.get(), data_type::DOUBLE);
                 break;
+            case stat_type::COUNT:
             case stat_type::STD:
                 break;
             default:
