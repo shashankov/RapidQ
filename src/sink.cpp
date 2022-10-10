@@ -83,6 +83,7 @@ sink::sink(sc_module_name name, std::string throughput)
 : faas_module(name)
 , total_latency_recorder(this->name(), "total latency", SC_DEBUG, recorder::data_type::SC_TIME)
 , utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
+, throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
     module_map.emplace_back(type::FAAS_SINK, this);
@@ -92,10 +93,10 @@ sink::sink(sc_module_name name, std::string throughput)
     socket.register_b_transport(this, &sink::packet_received);
     set_module_done(true);
 
-    total_latency_recorder.add_stats<sc_time>({
-        recorder::stat_type::MEAN, recorder::stat_type::COUNT});
-    utilization_recorder.add_stats<uint64_t>({
-        recorder::stat_type::TIME_AVERAGE, recorder::stat_type::COUNT});
+    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN});
+    utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
+    throughput_recorder.add_stats<sc_time>({
+        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
 }
 
 sink::~sink() {

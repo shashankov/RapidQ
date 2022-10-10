@@ -72,7 +72,8 @@ const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string
     {recorder::stat_type::MIN, "min"},
     {recorder::stat_type::VAR, "var"},
     {recorder::stat_type::STD, "std"},
-    {recorder::stat_type::COUNT, "count"}
+    {recorder::stat_type::COUNT, "count"},
+    {recorder::stat_type::THROUGHPUT, "throughput"}
 };
 
 const std::unordered_map<std::string, recorder::stat_type> recorder::string_stat = {
@@ -82,7 +83,8 @@ const std::unordered_map<std::string, recorder::stat_type> recorder::string_stat
     {"min", recorder::stat_type::MIN},
     {"var", recorder::stat_type::VAR},
     {"std", recorder::stat_type::STD},
-    {"count", recorder::stat_type::COUNT}
+    {"count", recorder::stat_type::COUNT},
+    {"throughput", recorder::stat_type::THROUGHPUT}
 };
 
 recorder::recorder(std::string module_name, std::string info, int verbosity, data_type type)
@@ -140,6 +142,7 @@ void recorder::validate_stats() const {
                 }
                 break;
             case stat_type::COUNT:
+            case stat_type::THROUGHPUT:
                 break;
             default:
                 SC_REPORT_ERROR("unknown stat type", "unknown");
@@ -163,6 +166,10 @@ double recorder::get_stat(stat_type stat) const {
         }
         case stat_type::COUNT:
             return (count);
+        case stat_type::THROUGHPUT: {
+            sc_core::sc_time *start_time = (sc_core::sc_time *) stats_list.at(stat).get();
+            return (count == 0) ? 0 : (count / (sc_core::sc_time_stamp() - *start_time).to_seconds());
+        }
         case stat_type::VAR: {
             double xsquare = *((double *) (stats_list.at(stat).get()))/count;
             double mean = to_double(stats_list.at(stat_type::MEAN).get(), this->dtype)/count;
@@ -225,6 +232,8 @@ void recorder::clear_stats() {
             case stat_type::VAR:
                 reset_data(stat.second.get(), data_type::DOUBLE);
                 break;
+            case stat_type::THROUGHPUT:
+                *((sc_core::sc_time *) stat.second.get()) = sc_core::sc_time_stamp();
             case stat_type::COUNT:
             case stat_type::STD:
                 break;

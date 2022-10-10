@@ -11,7 +11,7 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
         std::stringstream ss;
         ss << ((double) avg_window /
             std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds());
-        throughput_recorder.record_event(curr_time, ss.str());
+        inst_throughput_recorder.record_event(curr_time, ss.str());
 
         // delay_log.clear();
     }
@@ -21,13 +21,6 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
 
 void source_mm::start_of_simulation() {
     if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
-}
-
-void source_mm::end_of_simulation() {
-    recorder::print_average_stats(name(), {
-        {"throughput", std::to_string(total_packets_sent/current_time.to_seconds())},
-        {"drop rate", std::to_string(total_packets_dropped/current_time.to_seconds())}
-    });
 }
 
 int source_mm::set_property(std::string name, std::string value) {
@@ -98,11 +91,13 @@ void source_mm::thread_process() {
             sprintf(msg, "Packet Dropped by %s at %s", name(), sc_time_stamp().to_string().c_str());
             MODEL_REPORT(SC_FULL) << msg << std::endl;
             total_packets_dropped++;
+            drop_rate_recorder.record_event(next, (uint64_t) 1);
 
             next += sc_core::sc_time::from_seconds((*distribution)(generator));
         }
 
         update_packets_sent(sc_time_stamp() + delay, next - prev);
+        throughput_recorder.record_event(sc_time_stamp() + delay, (uint64_t) 1);
         delay = next - sc_time_stamp();
     }
 
@@ -114,8 +109,10 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
 : faas_module(name)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
-, throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
+, inst_throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
+, throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
+, drop_rate_recorder(this->name(), "drop_rate", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
     module_map.emplace_back(type::FAAS_SOURCE, this);
@@ -124,6 +121,9 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
+
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    drop_rate_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
 }
 
 source_mm::~source_mm() {

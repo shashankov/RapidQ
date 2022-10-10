@@ -8,7 +8,7 @@ void closed_sys_source::update_packets_sent(sc_time curr_time, sc_time delay) {
     if (delay_log.size() >= avg_window) {
         delay_log.pop_front();
 
-        throughput_recorder.record_event(curr_time, ((double) avg_window /
+        inst_throughput_recorder.record_event(curr_time, ((double) avg_window /
             std::accumulate(delay_log.begin(), delay_log.end(), SC_ZERO_TIME).to_seconds()));
 
         // delay_log.clear();
@@ -36,6 +36,7 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
     not_empty.notify(delay);
 
     total_packets_received++;
+    recv_throughput_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
 
@@ -45,8 +46,6 @@ void closed_sys_source::start_of_simulation() {
 
 void closed_sys_source::end_of_simulation() {
     recorder::print_average_stats(name(), {
-        {"send throughput", std::to_string(total_packets_sent/sc_time_stamp().to_seconds())},
-        {"recv throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())},
         {"latency", std::to_string(latency_sum.to_seconds()/total_packets_received)}
     });
 }
@@ -114,6 +113,7 @@ void closed_sys_source::thread_process() {
 
         wait(delay);
         delay = SC_ZERO_TIME;
+        send_throughput_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
         update_packets_sent(sc_time_stamp(), sc_time_stamp() - prev);
         active_packets++;
@@ -128,8 +128,10 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , mpl("mpl", mpl, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
-, throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
+, inst_throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
+, send_throughput_recorder(this->name(), "send_throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
+, recv_throughput_recorder(this->name(), "recv_throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
 , initiator("inititator", this)
 , target("target", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
@@ -140,6 +142,9 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 
     target.register_b_transport(this, &closed_sys_source::packet_received);
     set_module_done(false);
+
+    send_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    recv_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
 }
 
 closed_sys_source::~closed_sys_source() {

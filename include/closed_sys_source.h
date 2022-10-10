@@ -26,8 +26,8 @@ private:
 
     sc_time latency_sum = SC_ZERO_TIME;
 
-    recorder throughput_recorder;
-    recorder latency_recorder;
+    recorder inst_throughput_recorder, latency_recorder;
+    recorder send_throughput_recorder, recv_throughput_recorder;
     std::list<sc_core::sc_time> delay_log;
 
     unsigned long total_packets_sent = 0, total_packets_received = 0;

@@ -56,6 +56,7 @@ void server::send_process() {
 
         if (busy.bind_count() != 0) busy->write(false);
         transaction_in_progress = false;
+        throughput_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
         if (current_transaction->has_mm()) {
             current_transaction->release();
@@ -107,6 +108,7 @@ server::server(sc_module_name name, std::string throughput)
 : faas_module(name)
 , utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
 , backpressure_recorder(this->name(), "backpressure", SC_MEDIUM, recorder::data_type::TAVG)
+, throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
 , target("target", this)
 , initiator("initiator", this)
 , busy("busy") {
@@ -119,10 +121,10 @@ server::server(sc_module_name name, std::string throughput)
     SC_THREAD(send_process);
     sensitive << transaction_ready;
 
-    utilization_recorder.add_stats<uint64_t>({
-        recorder::stat_type::TIME_AVERAGE, recorder::stat_type::COUNT});
-    backpressure_recorder.add_stats<uint64_t>({
-        recorder::stat_type::TIME_AVERAGE, recorder::stat_type::COUNT});
+    utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
+    backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
+    throughput_recorder.add_stats<sc_time>({
+        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
 }
 
 server::~server() {

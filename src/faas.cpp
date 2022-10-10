@@ -176,6 +176,8 @@ void faas::run_simulation_interactive(sc_core::sc_time window, unsigned num_warm
                 }
             }
 
+            print_stats("stats");
+
             std::cout << "Continue for how many more windows? (0 to exit) ";
             std::cin >> num_windows;
             if (num_windows == 0) {

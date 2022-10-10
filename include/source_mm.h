@@ -21,8 +21,7 @@ private:
     property<unsigned long> max_count;
     property<unsigned int> avg_window;
 
-    recorder throughput_recorder;
-    recorder latency_recorder;
+    recorder inst_throughput_recorder, latency_recorder, throughput_recorder, drop_rate_recorder;
     std::list<sc_core::sc_time> delay_log;
 
     unsigned long total_packets_sent = 0;
@@ -33,7 +32,6 @@ private:
     int set_property(std::string name, std::string value);
 
     void start_of_simulation();
-    void end_of_simulation();
 
     void thread_process();
 

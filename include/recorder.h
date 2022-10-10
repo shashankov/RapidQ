@@ -18,7 +18,8 @@ public:
         MIN,
         VAR,
         STD,
-        COUNT
+        COUNT,
+        THROUGHPUT
     };
 
     enum class data_type {
@@ -98,6 +99,10 @@ public:
                 case stat_type::COUNT:
                     stats_list[type] = std::make_shared<bool>(1);
                     break;
+                case stat_type::THROUGHPUT:
+                    stats_list[type] = std::make_shared<sc_core::sc_time>();
+                    *((sc_core::sc_time *) stats_list[type].get()) = sc_core::sc_time_stamp();
+                    break;
                 case stat_type::VAR: {
                     stats_list[type] = std::make_shared<double>(0);
                     break;
@@ -129,6 +134,7 @@ public:
                     *((T *)stat.second.get()) += val;
                     break;
                 case stat_type::COUNT:
+                case stat_type::THROUGHPUT:
                     break;
                 case stat_type::VAR:
                     *((double *)stat.second.get()) +=
@@ -165,6 +171,7 @@ public:
                     break;
                 }
                 case stat_type::COUNT:
+                case stat_type::THROUGHPUT:
                     break;
                 case stat_type::VAR:
                     *((double *)stat.second.get()) +=
