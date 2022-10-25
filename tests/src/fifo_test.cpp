@@ -33,25 +33,26 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_MEDIUM);
+    sc_report_handler::set_verbosity_level(SC_FULL);
     faas::set_output_dir("./outputs/fifo_out");
     sc_set_time_resolution(10, SC_US);
     faas::set_global_seed(time(NULL));
 
     Top top("top");
 
-    if (argc == 2) {
-        trace t("fifo_trace", argv[1]);
-    }
+    char tracefile[256] = "traces/fifo.trc";
+    if (argc == 2)
+        strcpy(tracefile, argv[1]);
+    trace t("fifo_trace", tracefile);
 
     faas::initialize_graph("fifo_test");
 
     faas::run_simulation(sc_time(10000, SC_SEC));
     faas::create_graph();
 
-    faas::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
-    faas::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
-    faas::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
+    // faas::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
+    // faas::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
+    // faas::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
 
     return 0;
 }
