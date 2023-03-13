@@ -63,6 +63,8 @@ void router::end_of_elaboration() {
 }
 
 void router::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) {
         if (depth == faas::get_graph_depth()) {
             for (auto &initiator: initiators) {
@@ -120,7 +122,6 @@ router::router(sc_core::sc_module_name name, unsigned noc_id,
             initiators[i].set_module(&delay_elements[i]);
         }
     }
-    set_module_done(true);
 }
 
 router::~router() {

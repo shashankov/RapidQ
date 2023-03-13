@@ -20,6 +20,8 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
 }
 
 void source_mm::start_of_simulation() {
+    set_module_done(false);
+
     if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 

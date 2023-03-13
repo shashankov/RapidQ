@@ -141,10 +141,12 @@ void faas_module::before_end_of_elaboration() {
                 agsafeset(n, (char*) "color", "7", "");
                 break;
             case faas_module::type::FAAS_ROUTE_MODIFIER:
+            case faas_module::type::FAAS_STOCHASTIC_ROUTE_MODIFIER:
             case faas_module::type::FAAS_CROSSBAR:
             case faas_module::type::FAAS_ROUTER:
             case faas_module::type::FAAS_ROUTING_TABLE:
             case faas_module::type::FAAS_DOUBLE_RING:
+            case faas_module::type::FAAS_MESH_2D:
                 agsafeset(n, (char*) "color", "8", "");
                 break;
         }

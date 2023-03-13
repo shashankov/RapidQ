@@ -27,6 +27,8 @@ void merge::packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_t
 }
 
 void merge::start_of_simulation() {
+    set_module_done(true);
+
     total_packets_received = new unsigned long[targets.size()];
 
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
@@ -40,7 +42,6 @@ merge::merge(sc_core::sc_module_name name)
     module_map.emplace_back(type::FAAS_MERGE, this);
 
     targets.register_b_transport(this, &merge::packet_received);
-    set_module_done(true);
 }
 
 merge::~merge() {

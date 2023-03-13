@@ -107,6 +107,8 @@ void fifo::send_process() {
 }
 
 void fifo::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -145,7 +147,6 @@ fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
     sensitive << not_empty;
 
     full.initialize(0);
-    set_module_done(true);
 }
 
 fifo::~fifo() {

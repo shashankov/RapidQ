@@ -16,16 +16,16 @@ SC_MODULE(Top)
 
     SC_CTOR(Top) {
 
-        // Instantiate components
-        initiator   = new source_mm("initiator", "1", -1, 100);
-        fifo_inst   = new fifo("fifo");
-        target      = new sink("target", "2");
+// Instantiate components
+initiator   = new source_mm("initiator", "1", -1, 100);
+fifo_inst   = new fifo("fifo");
+target      = new sink("target", "1.1");
 
-        fifo_inst->full(full);
+fifo_inst->full(full);
 
-        // Bind initiator socket to target socket
-        initiator->socket.bind(fifo_inst->target);
-        fifo_inst->initiator.bind(target->socket);
+// Bind initiator socket to target socket
+initiator->socket.bind(fifo_inst->target);
+fifo_inst->initiator.bind(target->socket);
     }
 
     ~Top() {
@@ -36,20 +36,20 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_FULL);
-    sc_set_time_resolution(10, SC_US);
+    sc_report_handler::set_verbosity_level(SC_NONE);
+    sc_set_time_resolution(1, SC_US);
     faas::set_global_seed(time(NULL));
     faas::set_output_dir("./outputs/fifo_mm_out");
 
     Top top("top");
 
-    char tracefile[256] = "traces/fifo.trc";
-    if (argc == 2)
-        strcpy(tracefile, argv[1]);
-    trace t("fifo_trace", tracefile);
+    // char tracefile[256] = "eds/traces/fifo.trc";
+    // if (argc == 2)
+    //     strcpy(tracefile, argv[1]);
+    // trace t("fifo_trace", tracefile);
 
     faas::initialize_graph("fifo_mm_test");
-    faas::run_simulation(sc_time(100000, SC_SEC));
+    faas::run_simulation(sc_time(1E5, SC_SEC));
     faas::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});

@@ -1,6 +1,8 @@
 #include "clocked_sink.h"
 
 void clocked_sink::start_of_simulation() {
+    set_module_done(true);
+
     // Get clock from clk in interface
     clk_in_interface = dynamic_cast<sc_clock *>(clk_in.get_interface());
 
@@ -51,7 +53,6 @@ clocked_sink::clocked_sink(sc_module_name name, double throughput)
     module_map.emplace_back(type::FAAS_SINK, this);
 
     socket.register_b_transport(this, &clocked_sink::packet_received);
-    set_module_done(true);
 }
 
 clocked_sink::~clocked_sink() {

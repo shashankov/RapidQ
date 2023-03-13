@@ -46,6 +46,7 @@ class faas {
     friend class routing_table;
     friend class router;
     friend class double_ring;
+    friend class mesh_2d;
 
     static uint64_t global_seed;
 

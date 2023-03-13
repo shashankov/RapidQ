@@ -91,7 +91,6 @@ sink::sink(sc_module_name name, std::string throughput)
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
     socket.register_b_transport(this, &sink::packet_received);
-    set_module_done(true);
 
     total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN});
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});

@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-std=c++14 -Wall -g -O2 -I./include
+CFLAGS=-Wall -g -O2 -I./include
 
 SRC=./src
 INC=./include
@@ -30,11 +30,13 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o \
 	 $(BUILD)/route_modifier.o \
+	 $(BUILD)/stochastic_route_modifier.o \
 	 $(BUILD)/parallel_server.o \
 	 $(BUILD)/noc_utils/crossbar.o \
 	 $(BUILD)/noc_utils/routing_table.o \
 	 $(BUILD)/noc_utils/router.o \
-	 $(BUILD)/noc_utils/double_ring.o
+	 $(BUILD)/noc_utils/double_ring.o \
+	 $(BUILD)/noc_utils/mesh_2d.o \
 
 .DEFAULT_GOAL := $(LIB)/libfaas.a
 

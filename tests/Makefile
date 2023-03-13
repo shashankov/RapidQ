@@ -7,7 +7,7 @@ INC=../include
 BUILD=./build
 SRC=./src
 
-CFLAGS=-std=c++14 -O2 -g
+CFLAGS=-O3
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas -lcgraph -lgvc
@@ -72,4 +72,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/route_modifier_test \
 	 $(BUILD)/router_test \
 	 $(BUILD)/pigasus_arch_simple \
-	 $(BUILD)/double_ring_test
+	 $(BUILD)/double_ring_test \
+	 $(BUILD)/mesh_2d_test \
+	 $(BUILD)/mesh_placement_linear

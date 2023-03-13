@@ -11,13 +11,18 @@ void route_modifier::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
         ext = new routing_extension();
         trans.set_auto_extension(ext);
     }
-    ext->routes.insert(processed_routes.begin(), processed_routes.end());
+
+    for (auto route : processed_routes) {
+        ext->routes[route.first] = route.second;
+    }
     initiator->b_transport(trans, delay);  // Blocking transport call
 
     total_packets_sent++;
 }
 
 void route_modifier::start_of_simulation() {
+    set_module_done(true);
+
     for (auto& route : (*routes)) {
         processed_routes[faas_module::module_name_map[route.first]] = route.second;
     }

@@ -30,6 +30,8 @@ void source::create_distribution() {
 }
 
 void source::start_of_simulation() {
+    set_module_done(false);
+
     // Initialize distribution
     create_distribution();
 

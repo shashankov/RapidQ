@@ -22,6 +22,8 @@ void double_ring::end_of_elaboration() {
 }
 
 void double_ring::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) {
         if (depth == faas::get_graph_depth()) {
             for (auto &initiator: initiators) {
@@ -77,8 +79,6 @@ double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
             initiators[i].set_module(&routers[i]);
         }
     }
-
-    set_module_done(true);
 }
 
 

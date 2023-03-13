@@ -6,6 +6,8 @@ void fork::start_of_simulation() {
             module->make_edge(n);
         }
     }
+
+    set_module_done(true);
 }
 
 void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
@@ -49,6 +51,4 @@ fork::fork(sc_core::sc_module_name name, unsigned num_sockets)
 , initiators("initiators", this) {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];
     total_packets_sent = new unsigned long[num_sockets];
-
-    set_module_done(true);
 }

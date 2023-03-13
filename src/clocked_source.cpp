@@ -37,6 +37,8 @@ void clocked_source::create_distribution() {
 }
 
 void clocked_source::start_of_simulation() {
+    set_module_done(false);
+
     // Get clock from clk in interface
     clk_in_interface = dynamic_cast<sc_clock *>(clk_in.get_interface());
 

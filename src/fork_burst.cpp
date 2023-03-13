@@ -47,6 +47,8 @@ int fork_burst::set_property(std::string name, std::string value) {
 }
 
 void fork_burst::start_of_simulation() {
+    set_module_done(true);
+
     create_distribution();
 
     if (faas::is_graph_on() && n) {

@@ -24,6 +24,8 @@ void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
 }
 
 void socket_monitor::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -40,7 +42,6 @@ socket_monitor::socket_monitor(sc_core::sc_module_name name)
     module_map.emplace_back(type::FAAS_MONITOR, this);
 
     target.register_b_transport(this, &socket_monitor::packet_received);
-    set_module_done(true);
 }
 
 socket_monitor::~socket_monitor() {

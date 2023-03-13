@@ -15,6 +15,8 @@ void routing_table::packet_received(tlm::tlm_generic_payload& trans, sc_time& de
 }
 
 void routing_table::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -29,7 +31,6 @@ routing_table::routing_table(sc_core::sc_module_name name, std::vector<unsigned>
     module_map.emplace_back(type::FAAS_ROUTING_TABLE, this);
 
     target.register_b_transport(this, &routing_table::packet_received);
-    set_module_done(true);
 }
 
 routing_table::~routing_table() {

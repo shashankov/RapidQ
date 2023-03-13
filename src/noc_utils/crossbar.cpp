@@ -29,6 +29,8 @@ void crossbar::packet_received(int socket_id, tlm::tlm_generic_payload& trans, s
 }
 
 void crossbar::start_of_simulation() {
+    set_module_done(true);
+
     // Allocate now that the number of outputs are knowns
     send_mutex = new sc_mutex[initiators.size()];
     next_free_time = new sc_time[initiators.size()];
@@ -48,7 +50,6 @@ crossbar::crossbar(sc_core::sc_module_name name)
     module_map.emplace_back(type::FAAS_CROSSBAR, this);
 
     targets.register_b_transport(this, &crossbar::packet_received);
-    set_module_done(true);
 }
 
 crossbar::~crossbar() {

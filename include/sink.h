@@ -26,6 +26,7 @@ private:
 
     int set_property(std::string name, std::string value);
 
+    inline virtual void start_of_simulation() { set_module_done(true); }
     virtual void end_of_simulation();
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);

@@ -234,7 +234,7 @@ void faas::initialize_graph(std::string graph_name, unsigned depth) {
 
 void faas::create_graph() {
     if (graph_on) {
-        gvLayout(gvc, g, "circo");
+        gvLayout(gvc, g, "sfdp");
         gvRenderFilename(gvc, g, "svg", (dir + "/" + graph_file_name + ".svg").c_str());
         gvFreeLayout(gvc, g);
         agclose(g);

@@ -41,6 +41,8 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
 }
 
 void closed_sys_source::start_of_simulation() {
+    set_module_done(false);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -141,7 +143,6 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
     sensitive << not_empty;
 
     target.register_b_transport(this, &closed_sys_source::packet_received);
-    set_module_done(false);
 
     send_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
     recv_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});

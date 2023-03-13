@@ -69,10 +69,12 @@ protected:
         FAAS_FORK_DD,
         FAAS_FORK_BURST,
         FAAS_ROUTE_MODIFIER,
+        FAAS_STOCHASTIC_ROUTE_MODIFIER,
         FAAS_CROSSBAR,
         FAAS_ROUTER,
         FAAS_ROUTING_TABLE,
-        FAAS_DOUBLE_RING
+        FAAS_DOUBLE_RING,
+        FAAS_MESH_2D
     };
 
     static faas_mm_interface mm;
