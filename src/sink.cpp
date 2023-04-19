@@ -22,15 +22,19 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         char msg[256];
         sprintf(msg, "%s,%d", this->name(),
             ext->transaction_id);
-        // ext->latency_recorder->record_event(ext->birth_time, msg);
-        ext->latency_recorder->record_event(next_free_time, (next_free_time -
-            ext->birth_time).to_seconds(), msg);
 
-        if (latency_recorders.find(ext->source_id) == latency_recorders.end()) {
-            latency_recorders[ext->source_id] = new recorder(this->name(), "latency from source " + std::to_string(ext->source_id), SC_DEBUG, recorder::data_type::SC_TIME);
-            latency_recorders[ext->source_id]->add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
+        for (auto& latency_recorder : ext->latency_recorder) {
+            latency_recorder->record_event(next_free_time, (next_free_time -
+                ext->birth_time).to_seconds(), msg);
         }
-        latency_recorders[ext->source_id]->record_event(sc_time_stamp(), next_free_time - ext->birth_time);
+
+        for (auto& source_id : ext->source_id) {
+            if (latency_recorders.find(source_id) == latency_recorders.end()) {
+                latency_recorders[source_id] = new recorder(this->name(), "latency from source " + std::to_string(source_id), SC_DEBUG, recorder::data_type::SC_TIME);
+                latency_recorders[source_id]->add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
+            }
+            latency_recorders[source_id]->record_event(sc_time_stamp(), next_free_time - ext->birth_time);
+        }
         total_latency_recorder.record_event(sc_time_stamp(), next_free_time - ext->birth_time);
     }
 

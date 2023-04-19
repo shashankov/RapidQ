@@ -26,8 +26,9 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
         char msg[256];
         sprintf(msg, "%s,%d", this->name(),
             ext->transaction_id);
-        // ext->latency_recorder->record_event(ext->birth_time, msg);
-        ext->latency_recorder->record_event(sc_time_stamp() + delay, (sc_time_stamp() + delay -
+
+        // Does not support jobs with multiple sources
+        ext->latency_recorder[0]->record_event(sc_time_stamp() + delay, (sc_time_stamp() + delay -
             ext->birth_time).to_seconds(), msg);
         latency_sum += (sc_time_stamp() + delay - ext->birth_time);
     }
@@ -85,8 +86,8 @@ void closed_sys_source::thread_process() {
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
 
-        ext->source_id = module_id;
-        ext->latency_recorder = &latency_recorder;
+        ext->source_id.push_back(module_id);
+        ext->latency_recorder.push_back(&latency_recorder);
 
         // Initialize 8 out of the 10 attributes, byte_enable_length and extensions being unused
         trans->set_command(tlm::TLM_WRITE_COMMAND);

@@ -64,8 +64,8 @@ void source::thread_process() {
     faas_extension* ext = new faas_extension;
     trans->set_extension(ext);
 
-    ext->source_id = module_id;
-    ext->latency_recorder = &latency_recorder;
+    ext->source_id.push_back(module_id);
+    ext->latency_recorder.push_back(&latency_recorder);
 
     unsigned data = 0xDEADBEEF;
 

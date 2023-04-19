@@ -37,9 +37,9 @@ public:
 
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
-    unsigned source_id;
+    std::vector<unsigned> source_id;
     sc_core::sc_time birth_time;
-    recorder *latency_recorder;
+    std::vector<recorder*> latency_recorder;
     unsigned int transaction_id;
 
     faas_extension() : transaction_id(0) {}
@@ -61,6 +61,7 @@ protected:
         FAAS_SINK,
         FAAS_SERVER,
         FAAS_PARALLEL_SERVER,
+        FAAS_FUSION_SERVER,
         FAAS_FIFO,
         FAAS_MONITOR,
         FAAS_MERGE,
@@ -69,12 +70,14 @@ protected:
         FAAS_FORK_DD,
         FAAS_FORK_BURST,
         FAAS_ROUTE_MODIFIER,
+        FAAS_ROUTE_MODIFIER_RR,
         FAAS_STOCHASTIC_ROUTE_MODIFIER,
         FAAS_CROSSBAR,
         FAAS_ROUTER,
         FAAS_ROUTING_TABLE,
         FAAS_DOUBLE_RING,
-        FAAS_MESH_2D
+        FAAS_MESH_2D,
+        FAAS_REPLICATE
     };
 
     static faas_mm_interface mm;

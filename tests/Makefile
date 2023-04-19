@@ -74,4 +74,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/pigasus_arch_simple \
 	 $(BUILD)/double_ring_test \
 	 $(BUILD)/mesh_2d_test \
-	 $(BUILD)/mesh_placement_linear
+	 $(BUILD)/mesh_placement_linear \
+	 $(BUILD)/fusion_server_test \
+	 $(BUILD)/replicate_test

@@ -25,6 +25,13 @@ void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
     }
     trans->reset();
     trans_pool.push(trans);
+
+    faas_extension *ext;
+    trans->get_extension(ext);
+    if (ext) {
+        ext->source_id.clear();
+        ext->latency_recorder.clear();
+    }
 }
 
 faas_mm_interface::faas_mm_interface() {}

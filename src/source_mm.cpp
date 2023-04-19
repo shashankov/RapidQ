@@ -58,8 +58,8 @@ void source_mm::thread_process() {
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
 
-        ext->source_id = module_id;
-        ext->latency_recorder = &latency_recorder;
+        ext->source_id.push_back(module_id);
+        ext->latency_recorder.push_back(&latency_recorder);
 
         // Initialize 8 out of the 10 attributes, byte_enable_length and extensions being unused
         trans->set_command(tlm::TLM_WRITE_COMMAND);
