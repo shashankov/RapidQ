@@ -7,7 +7,7 @@ INC=../include
 BUILD=./build
 SRC=./src
 
-CFLAGS=-O3
+CFLAGS=-O3 -g
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib
 LDLIBS= -lsystemc -lfaas -lcgraph -lgvc
@@ -61,6 +61,7 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/source_sink \
 	 $(BUILD)/fifo_test \
 	 $(BUILD)/fifo_mm_test \
+	 $(BUILD)/fifo_trace_test \
 	 $(BUILD)/on_off_test \
 	 $(BUILD)/nfpm \
 	 $(BUILD)/fast-slow_path \
@@ -76,4 +77,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/mesh_2d_test \
 	 $(BUILD)/mesh_placement_linear \
 	 $(BUILD)/fusion_server_test \
-	 $(BUILD)/replicate_test
+	 $(BUILD)/replicate_test \
+	 $(BUILD)/mvm \
+	 $(BUILD)/mvm_multitenant

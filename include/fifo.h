@@ -21,6 +21,8 @@ private:
 
     sc_event not_empty, not_full;
 
+    uint64_t occupancy = 0;
+    uint64_t almost_full_threshold;
     std::queue<tlm::tlm_generic_payload*> pkt_fifo;
     sc_mutex queue_mutex;
 
@@ -37,7 +39,7 @@ private:
 public:
     SC_HAS_PROCESS(fifo);
 
-    fifo(sc_core::sc_module_name name, long fifo_capacity = -1);
+    fifo(sc_core::sc_module_name name, uint64_t fifo_capacity = -1, uint64_t almost_full_offset = 0);
     ~fifo();
 
     sc_core::sc_out<bool> full;

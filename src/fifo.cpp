@@ -1,7 +1,7 @@
 #include "fifo.h"
 
 void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
-    MODEL_REPORT(SC_DEBUG) << "Receive trans delay = " << delay << " capacity = " << pkt_fifo.size() << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "Receive trans delay = " << delay << " occupancy = " << occupancy << std::endl;
 
     if (fifo_capacity == 0) {
         initiator->b_transport(trans, delay);
@@ -13,8 +13,15 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     wait(delay);
     delay = SC_ZERO_TIME;
 
+    unsigned packet_size = 1;
+    trace_extension *trace_ext;
+    trans.get_extension(trace_ext);
+    if (trace_ext) {
+        packet_size = trace_ext->params[module_id];
+    }
+
     // If FIFO is full, wait until it is not full
-    if (pkt_fifo.size() == fifo_capacity) {
+    if (occupancy + packet_size >= fifo_capacity) {
         wait(not_full);
     }
 
@@ -30,17 +37,18 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         trans_copy->deep_copy_from(trans);
     }
 
-    unsigned fifo_size = pkt_fifo.size();
+    unsigned fifo_size = occupancy;
     queue_mutex.lock();
 
     // Push transaction pointer into the FIFO (remember to delete it)
     pkt_fifo.push(trans_copy);
+    occupancy += packet_size;
 
     // If the FIFO was empty before the arrival of this packet
     if (pkt_fifo.size() == 1) {
         // Notify that the FIFO is not empty anymore
         not_empty.notify();
-    } else if (pkt_fifo.size() == fifo_capacity) {
+    } else if (occupancy >= almost_full_threshold) {
         // Notify that the FIFO is full
         full.write(1);
     }
@@ -69,12 +77,19 @@ void fifo::send_process() {
             curr_pkt->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
 
-            MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << " capacity = "
-                << pkt_fifo.size() << std::endl;
+            MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << " occupancy = "
+                << occupancy << std::endl;
 
             // Synchronize for packet pop from FIFO necessary for
             // correct calculation of occupancy of FIFO
             wait(delay);
+
+            unsigned packet_size = 1;
+            trace_extension *trace_ext;
+            curr_pkt->get_extension(trace_ext);
+            if (trace_ext) {
+                packet_size = trace_ext->params[module_id];
+            }
 
             if (!curr_pkt->has_mm()) {
                 // Delete the transaction pointer
@@ -84,10 +99,11 @@ void fifo::send_process() {
                 curr_pkt->release();
             }
 
-            unsigned fifo_size = pkt_fifo.size();
+            unsigned fifo_size = occupancy - packet_size;
             queue_mutex.lock();
 
             pkt_fifo.pop();
+            occupancy -= packet_size;
 
             // Notify that the FIFO is not full anymore
             full.write(0);
@@ -131,10 +147,11 @@ void fifo::end_of_simulation() {
     }
 }
 
-fifo::fifo(sc_core::sc_module_name name, long fifo_capacity)
+fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost_full_offset)
 : faas_module(name)
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
+, almost_full_threshold(fifo_capacity - almost_full_offset)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
 , initiator("initiator", this) {

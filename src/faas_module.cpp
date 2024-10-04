@@ -59,6 +59,18 @@ void routing_extension::copy_from(tlm::tlm_extension_base const &ext) {
     this->routes = other.routes;
 }
 
+tlm::tlm_extension_base* trace_extension::clone() const {
+    trace_extension* ext = new trace_extension();
+    ext->params = this->params;
+    return ext;
+}
+
+void trace_extension::copy_from(tlm::tlm_extension_base const &ext) {
+    trace_extension const &other = static_cast<trace_extension const &>(ext);
+
+    this->params = other.params;
+}
+
 tlm::tlm_extension_base* faas_extension::clone() const {
     faas_extension* ext = new faas_extension(this->transaction_id);
     ext->source_id = this->source_id;

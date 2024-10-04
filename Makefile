@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-Wall -g -O2 -I./include
+CFLAGS=-Wall -g -O3 -I./include
 
 SRC=./src
 INC=./include
@@ -16,6 +16,7 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/recorder.o \
 	 $(BUILD)/source.o \
 	 $(BUILD)/source_mm.o \
+	 $(BUILD)/source_trace.o \
 	 $(BUILD)/closed_sys_source.o \
 	 $(BUILD)/clocked_source.o \
 	 $(BUILD)/sink.o \

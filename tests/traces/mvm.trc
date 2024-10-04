@@ -1,0 +1,9 @@
+setall top.dispatcher_0 distribution constant
+setall top.dispatcher_1 distribution constant
+setall top.dispatcher_2 distribution constant
+setall top.dispatcher_3 distribution constant
+
+setall top.dispatcher_0 throughput 2
+setall top.dispatcher_1 throughput 2
+setall top.dispatcher_2 throughput 2
+setall top.dispatcher_3 throughput 2

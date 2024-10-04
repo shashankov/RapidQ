@@ -9,7 +9,7 @@
 #include <list>
 #include <iomanip>
 
-#define MODEL_REPORT(VERB) std::ostringstream ss;           \
+#define MODEL_REPORT(VERB) {std::ostringstream ss;           \
     ss << "@";                                              \
     ss.fill('0');                                           \
     ss.width(16);                                           \
@@ -19,7 +19,9 @@
     ss.width(20);                                           \
     ss << this->name() << ": ";                             \
     if (sc_core::sc_report_handler::get_verbosity_level() >= VERB)   \
-        std::cout << ss.str().c_str()
+        std::cout << ss.str().c_str();}                     \
+    if (sc_core::sc_report_handler::get_verbosity_level() >= VERB)   \
+        std::cout
 
 class faas {
     friend class faas_module;

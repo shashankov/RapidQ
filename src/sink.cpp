@@ -4,14 +4,23 @@
 void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
+    trace_extension *trace_ext;
+    trans.get_extension(trace_ext);
+    sc_core::sc_time latency;
+    if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+        latency = sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
+    } else {
+        latency = sc_core::sc_time::from_seconds((*distribution)(generator));
+    }
+
     // PROBABLE BUG: What happens when multiple packets arrive out of order?
     // Can't use PEQ since using a blocking interface
     if (next_free_time > sc_time_stamp() + delay) {
         delay = next_free_time - sc_time_stamp();
-        next_free_time += sc_core::sc_time::from_seconds((*distribution)(generator));
+        next_free_time += latency;
     } else {
         utilization_recorder.record_event(sc_time_stamp() + delay, (uint64_t) 1);
-        next_free_time = sc_time_stamp() + delay + sc_core::sc_time::from_seconds((*distribution)(generator));
+        next_free_time = sc_time_stamp() + delay + latency;
     }
     utilization_recorder.record_event(sc_time_stamp() + delay, (uint64_t) 1);
     utilization_recorder.record_event(next_free_time, (uint64_t) 0);

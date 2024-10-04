@@ -35,6 +35,16 @@ public:
     virtual void copy_from(tlm::tlm_extension_base const &ext);
 };
 
+class trace_extension: public tlm::tlm_extension<trace_extension> {
+public:
+    std::unordered_map<unsigned, double> params;
+
+    trace_extension() {}
+
+    virtual tlm::tlm_extension_base* clone() const;
+    virtual void copy_from(tlm::tlm_extension_base const &ext);
+};
+
 class faas_extension: public tlm::tlm_extension<faas_extension> {
 public:
     std::vector<unsigned> source_id;
