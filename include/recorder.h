@@ -26,7 +26,8 @@ public:
         SC_TIME,
         DOUBLE,
         TAVG,
-        STRING
+        STRING,
+        UINT
     };
 
 private:
@@ -111,6 +112,11 @@ public:
                     stats_list[type] = std::make_shared<bool>(1);
                     break;
                 }
+                case stat_type::MAX: {
+                    stats_list[type] = std::make_shared<T>();
+                    reset_data(stats_list[type].get(), dtype);
+                    break;
+                }
                 default:
                     SC_REPORT_ERROR("unknown stat type", stat_string.at(type).c_str());
             }
@@ -141,6 +147,11 @@ public:
                         pow(to_double((void *)&val, this->dtype), 2);
                     break;
                 case stat_type::STD:
+                    break;
+                case stat_type::MAX:
+                    if (val > *((T *)stat.second.get())) {
+                        *((T *)stat.second.get()) = val;
+                    }
                     break;
                 default:
                     SC_REPORT_WARNING("Unsupported stat type", stat_string.at(stat.first).c_str());
@@ -178,6 +189,11 @@ public:
                         pow(to_double((void *)&val, this->dtype), 2);
                     break;
                 case stat_type::STD:
+                    break;
+                case stat_type::MAX:
+                    if (val > *((T *)stat.second.get())) {
+                        *((T *)stat.second.get()) = val;
+                    }
                     break;
                 default:
                     SC_REPORT_WARNING("Unsupported stat type", stat_string.at(stat.first).c_str());

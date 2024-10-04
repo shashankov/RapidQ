@@ -58,6 +58,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     occupancy_recorder.record_event(sc_time_stamp(),
         std::to_string(fifo_size));
     occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * fifo_size;
+    max_occupancy_recorder.record_event<uint64_t>(sc_time_stamp(), fifo_size + packet_size);
     prev_event_time = sc_time_stamp();
 
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
@@ -151,6 +152,7 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
 : faas_module(name)
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
+, max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
 , almost_full_threshold(fifo_capacity - almost_full_offset)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
@@ -164,6 +166,8 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
     sensitive << not_empty;
 
     full.initialize(0);
+
+    max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX, recorder::stat_type::COUNT});
 }
 
 fifo::~fifo() {

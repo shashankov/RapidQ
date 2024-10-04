@@ -17,7 +17,7 @@ using namespace sc_dt;
 class fifo: public faas_module {
 private:
     property<unsigned long> fifo_capacity;
-    recorder occupancy_recorder;
+    recorder occupancy_recorder, max_occupancy_recorder;
 
     sc_event not_empty, not_full;
 

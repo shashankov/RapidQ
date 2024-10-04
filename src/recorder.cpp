@@ -18,6 +18,8 @@ double recorder::to_double(void* data, data_type type) {
         case data_type::STRING:
             SC_REPORT_ERROR("data type cannot be converted to double", "string");
             return -1;
+        case data_type::UINT:
+            return *((unsigned*)data);
         default:
             SC_REPORT_ERROR("unknown data type", "unknown");
             return -1;
@@ -39,6 +41,9 @@ void recorder::reset_data(void *result, data_type type) {
         case data_type::STRING:
             *((std::string*)result) = "";
             break;
+        case data_type::UINT:
+            *((unsigned*)result) = 0;
+            break;
         default:
             SC_REPORT_ERROR("unknown data type", "unknown");
             break;
@@ -58,6 +63,9 @@ void recorder::from_double(double data, void* result, data_type type) {
             break;
         case data_type::STRING:
             SC_REPORT_ERROR("data type cannot be converted from double", "string");
+            break;
+        case data_type::UINT:
+            *((unsigned *)result) = (unsigned)data;
             break;
         default:
             SC_REPORT_ERROR("unknown data type", "unknown");
@@ -143,6 +151,7 @@ void recorder::validate_stats() const {
                 break;
             case stat_type::COUNT:
             case stat_type::THROUGHPUT:
+            case stat_type::MAX:
                 break;
             default:
                 SC_REPORT_ERROR("unknown stat type", "unknown");
@@ -179,6 +188,8 @@ double recorder::get_stat(stat_type stat) const {
             double var = get_stat(stat_type::VAR);
             return sqrt(var);
         }
+        case stat_type::MAX:
+            return to_double(stats_list.at(stat).get(), this->dtype);
         default:
             SC_REPORT_ERROR("unknown stat type", stat_string.at(stat).c_str());
     }
