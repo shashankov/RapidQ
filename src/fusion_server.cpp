@@ -29,7 +29,7 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
             current_transaction->deep_copy_from(trans);
         }
     } else {
-        // Get extension
+        // Get FAAS extension
         faas_extension *current_ext, *ext;
         current_transaction->get_extension(current_ext);
         trans.get_extension(ext);

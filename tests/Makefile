@@ -67,6 +67,7 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/fast-slow_path \
 	 $(BUILD)/bursty_fast-slow_path \
 	 $(BUILD)/server_test \
+	 $(BUILD)/server_trace_test \
 	 $(BUILD)/closed_system_test \
 	 $(BUILD)/parallel_server_test \
 	 $(BUILD)/merge_test \

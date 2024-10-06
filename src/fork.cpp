@@ -16,20 +16,18 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     wait(delay);
     delay = SC_ZERO_TIME;
 
-    // Check for routing extension else use defined logic
+    // Check for extension else use defined logic
     routing_extension *ext;
+    trace_extension *trace_ext;
     trans.get_extension(ext);
+    trans.get_extension(trace_ext);
+
     int socket;
-    if (ext) {
-        auto it = ext->routes.find(this->module_id);
-        if (it != ext->routes.end()) {
-            socket = it->second;
-        }
-        else {
-            socket = get_socket();
-        }
-    }
-    else {
+    if (trace_ext && trace_ext->params.find(this->module_id) != trace_ext->params.end()) {
+        socket = trace_ext->params[this->module_id];
+    } else if (ext && ext->routes.find(this->module_id) != ext->routes.end()) {
+        socket = ext->routes[this->module_id];
+    } else {
         socket = get_socket();
     }
 

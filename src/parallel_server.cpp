@@ -10,9 +10,18 @@ void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& 
         wait(transaction_done);
     }
 
+    trace_extension *trace_ext;
+    trans.get_extension(trace_ext);
+    sc_core::sc_time latency;
+    if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+        latency = sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
+    } else {
+        latency = sc_core::sc_time::from_seconds((*distribution)(generator));
+    }
+
     // Copy the transaction to be sent
     if (trans.has_mm()) {
-        ongoing_transactions.notify(trans, sc_core::sc_time::from_seconds((*distribution)(generator)));
+        ongoing_transactions.notify(trans, latency);
         trans.acquire();
         // std::cout << "Recv: " << current_transaction->get_ref_count() << std::endl;
     } else {
@@ -21,7 +30,7 @@ void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& 
         current_transaction->set_data_ptr(data_copy);
         current_transaction->deep_copy_from(trans);
 
-        ongoing_transactions.notify(*current_transaction, sc_core::sc_time::from_seconds((*distribution)(generator)));
+        ongoing_transactions.notify(*current_transaction, latency);
     }
 
     total_packets_received++;

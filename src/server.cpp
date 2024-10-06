@@ -36,7 +36,15 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 
     utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
-    transaction_ready.notify(sc_core::sc_time::from_seconds((*distribution)(generator)));
+    trace_extension *trace_ext;
+    trans.get_extension(trace_ext);
+    sc_core::sc_time latency;
+    if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+        latency = sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
+    } else {
+        latency = sc_core::sc_time::from_seconds((*distribution)(generator));
+    }
+    transaction_ready.notify(latency);
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
 

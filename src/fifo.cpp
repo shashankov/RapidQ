@@ -16,8 +16,8 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     unsigned packet_size = 1;
     trace_extension *trace_ext;
     trans.get_extension(trace_ext);
-    if (trace_ext) {
-        packet_size = trace_ext->params[module_id];
+    if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+        packet_size = std::round(trace_ext->params[module_id]);
     }
 
     // If FIFO is full, wait until it is not full
@@ -88,8 +88,8 @@ void fifo::send_process() {
             unsigned packet_size = 1;
             trace_extension *trace_ext;
             curr_pkt->get_extension(trace_ext);
-            if (trace_ext) {
-                packet_size = trace_ext->params[module_id];
+            if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+                packet_size = std::round(trace_ext->params[module_id]);
             }
 
             if (!curr_pkt->has_mm()) {
