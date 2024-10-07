@@ -2,7 +2,6 @@
 
 #include "systemc"
 #include "tlm.h"
-#include "tlm_utils/peq_with_get.h"
 
 #include "property.h"
 #include "recorder.h"
@@ -70,6 +69,7 @@ protected:
         FAAS_CLOSED_SOURCE,
         FAAS_SINK,
         FAAS_SERVER,
+        FAAS_PIPELINED_SERVER,
         FAAS_PARALLEL_SERVER,
         FAAS_FUSION_SERVER,
         FAAS_FIFO,

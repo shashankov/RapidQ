@@ -76,12 +76,13 @@ void parallel_server::end_of_simulation() {
         {"throughput", std::to_string(total_packets_received/sc_time_stamp().to_seconds())}
     });
 
-    for(auto& transaction : ongoing_transactions.m_scheduled_events) {
-        if (transaction.second->has_mm()) {
-            transaction.second->release();
+    tlm::tlm_generic_payload* transaction;
+    while((transaction = ongoing_transactions.get_next_transaction()) != nullptr) {
+        if (transaction->has_mm()) {
+            transaction->release();
         } else {
-            delete transaction.second->get_data_ptr();
-            delete transaction.second;
+            delete transaction->get_data_ptr();
+            delete transaction;
         }
     }
 }

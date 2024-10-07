@@ -30,6 +30,7 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/fifo.o \
 	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o \
+	 $(BUILD)/pipelined_server.o \
 	 $(BUILD)/parallel_server.o \
 	 $(BUILD)/fusion_server.o \
 	 $(BUILD)/replicate.o \
