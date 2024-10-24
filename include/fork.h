@@ -15,6 +15,7 @@ using namespace sc_dt;
 
 class fork: public faas_module {
 protected:
+    std::deque<recorder> counters;
     unsigned long* total_packets_sent;
 
     virtual unsigned get_socket() = 0;

@@ -21,7 +21,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     }
 
     // If FIFO is full, wait until it is not full
-    if (occupancy + packet_size >= fifo_capacity) {
+    while (occupancy + packet_size >= fifo_capacity) {
         wait(not_full);
     }
 
@@ -107,8 +107,11 @@ void fifo::send_process() {
             occupancy -= packet_size;
 
             // Notify that the FIFO is not full anymore
-            full.write(0);
             not_full.notify(SC_ZERO_TIME);
+            if (occupancy < almost_full_threshold) {
+                // Notify that the FIFO is not full anymore
+                full.write(0);
+            }
 
             queue_mutex.unlock();
 

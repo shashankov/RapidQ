@@ -49,7 +49,7 @@ inline void source_trace::parse_line(std::unordered_map<unsigned, double> &param
 
     for (auto& module_param : module_params) {
         if (faas_module::module_name_map.find(module_param.first) == faas_module::module_name_map.end()) {
-            SC_REPORT_ERROR("Model", "Module name not found");
+            SC_REPORT_ERROR("Model", ("Module name: " + module_param.first + " not found").c_str());
         }
         params[faas_module::module_name_map[module_param.first]] = module_param.second;
     }

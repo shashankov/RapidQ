@@ -37,6 +37,7 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     }
     initiators[socket]->b_transport(trans, delay);  // Blocking transport call
     total_packets_sent[socket]++;
+    counters[socket].record_event(sc_time_stamp(), 1);
 
     // Not checking for response validity here
     // Responsibilty is delegated to the initiator
@@ -49,4 +50,11 @@ fork::fork(sc_core::sc_module_name name, unsigned num_sockets)
 , initiators("initiators", this) {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];
     total_packets_sent = new unsigned long[num_sockets];
+
+    for (unsigned i = 0; i < num_sockets; i++) {
+        counters.emplace_back(this->name(),
+            ("fork_counter_" + std::to_string(i)).c_str(),
+            SC_FULL, recorder::data_type::UINT);
+        counters.back().add_stats<unsigned>({recorder::stat_type::COUNT});
+    }
 }
