@@ -30,4 +30,8 @@ $(BUILD)/%: $(SRC)/%.cpp $(DEPS) | $(BUILD)
 clean:
 	rm -f $(BUILD)/*
 
-all: $(BUILD)/pigasus_fifo
+all: \
+$(BUILD)/pigasus_fifo \
+$(BUILD)/test_fifo \
+$(BUILD)/pigasus_flit_fifo \
+$(BUILD)/pigasus_flit_opt

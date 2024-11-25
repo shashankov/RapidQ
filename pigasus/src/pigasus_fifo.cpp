@@ -16,7 +16,7 @@ public:
 
     void process_packet(std::unordered_map<std::string, double> packet_data,
         std::unordered_map<std::string, double> &module_params) {
-        module_params["top.initiator"] = packet_data["packet_size"] * 64 / 250.0;
+        module_params["top.initiator"] = packet_data["packet_size"] * 64 / 256.0;
 
         module_params["top.fpm_flit_fifo"] = packet_data["packet_size"] * 64 / 256;
         module_params["top.fpm_flit_server"] = packet_data["packet_size"] * 64 / 256;
@@ -40,7 +40,7 @@ public:
 
         module_params["top.nfpm2cpu_fork"] = (packet_data["nf_rules"] == 0) ? 0 : 1;
 
-        module_params["top.cpu_fifo"] = packet_data["packet_size"] * 64 / 128;
+        module_params["top.cpu_fifo"] = packet_data["packet_size"] * 64 / 256;
     }
 };
 
@@ -108,7 +108,7 @@ SC_MODULE(Top)
 
         nfpm_overflow_fork = new fork_overflow("nfpm_overflow_fork", 2);
 
-        nfpm_flit_fifo = new fifo("nfpm_flit_fifo", -1, ceil(184.0*64/128));
+        nfpm_flit_fifo = new fifo("nfpm_flit_fifo", 1024, ceil(184.0*64/128));
         nfpm_flit_server = new server("nfpm_flit_server");
         nfpm_rule_fifo = new fifo("nfpm_rule_fifo", -1, 100);
         nfpm_rule_server = new server("nfpm_rule_server");

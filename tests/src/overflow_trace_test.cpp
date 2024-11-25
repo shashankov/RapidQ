@@ -1,0 +1,91 @@
+#include "sink.h"
+#include "fifo.h"
+#include "source_trace.h"
+#include "server.h"
+#include "socket_monitor.h"
+#include "fork_overflow.h"
+
+class overflow_test_source: public source_trace {
+public:
+    overflow_test_source(sc_core::sc_module_name name, std::string filename,
+        bool is_open_system, unsigned int avg_window = 10)
+        : source_trace(name, filename, is_open_system, avg_window) {}
+
+    void process_packet(std::unordered_map<std::string, double> packet_data,
+        std::unordered_map<std::string, double> &module_params) {
+        module_params["top.initiator"] = 1;
+        module_params["top.fifo_1"] = packet_data["fifo_1"];
+        module_params["top.fifo_2"] = packet_data["fifo_2"];
+        module_params["top.server_1"] = packet_data["server_1"];
+        module_params["top.server_2"] = packet_data["server_2"];
+
+    }
+};
+
+SC_MODULE(Top)
+{
+    overflow_test_source    *initiator;
+    fork_overflow           *overflow;
+    fifo                    *fifo_1;
+    sink                    *processor_1;
+    fifo                    *fifo_2;
+    sink                    *processor_2;
+
+    sc_core::sc_signal<bool, SC_MANY_WRITERS> full_1, full_2;
+
+    SC_CTOR(Top) : full_1("full_1"), full_2("full_2") {
+
+        // Instantiate components
+        initiator   = new overflow_test_source("initiator", "traces/overflow_trace_test.csv", false, 10);
+        overflow    = new fork_overflow("overflow", 2);
+        fifo_1      = new fifo("fifo_1", 10, 2);
+        processor_1 = new sink("server_1", "4");
+        fifo_2      = new fifo("fifo_2", -1);
+        processor_2 = new sink("server_2", "4");
+
+        fifo_1->full(full_1);
+        fifo_2->full(full_2);
+
+        // Bind initiator socket to target socket
+        initiator->socket.bind(overflow->target);
+        overflow->initiators.bind(fifo_1->target);
+        fifo_1->initiator.bind(processor_1->socket);
+        overflow->initiators.bind(fifo_2->target);
+        fifo_2->initiator.bind(processor_2->socket);
+
+        // Bind fork to the blocked signals
+        overflow->blocked_sockets[0](full_1);
+        overflow->blocked_sockets[1](full_2);
+    }
+
+    ~Top() {
+        delete initiator;
+        delete overflow;
+        delete fifo_1;
+        delete processor_1;
+        delete fifo_2;
+        delete processor_2;
+    }
+};
+
+int sc_main(int argc, char* argv[]) {
+    sc_report_handler::set_verbosity_level(SC_DEBUG);
+    faas::set_output_dir("./outputs/overflow_trace_out");
+    sc_set_time_resolution(10, SC_US);
+    faas::set_global_seed(time(NULL));
+
+    Top top("top");
+    faas::initialize_graph("overflow_trace_test");
+
+    if (argc == 2) {
+        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
+    } else {
+        faas::run_simulation(sc_time(10000, SC_SEC));
+    }
+
+    // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
+    // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
+    // recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
+
+    return 0;
+}

@@ -42,8 +42,8 @@ def run_trace(trace):
                     for stat in stats:
                         if 'max' in stat['type']:
                             max_sizes[module['name']] = stat['value']
-                            if 'flit' in module['name']:
-                                max_sizes[module['name']] = stat['value'] * 64
+                            # if 'flit' in module['name']:
+                            #     max_sizes[module['name']] = stat['value'] * 64
 
     return max_sizes
 
@@ -64,20 +64,22 @@ fifo_sizes = dict(sorted(fifo_sizes.items()))
 print(fifo_sizes)
 
 # Plo only len fifo data
-x = np.arange(len(traces))*5  # the label locations
+x = np.arange(len(traces))*12  # the label locations
 width = 0.5  # the width of the bars
 multiplier = 0
 
-fig, ax = plt.subplots(layout='constrained', figsize=(10, 5))
+fig, ax = plt.subplots(layout='constrained', figsize=(20, 5))
 # Set y axis to be log scale
-# ax.set_yscale('log')
+ax.set_yscale('log')
 
 for attribute, measurement in fifo_sizes.items():
-    if ('len' in attribute):
-        offset = width * multiplier
-        rects = ax.bar(x + offset, measurement, width, label=attribute)
-        ax.bar_label(rects, padding=3)
-        multiplier += 1
+    # if ('widelen' in attribute):
+    #     continue
+    # else:
+    offset = width * multiplier
+    rects = ax.bar(x + offset, measurement, width, label=attribute)
+    ax.bar_label(rects, padding=3)
+    multiplier += 1
 
 # Get keys with len in them
 fifo_names = [key for key in fifo_sizes.keys() if 'len' in key]

@@ -21,7 +21,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     }
 
     // If FIFO is full, wait until it is not full
-    while (occupancy + packet_size >= fifo_capacity) {
+    while (occupancy + packet_size > fifo_capacity) {
         wait(not_full);
     }
 

@@ -81,4 +81,6 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/fusion_server_test \
 	 $(BUILD)/replicate_test \
 	 $(BUILD)/mvm \
-	 $(BUILD)/mvm_multitenant
+	 $(BUILD)/mvm_multitenant \
+	 $(BUILD)/overflow_trace_test \
+	 $(BUILD)/overflow_flit_test

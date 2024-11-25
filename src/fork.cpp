@@ -24,7 +24,7 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 
     int socket;
     if (trace_ext && trace_ext->params.find(this->module_id) != trace_ext->params.end()) {
-        socket = trace_ext->params[this->module_id];
+        socket = lround(trace_ext->params[this->module_id]);
     } else if (ext && ext->routes.find(this->module_id) != ext->routes.end()) {
         socket = ext->routes[this->module_id];
     } else {

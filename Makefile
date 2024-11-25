@@ -22,14 +22,17 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/sink.o \
 	 $(BUILD)/clocked_sink.o \
 	 $(BUILD)/socket_monitor.o \
+	 $(BUILD)/passthrough.o \
 	 $(BUILD)/fork.o \
 	 $(BUILD)/fork_overflow.o \
 	 $(BUILD)/fork_rr.o \
 	 $(BUILD)/fork_dd.o \
 	 $(BUILD)/fork_burst.o \
 	 $(BUILD)/fifo.o \
+	 $(BUILD)/fifo_flit.o \
 	 $(BUILD)/merge.o \
 	 $(BUILD)/server.o \
+	 $(BUILD)/server_flit.o \
 	 $(BUILD)/pipelined_server.o \
 	 $(BUILD)/parallel_server.o \
 	 $(BUILD)/fusion_server.o \
