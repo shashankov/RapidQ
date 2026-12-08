@@ -54,11 +54,7 @@ Or build a specific test:
 make build/<test_name>
 ```
 
-> **Note (Dual SystemC Installations):** If your system has both `/usr/local/include/systemc` (e.g., C++14 ABI) and `/usr/lib/x86_64-linux-gnu/libsystemc.so` (e.g., C++17 ABI), the linker may pick the wrong `libsystemc.so` and fail with `undefined reference to sc_core::sc_api_version_2_3_3_cxx201402L...`. Pass `-L/usr/local/lib` explicitly:
->
-> ```bash
-> make LDFLAGS="-I../include -L../lib -L/usr/local/lib" all
-> ```
+> **Note (Dual SystemC Installations):** `tests/Makefile` and `pigasus/Makefile` include `-L/usr/local/lib` with `-lfaas -lsystemc` so systems with both `/usr/local/lib/libsystemc.so` (C++14 ABI) and `/usr/lib/x86_64-linux-gnu/libsystemc.so` (C++17 ABI) link cleanly out of the box.
 
 ### Running Tests
 
@@ -75,10 +71,6 @@ Several tests take command-line arguments:
 - `build/mvm <output_subdir> <sim_seconds> [placement_file]`
 - `build/mvm_multitenant <output_subdir> <sim_seconds> [placement_file]`
 
-> **Currently Broken Tests (known issues in working tree):**
-> - `build/overflow_flit_test`: `tests/traces/overflow_flit_test.csv` is deleted in the working tree (`tests/traces/overflow_flit_test.bk.csv` exists).
-> - `build/nfpm`: `tests/traces/src.trc` references `initiator` instead of `top.initiator`.
-
 ## Building and Running Pigasus Models
 
 From `pigasus/`:
@@ -86,11 +78,9 @@ From `pigasus/`:
 ```bash
 cd pigasus
 make all
-# Or if SystemC ABI mismatch occurs:
-make LDFLAGS="-I../include -L../lib -L/usr/local/lib" all
 ```
 
-Binaries are placed in `pigasus/build/` (e.g., `pigasus_fifo`, `pigasus_flit_fifo`, `pigasus_server_opt`, `pigasus_server_opt_pt0`, `pigasus_fifo_opt`, `pigasus_fccm`, `pigasus_fccm_flit`, `rapidd_pt0`, `type1_pt0`, `paper_example`, `3d_rendering`, `test_fifo`). Run them from `pigasus/` with their expected trace/config arguments (invoke a binary without arguments to print its usage line).
+Binaries are placed in `pigasus/build/` (e.g., `pigasus_fifo`, `pigasus_flit_fifo`, `pigasus_server_opt`, `pigasus_server_opt_pt0`, `pigasus_fifo_opt`, `pigasus_fccm`, `pigasus_fccm_flit`, `rapidd_pt0`, `type1_pt0`, `paper_example`, `paper_example_old`, `3d_rendering`, `test_fifo`). Run them from `pigasus/` with their expected trace/config arguments (invoke a binary without arguments to print its usage line).
 
 ## Core Modules Overview
 
