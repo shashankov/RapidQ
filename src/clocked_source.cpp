@@ -137,7 +137,7 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 , rst_in("rst_in")
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked source module" << std::endl;
-    module_map.emplace_back(type::FAAS_SOURCE, this);
+    set_module_type(type::FAAS_SOURCE);
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
@@ -145,4 +145,7 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 
 clocked_source::~clocked_source() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing clocked source module" << std::endl;
+    if (distribution != nullptr) {
+        delete distribution;
+    }
 }

@@ -47,7 +47,7 @@ crossbar::crossbar(sc_core::sc_module_name name)
 , targets("targets", this)
 , initiators("initiators", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing crossbar module" << std::endl;
-    module_map.emplace_back(type::FAAS_CROSSBAR, this);
+    set_module_type(type::FAAS_CROSSBAR);
 
     targets.register_b_transport(this, &crossbar::packet_received);
 }

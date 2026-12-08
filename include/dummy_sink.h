@@ -27,7 +27,7 @@ public:
     : faas_module(name)
     , socket("socket", this) {
 
-        module_map.emplace_back(type::FAAS_SINK, this);
+        set_module_type(type::FAAS_SINK);
         socket.register_b_transport(this, &dummy_sink::packet_received);
     }
 

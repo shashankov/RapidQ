@@ -39,7 +39,7 @@ socket_monitor::socket_monitor(sc_core::sc_module_name name)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing socket monitor module" << std::endl;
-    module_map.emplace_back(type::FAAS_MONITOR, this);
+    set_module_type(type::FAAS_MONITOR);
 
     target.register_b_transport(this, &socket_monitor::packet_received);
 }

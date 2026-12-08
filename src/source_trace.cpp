@@ -31,36 +31,42 @@ int source_trace::set_property(std::string name, std::string value) {
     return 0;
 }
 
-inline void source_trace::parse_line(std::unordered_map<unsigned, double> &params) {
+bool source_trace::parse_line(std::unordered_map<unsigned, double> &params) {
     std::string line;
-    std::getline(trace_file, line);
-    std::stringstream ss(line);
-    std::string field;
-    std::unordered_map<std::string, double> packet_data;
-
-    int i = 0;
-    while (std::getline(ss, field, ',')) {
-        packet_data[trace_fields[i]] = std::stod(field);
-        i++;
-    }
-
-    std::unordered_map<std::string, double> module_params;
-    process_packet(packet_data, module_params);
-
-    for (auto& module_param : module_params) {
-        if (faas_module::module_name_map.find(module_param.first) == faas_module::module_name_map.end()) {
-            SC_REPORT_INFO_VERB("Model", ("Module name: " + module_param.first + " not found").c_str(), SC_DEBUG);
-        } else {
-            params[faas_module::module_name_map[module_param.first]] = module_param.second;
+    while (std::getline(trace_file, line)) {
+        line.erase(std::remove(line.begin(), line.end(), '\r'), line.end());
+        if (line.empty()) {
+            continue;
         }
+        std::stringstream ss(line);
+        std::string field;
+        std::unordered_map<std::string, double> packet_data;
+
+        size_t i = 0;
+        while (std::getline(ss, field, ',') && i < trace_fields.size()) {
+            packet_data[trace_fields[i]] = std::stod(field);
+            i++;
+        }
+
+        std::unordered_map<std::string, double> module_params;
+        process_packet(packet_data, module_params);
+
+        for (auto& module_param : module_params) {
+            if (faas_module::module_name_map.find(module_param.first) == faas_module::module_name_map.end()) {
+                SC_REPORT_INFO_VERB("Model", ("Module name: " + module_param.first + " not found").c_str(), SC_DEBUG);
+            } else {
+                params[faas_module::module_name_map[module_param.first]] = module_param.second;
+            }
+        }
+        return true;
     }
+    return false;
 }
 
 void source_trace::thread_process() {
     tlm::tlm_generic_payload* trans;
     faas_extension* ext;
     trace_extension* trace_ext;
-    std::unordered_map<std::string, double> module_params;
 
     char* data;
 
@@ -68,7 +74,12 @@ void source_trace::thread_process() {
     sc_time prev, next = SC_ZERO_TIME;
 
     int i = 0;
-    while(trace_file.good()) {
+    while(true) {
+        std::unordered_map<unsigned, double> parsed_params;
+        if (!parse_line(parsed_params)) {
+            break;
+        }
+
         prev = sc_time_stamp() + delay;
 
         trans = faas_module::mm.malloc();
@@ -78,9 +89,7 @@ void source_trace::thread_process() {
             trace_ext = new trace_extension();
             trans->set_auto_extension(trace_ext);
         }
-
-        // Read line from trace file csv into packet_data
-        parse_line(trace_ext->params);
+        trace_ext->params = std::move(parsed_params);
 
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
@@ -111,25 +120,27 @@ void source_trace::thread_process() {
             SC_REPORT_ERROR("TLM-2", "Response error from b_transport");
         }
 
+        // Calculate time to next transaction
+        double interval = trace_ext->params[module_id];
+        next = prev + sc_core::sc_time::from_seconds(interval);
+        throughput_recorder.record_event(sc_time_stamp() + delay, interval);
+
         trans->release();
 
-        // Calculate time to next transaction
-        next = prev + sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
-        throughput_recorder.record_event(sc_time_stamp() + delay, (uint64_t) trace_ext->params[module_id]);
-
-        next = sc_core::sc_time::from_seconds(std::round(next.to_seconds()));
         if (!is_open_system) next = std::max(next, sc_time_stamp() + delay);
-        while ((next < sc_time_stamp() + delay) && trace_file.good()) {
+        while (next < sc_time_stamp() + delay) {
+            // Read the next packet from the trace file
+            std::unordered_map<unsigned, double> module_params;
+            if (!parse_line(module_params)) {
+                break;
+            }
+
             char msg[100];
             sprintf(msg, "Packet Dropped by %s at %s", name(), sc_time_stamp().to_string().c_str());
             MODEL_REPORT(SC_FULL) << msg << std::endl;
             total_packets_dropped++;
 
-            // Read the next packet from the trace file
-            std::unordered_map<unsigned, double> module_params;
-            parse_line(module_params);
-
-            drop_rate_recorder.record_event(next, (uint64_t) module_params[module_id]);
+            drop_rate_recorder.record_event(next, module_params[module_id]);
             next += sc_core::sc_time::from_seconds(module_params[module_id]);
         }
 
@@ -146,12 +157,12 @@ source_trace::source_trace(sc_core::sc_module_name name, std::string filename,
 , avg_window("avg_window", avg_window, file_prefix)
 , inst_throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
-, throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::UINT)
-, drop_rate_recorder(this->name(), "drop_rate", SC_MEDIUM, recorder::data_type::UINT)
+, throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::DOUBLE)
+, drop_rate_recorder(this->name(), "drop_rate", SC_MEDIUM, recorder::data_type::DOUBLE)
 , is_open_system(is_open_system)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_trace module" << std::endl;
-    module_map.emplace_back(type::FAAS_SOURCE, this);
+    set_module_type(type::FAAS_SOURCE);
 
     trace_file.open(filename);
     if (!trace_file.is_open()) {
@@ -175,8 +186,8 @@ source_trace::source_trace(sc_core::sc_module_name name, std::string filename,
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
 
-    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
-    drop_rate_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::SUM, recorder::stat_type::MEAN});
+    throughput_recorder.add_stats<double>({recorder::stat_type::THROUGHPUT});
+    drop_rate_recorder.add_stats<double>({recorder::stat_type::THROUGHPUT, recorder::stat_type::SUM, recorder::stat_type::MEAN});
 }
 
 source_trace::~source_trace() {

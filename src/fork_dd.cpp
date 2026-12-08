@@ -59,7 +59,13 @@ fork_dd::fork_dd(sc_core::sc_module_name name, unsigned num_sockets, std::list<f
 : fork(name, num_sockets),
   probabilities("probabilities", probabilities, file_prefix) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
-    faas_module::module_map.emplace_back(type::FAAS_FORK_DD, this);
+    set_module_type(type::FAAS_FORK_DD);
 
     this->target.register_b_transport(this, &fork_dd::packet_received);
+}
+
+fork_dd::~fork_dd() {
+    if (distribution != nullptr) {
+        delete distribution;
+    }
 }

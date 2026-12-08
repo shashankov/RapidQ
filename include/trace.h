@@ -36,12 +36,12 @@ private:
     std::ifstream file;
     std::string file_name;
 
-    char line[256];
-    char* saveptr;
+    char line[256] = {};
+    char* saveptr = nullptr;
     unsigned line_number = 0;
 
     std::string mod_name, prop_name;
-    bool mod_set, prop_set;
+    bool mod_set = false, prop_set = false;
     wait_mode curr_wmode = wait_mode::DET;
 
     cmd parse_command(const char* token);

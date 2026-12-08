@@ -35,7 +35,7 @@ public:
 
     // Setter
     void set(const T& value) {
-        property_recorder.record_event(sc_core::sc_time_stamp(), value, this->to_string());
+        property_recorder.record_event(sc_core::sc_time_stamp(), this->value, this->to_string());
         this->value = value;
 
         property_recorder.record_event(sc_core::sc_time_stamp(), value, this->to_string());

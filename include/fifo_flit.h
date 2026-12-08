@@ -24,6 +24,7 @@ private:
 
     uint64_t incoming_packet_size = 0, outgoing_packet_size = 0;
     sc_core::sc_time last_updated_time = SC_ZERO_TIME;
+    sc_core::sc_time prev_area_time = SC_ZERO_TIME;
 
     uint64_t occupancy = 0;
     uint64_t almost_full_threshold;
@@ -47,6 +48,21 @@ public:
 
     fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity = -1, uint64_t almost_full_offset = 0);
     ~fifo_flit();
+
+    template <typename T>
+    int add_stat(std::string name, recorder::stat_type type, recorder::modifier_type mod = recorder::modifier_type::NONE, std::initializer_list<T> params = {}) {
+        if (name == "occupancy") {
+            occupancy_recorder.add_stat<double, T>(type, mod, params);
+        } else if (name == "max_occupancy") {
+            max_occupancy_recorder.add_stat<uint64_t, T>(type, mod, params);
+        } else if (name == "latency") {
+            latency_recorder.add_stat<sc_time, T>(type, mod, params);
+        } else {
+            SC_REPORT_ERROR("Recorder not found", "Recorder not found");
+            return -1;
+        }
+        return 0;
+    }
 
     sc_core::sc_out<bool> full;
     faas_simple_target_socket<fifo_flit> target;

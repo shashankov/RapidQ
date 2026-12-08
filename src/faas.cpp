@@ -72,10 +72,10 @@ void faas::print_stats(std::string file_prefix) {
         for (auto &stat: stats_message.second) {
             json += stat;
         }
-        json.pop_back();
+        if (!stats_message.second.empty()) json.pop_back();
         json += "]},";
     }
-    json.pop_back();
+    if (!stats_messages.empty()) json.pop_back();
     json += "]}";
 
     std::string file_path = dir + "/" + file_prefix + ".json";
@@ -127,6 +127,9 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
         }
 
         for (unsigned i = 0; i < num_windows; i++) {
+            if (windowed_stats && i > 0) {
+                clear_stats();
+            }
             sc_core::sc_start(window);
             if (tracking_on) {
                 tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
@@ -136,14 +139,15 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
 
             if (windowed_stats) {
                 print_stats("stats_" + std::to_string(i));
-                clear_stats();
             }
 
             if (faas_module::are_all_modules_done()) {
                 break; // All modules are done
             }
         }
-        sc_core::sc_stop();
+        if (sc_core::sc_get_status() != sc_core::SC_STOPPED) {
+            sc_core::sc_stop();
+        }
     }
 
     print_stats("stats");
@@ -198,17 +202,33 @@ void faas::run_simulation_interactive(sc_core::sc_time window, unsigned num_warm
                 recorder_it->second->clear_stats();
             }
         }
-        sc_core::sc_stop();
+        if (sc_core::sc_get_status() != sc_core::SC_STOPPED) {
+            sc_core::sc_stop();
+        }
     }
 
     print_stats("stats");
 }
 
+static std::string resolve_plot_script(const std::string& script_name) {
+    struct stat st;
+    std::string local = "./src/plot_scripts/" + script_name;
+    if (stat(local.c_str(), &st) == 0) return local;
+    std::string parent = "../src/plot_scripts/" + script_name;
+    if (stat(parent.c_str(), &st) == 0) return parent;
+#ifdef FAAS_PLOT_SCRIPTS_DIR
+    return std::string(FAAS_PLOT_SCRIPTS_DIR) + "/" + script_name;
+#else
+    return parent;
+#endif
+}
+
 int faas::plot(std::string ofile_name, std::list<std::string> plot_list) {
-    std::string plot_cmd = "../src/plot_scripts/plotter.py " + dir + "/" + ofile_name + " ";
+    std::string plot_cmd = resolve_plot_script("plotter.py") + " " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
         recorder *rec = recorder::get_recorder(*it);
+        rec->flush();
         plot_cmd += dir + "/" + rec->get_file_name() + " " + rec->get_info() + " " +
             rec->get_module_name() + " ";
     }
@@ -218,10 +238,11 @@ int faas::plot(std::string ofile_name, std::list<std::string> plot_list) {
 }
 
 int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show) {
-    std::string plot_cmd = "../src/plot_scripts/event_plotter.py " + dir + "/" + ofile_name + " ";
+    std::string plot_cmd = resolve_plot_script("event_plotter.py") + " " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
         recorder *rec = recorder::get_recorder(*it);
+        rec->flush();
         plot_cmd += dir + "/" + rec->get_file_name() + " " + rec->get_module_name() + " ";
     }
 
@@ -239,7 +260,7 @@ void faas::initialize_graph(std::string graph_name, unsigned depth) {
 
     gvc = gvContext();
     g = agopen((char *)graph_name.c_str(), Agdirected, NULL);
-    agsafeset(g, (char *)"rankdir", "LR", "TD");
+    agsafeset(g, (char *)"rankdir", (char *)"LR", (char *)"TD");
 }
 
 void faas::create_graph() {

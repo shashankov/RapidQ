@@ -3,7 +3,13 @@
 void fifo_flit:: update_occupancy() {
     MODEL_REPORT(SC_DEBUG) << "@" << sc_time_stamp() << " Update occupancy: " << occupancy << " " << incoming_packet_size << " " << outgoing_packet_size << " " << last_updated_time << std::endl;
 
-    uint64_t time_diff = std::lround((sc_time_stamp() - last_updated_time).to_seconds());
+    uint64_t prev_occupancy = occupancy;
+    uint64_t time_diff = 0;
+    if (sc_time_stamp() > last_updated_time) {
+        double dt = (sc_time_stamp() - last_updated_time).to_seconds();
+        time_diff = static_cast<uint64_t>(std::floor(dt));
+    }
+
     if (incoming_packet_size < time_diff) {
         occupancy += incoming_packet_size;
         incoming_packet_size = 0;
@@ -23,7 +29,8 @@ void fifo_flit:: update_occupancy() {
 
     occupancy_recorder.record_event(sc_time_stamp(),
         std::to_string(occupancy));
-    occupancy_area += (sc_time_stamp() - last_updated_time).to_seconds() * occupancy;
+    occupancy_area += (sc_time_stamp() - prev_area_time).to_seconds() * prev_occupancy;
+    prev_area_time = sc_time_stamp();
     max_occupancy_recorder.record_event<uint64_t>(sc_time_stamp(), occupancy);
 
     last_updated_time += sc_time::from_seconds(time_diff);
@@ -40,13 +47,18 @@ void fifo_flit::update_occupancy_thread() {
         }
         if (occupancy + incoming_packet_size - outgoing_packet_size < almost_full_threshold) {
             if (occupancy < almost_full_threshold) {
-                not_full.notify(SC_ZERO_TIME);
                 full.write(0);
             } else {
                 update_occupancy_event.notify(sc_time::from_seconds(incoming_packet_size + (occupancy - almost_full_threshold) + 1));
             }
         } else {
             full.write(1);
+        }
+
+        if (occupancy < fifo_capacity) {
+            not_full.notify(SC_ZERO_TIME);
+        } else {
+            update_occupancy_event.notify(sc_time::from_seconds(incoming_packet_size + (occupancy - fifo_capacity) + 1));
         }
     }
 }
@@ -81,7 +93,7 @@ void fifo_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
 
     // If FIFO is full, wait until it is not full
     update_occupancy();
-    while (occupancy >= almost_full_threshold) {
+    while (occupancy >= fifo_capacity) {
         wait(not_full);
     }
     incoming_packet_size = packet_size;
@@ -158,7 +170,7 @@ void fifo_flit::send_process() {
 
             if (!curr_pkt->has_mm()) {
                 // Delete the transaction pointer
-                delete curr_pkt->get_data_ptr();
+                delete[] curr_pkt->get_data_ptr();
                 delete curr_pkt;
             } else {
                 curr_pkt->release();
@@ -196,7 +208,7 @@ void fifo_flit::end_of_simulation() {
         tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
         if (!curr_pkt->has_mm()) {
             // Delete the transaction pointer
-            delete curr_pkt->get_data_ptr();
+            delete[] curr_pkt->get_data_ptr();
             delete curr_pkt;
         } else {
             curr_pkt->release();
@@ -211,12 +223,12 @@ fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint6
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
 , latency_recorder(file_prefix, "latency", SC_HIGH, recorder::data_type::SC_TIME)
-, almost_full_threshold(fifo_capacity - almost_full_offset)
+, almost_full_threshold(std::max(fifo_capacity, almost_full_offset) - almost_full_offset)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
-    module_map.emplace_back(type::FAAS_FIFO, this);
+    set_module_type(type::FAAS_FIFO);
 
     target.register_b_transport(this, &fifo_flit::packet_received);
 
@@ -230,7 +242,6 @@ fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint6
 
     max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX});
     latency_recorder.add_stats<sc_time>({recorder::stat_type::MAX, recorder::stat_type::SUM, recorder::stat_type::MEAN});
-    latency_recorder.add_stat<sc_time>(recorder::stat_type::COUNT, recorder::modifier_type::GT, {sc_time::from_seconds(10E-6*400E6)});
 
     update_occupancy();
 }

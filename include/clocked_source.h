@@ -22,9 +22,9 @@ private:
     property<unsigned long> max_count;
     property<unsigned int> avg_window;
 
-    sc_clock *clk_in_interface;
+    sc_clock *clk_in_interface = nullptr;
 
-    std::geometric_distribution<int> *distribution;
+    std::geometric_distribution<int> *distribution = nullptr;
 
     recorder throughput_recorder;
     recorder latency_recorder;

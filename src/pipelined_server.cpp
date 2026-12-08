@@ -8,11 +8,12 @@ void pipelined_server::packet_received(tlm::tlm_generic_payload& trans, sc_time&
     delay = SC_ZERO_TIME;
 
     // Need to wait for previous transaction to complete
-    if (ongoing_transactions_count++ >= pipeline_latency + 1) {
+    while (ongoing_transactions_count >= pipeline_latency + 1) {
         wait(transaction_done);
     }
+    ongoing_transactions_count++;
 
-    if (transaction_in_progress) {
+    while (transaction_in_progress) {
         wait(transaction_ready);
     }
 
@@ -52,6 +53,7 @@ void pipelined_server::packet_received(tlm::tlm_generic_payload& trans, sc_time&
         latency = sc_core::sc_time::from_seconds((*distribution)(generator));
     }
     wait(latency);
+    utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
     ongoing_transactions.notify(*current_transaction, sc_core::sc_time::from_seconds(pipeline_latency));
     if (busy.bind_count() != 0) busy->write(false);
 
@@ -63,7 +65,6 @@ void pipelined_server::packet_received(tlm::tlm_generic_payload& trans, sc_time&
 
 void pipelined_server::send_process() {
     sc_core::sc_event& transaction_ready = ongoing_transactions.get_event();
-    sc_core::sc_time delay = SC_ZERO_TIME;
 
     while (true) {
         wait(transaction_ready);
@@ -71,25 +72,31 @@ void pipelined_server::send_process() {
         tlm::tlm_generic_payload* current_transaction;
 
         while((current_transaction = ongoing_transactions.get_next_transaction()) != nullptr) {
+            sc_core::sc_time delay = SC_ZERO_TIME;
             MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << std::endl;
 
+            backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
             current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
             initiator->b_transport(*current_transaction, delay);
 
             wait(delay);
+            backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
+            throughput_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
             if (!transaction_in_progress) if (busy.bind_count() != 0) busy->write(false);
             ongoing_transactions_count--;
 
             if (current_transaction->has_mm()) {
                 current_transaction->release();
             } else {
-                delete current_transaction->get_data_ptr();
+                delete[] current_transaction->get_data_ptr();
                 delete current_transaction;
             }
 
             transaction_done.notify();
         }
-        set_module_done(true);
+        if (ongoing_transactions_count == 0 && !transaction_in_progress) {
+            set_module_done(true);
+        }
     }
 }
 
@@ -108,7 +115,7 @@ void pipelined_server::end_of_simulation() {
         if (transaction->has_mm()) {
             transaction->release();
         } else {
-            delete transaction->get_data_ptr();
+            delete[] transaction->get_data_ptr();
             delete transaction;
         }
     }
@@ -141,7 +148,7 @@ pipelined_server::pipelined_server(sc_module_name name,
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing pipelined_server module" << std::endl;
-    module_map.emplace_back(type::FAAS_PIPELINED_SERVER, this);
+    set_module_type(type::FAAS_PIPELINED_SERVER);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
@@ -151,8 +158,7 @@ pipelined_server::pipelined_server(sc_module_name name,
 
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
     backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
-    throughput_recorder.add_stats<sc_time>({
-        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 pipelined_server::~pipelined_server() {

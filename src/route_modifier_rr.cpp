@@ -40,7 +40,7 @@ route_modifier_rr::route_modifier_rr(sc_core::sc_module_name name, std::string m
     , initiator("initiator", this) {
 
     MODEL_REPORT(SC_MEDIUM) << "Constructing stochastic route modifier module" << std::endl;
-    module_map.emplace_back(type::FAAS_ROUTE_MODIFIER_RR, this);
+    set_module_type(type::FAAS_ROUTE_MODIFIER_RR);
 
     target.register_b_transport(this, &route_modifier_rr::packet_received);
 

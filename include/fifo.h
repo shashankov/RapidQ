@@ -46,11 +46,11 @@ public:
     template <typename T>
     int add_stat(std::string name, recorder::stat_type type, recorder::modifier_type mod = recorder::modifier_type::NONE , std::initializer_list<T> params = {}) {
         if (name == "occupancy") {
-            occupancy_recorder.add_stat(type, mod, params);
+            occupancy_recorder.add_stat<double, T>(type, mod, params);
         } else if (name == "max_occupancy") {
-            max_occupancy_recorder.add_stat(type, mod, params);
+            max_occupancy_recorder.add_stat<uint64_t, T>(type, mod, params);
         } else if (name == "latency") {
-            latency_count_recorder.add_stat(type, mod, params);
+            latency_count_recorder.add_stat<uint64_t, T>(type, mod, params);
         } else {
             // Report recorder not found
             SC_REPORT_ERROR("Recorder not found", "Recorder not found");

@@ -17,9 +17,9 @@ using namespace sc_dt;
 class clocked_sink: public faas_module {
 private:
     property<double> throughput;
-    sc_clock *clk_in_interface;
+    sc_clock *clk_in_interface = nullptr;
 
-    std::geometric_distribution<int> *distribution;
+    std::geometric_distribution<int> *distribution = nullptr;
 
     unsigned long total_packets_received = 0;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;

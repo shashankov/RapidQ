@@ -40,7 +40,8 @@ void replicate::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
         new_trans->set_data_ptr(data);
         new_trans->deep_copy_from(trans);
 
-        initiators[socket]->b_transport(*new_trans, delay);  // Blocking transport call
+        sc_time out_delay = SC_ZERO_TIME;
+        initiators[socket]->b_transport(*new_trans, out_delay);  // Blocking transport call
         total_packets_sent[socket]++;
 
         new_trans->release();
@@ -58,10 +59,16 @@ replicate::replicate(sc_core::sc_module_name name, unsigned num_sockets)
 , target("target", this)
 , initiators("initiators", this) {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];
-    total_packets_sent = new unsigned long[num_sockets];
+    total_packets_sent = new unsigned long[num_sockets]();
 
     MODEL_REPORT(SC_MEDIUM) << "Constructing replicate module" << std::endl;
-    faas_module::module_map.emplace_back(type::FAAS_REPLICATE, this);
+    set_module_type(type::FAAS_REPLICATE);
 
     this->target.register_b_transport(this, &replicate::packet_received);
+}
+
+replicate::~replicate() {
+    MODEL_REPORT(SC_MEDIUM) << "Destructing replicate module" << std::endl;
+    delete[] blocked_sockets;
+    delete[] total_packets_sent;
 }

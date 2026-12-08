@@ -38,7 +38,7 @@ merge::merge(sc_core::sc_module_name name)
 , initiator("initiator", this)
 , targets("targets", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing merge module" << std::endl;
-    module_map.emplace_back(type::FAAS_MERGE, this);
+    set_module_type(type::FAAS_MERGE);
 
     targets.register_b_transport(this, &merge::packet_received);
 }

@@ -45,7 +45,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         trans_copy->deep_copy_from(trans);
     }
 
-    unsigned fifo_size = occupancy;
+    uint64_t fifo_size = occupancy;
     queue_mutex.lock();
 
     // Push transaction pointer into the FIFO (remember to delete it)
@@ -57,9 +57,10 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     if (pkt_fifo.size() == 1) {
         // Notify that the FIFO is not empty anymore
         not_empty.notify();
-    } else if (occupancy >= almost_full_threshold) {
+    }
+    if (occupancy >= almost_full_threshold) {
         // Notify that the FIFO is full
-        // full.write(1);
+        full.write(1);
     }
 
     queue_mutex.unlock();
@@ -102,16 +103,16 @@ void fifo::send_process() {
 
             if (!curr_pkt->has_mm()) {
                 // Delete the transaction pointer
-                delete curr_pkt->get_data_ptr();
+                delete[] curr_pkt->get_data_ptr();
                 delete curr_pkt;
             } else {
                 curr_pkt->release();
             }
 
-            unsigned fifo_size = occupancy - packet_size;
+            uint64_t fifo_size = occupancy - packet_size;
             queue_mutex.lock();
 
-            latency_count_recorder.record_event(sc_time_stamp(), packet_size, sc_time_stamp() - pkt_time_fifo.front());
+            latency_count_recorder.record_event<uint64_t, sc_time>(sc_time_stamp(), (uint64_t)packet_size, sc_time_stamp() - pkt_time_fifo.front());
             pkt_fifo.pop();
             pkt_time_fifo.pop();
             occupancy -= packet_size;
@@ -120,7 +121,7 @@ void fifo::send_process() {
             not_full.notify(SC_ZERO_TIME);
             if (occupancy < almost_full_threshold) {
                 // Notify that the FIFO is not full anymore
-                // full.write(0);
+                full.write(0);
             }
 
             queue_mutex.unlock();
@@ -143,7 +144,7 @@ void fifo::start_of_simulation() {
 }
 
 void fifo::end_of_simulation() {
-    occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * pkt_fifo.size();
+    occupancy_area += (sc_time_stamp() - prev_event_time).to_seconds() * occupancy;
     recorder::print_average_stats(name(), {
         {"occupancy", std::to_string(occupancy_area/sc_time_stamp().to_seconds())},
     });
@@ -152,7 +153,7 @@ void fifo::end_of_simulation() {
         tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
         if (!curr_pkt->has_mm()) {
             // Delete the transaction pointer
-            delete curr_pkt->get_data_ptr();
+            delete[] curr_pkt->get_data_ptr();
             delete curr_pkt;
         } else {
             curr_pkt->release();
@@ -167,12 +168,12 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
 , latency_count_recorder(file_prefix, "flit_count", SC_HIGH, recorder::data_type::UINT)
-, almost_full_threshold(fifo_capacity - almost_full_offset)
+, almost_full_threshold((fifo_capacity > almost_full_offset) ? (fifo_capacity - almost_full_offset) : 0)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
-    module_map.emplace_back(type::FAAS_FIFO, this);
+    set_module_type(type::FAAS_FIFO);
 
     target.register_b_transport(this, &fifo::packet_received);
 

@@ -138,7 +138,7 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , initiator("inititator", this)
 , target("target", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
-    module_map.emplace_back(type::FAAS_CLOSED_SOURCE, this);
+    set_module_type(type::FAAS_CLOSED_SOURCE);
 
     SC_THREAD(thread_process);
     sensitive << not_empty;

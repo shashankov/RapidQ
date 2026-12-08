@@ -41,7 +41,7 @@ double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
 , buffer_full("buffer_full", num_routers)
 , buffer_full_signals("buffer_full_signals", num_routers * 2) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing double ring NoC module" << std::endl;
-    module_map.emplace_back(type::FAAS_DOUBLE_RING, this);
+    set_module_type(type::FAAS_DOUBLE_RING);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 

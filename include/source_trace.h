@@ -40,7 +40,7 @@ protected:
 
     void thread_process();
 
-    void parse_line(std::unordered_map<unsigned, double> &module_params);
+    bool parse_line(std::unordered_map<unsigned, double> &module_params);
 
     virtual void process_packet(
         std::unordered_map<std::string, double> packet_data,

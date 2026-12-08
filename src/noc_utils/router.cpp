@@ -83,7 +83,7 @@ router::router(sc_core::sc_module_name name, unsigned noc_id,
 , initiators("initiator", num_outputs)
 , buffer_full("buffer_full", num_inputs) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing router module" << std::endl;
-    module_map.emplace_back(type::FAAS_ROUTER, this);
+    set_module_type(type::FAAS_ROUTER);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 

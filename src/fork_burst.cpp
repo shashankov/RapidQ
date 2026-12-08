@@ -63,7 +63,13 @@ fork_burst::fork_burst(sc_core::sc_module_name name, unsigned num_sockets, std::
 , probabilities("probabilities", probabilities, file_prefix)
 , current_socket(num_sockets - 1) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
-    faas_module::module_map.emplace_back(type::FAAS_FORK_BURST, this);
+    set_module_type(type::FAAS_FORK_BURST);
 
     this->target.register_b_transport(this, &fork_burst::packet_received);
+}
+
+fork_burst::~fork_burst() {
+    if (distributions != nullptr) {
+        delete[] distributions;
+    }
 }

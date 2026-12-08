@@ -16,7 +16,7 @@ template <unsigned int BUSWIDTH = 32,
 class faas_initiator_socket
     : public tlm::tlm_initiator_socket<BUSWIDTH, TYPES, N, POL>
 {
-    faas_module *initiator_module, *target_module;
+    faas_module *initiator_module = nullptr, *target_module = nullptr;
     typedef tlm::tlm_initiator_socket<BUSWIDTH,TYPES,N,POL> socket;
 public:
     faas_initiator_socket() : socket() {};
@@ -44,7 +44,7 @@ template <unsigned int BUSWIDTH = 32,
 class faas_target_socket
     : public tlm::tlm_target_socket<BUSWIDTH, TYPES, N, POL>
 {
-    faas_module *initiator_module, *target_module;
+    faas_module *initiator_module = nullptr, *target_module = nullptr;
     typedef tlm::tlm_target_socket<BUSWIDTH,TYPES,N,POL> socket;
 public:
     faas_target_socket() : socket() {};
@@ -70,7 +70,7 @@ template< typename MODULE, unsigned int BUSWIDTH = 32
 class faas_simple_initiator_socket
     : public tlm_utils::simple_initiator_socket<MODULE,BUSWIDTH,TYPES>
 {
-    faas_module *initiator_module, *target_module;
+    faas_module *initiator_module = nullptr, *target_module = nullptr;
     typedef tlm_utils::simple_initiator_socket<MODULE,BUSWIDTH,TYPES> socket;
 public:
     faas_simple_initiator_socket() : socket() {};
@@ -96,7 +96,7 @@ template< typename MODULE, unsigned int BUSWIDTH = 32
 class faas_simple_target_socket
     : public tlm_utils::simple_target_socket<MODULE,BUSWIDTH,TYPES>
 {
-    faas_module *initiator_module, *target_module;
+    faas_module *initiator_module = nullptr, *target_module = nullptr;
     typedef tlm_utils::simple_target_socket<MODULE,BUSWIDTH,TYPES> socket;
 public:
     faas_simple_target_socket() : socket() {};
@@ -127,7 +127,7 @@ class faas_multi_passthrough_initiator_socket
     typedef tlm_utils::multi_passthrough_initiator_socket<MODULE,BUSWIDTH,TYPES,N,POL> socket;
 
     std::vector<faas_module*> target_modules;
-    faas_module *initiator_module;
+    faas_module *initiator_module = nullptr;
 public:
     faas_multi_passthrough_initiator_socket() : socket() {};
     explicit faas_multi_passthrough_initiator_socket(sc_core::sc_module_name name) : socket(name) {};
@@ -156,7 +156,7 @@ class faas_multi_passthrough_target_socket
     typedef tlm_utils::multi_passthrough_target_socket<MODULE,BUSWIDTH,TYPES,N,POL> socket;
 
     std::vector<faas_module*> initiator_modules;
-    faas_module *target_module;
+    faas_module *target_module = nullptr;
 public:
     faas_multi_passthrough_target_socket() : socket() {};
     explicit faas_multi_passthrough_target_socket(sc_core::sc_module_name name) : socket(name) {};

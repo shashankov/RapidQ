@@ -36,7 +36,7 @@ route_modifier::route_modifier(sc_core::sc_module_name name, std::vector<std::pa
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing route modifier module" << std::endl;
-    module_map.emplace_back(type::FAAS_ROUTE_MODIFIER, this);
+    set_module_type(type::FAAS_ROUTE_MODIFIER);
 
     target.register_b_transport(this, &route_modifier::packet_received);
     set_module_done(true);

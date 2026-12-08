@@ -26,7 +26,7 @@ passthrough::passthrough(sc_core::sc_module_name name)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing passthrough module" << std::endl;
-    module_map.emplace_back(type::FAAS_MONITOR, this);
+    set_module_type(type::FAAS_MONITOR);
 
     target.register_b_transport(this, &passthrough::packet_received);
 }

@@ -18,11 +18,11 @@ class stochastic_route_modifier: public faas_module {
 private:
     unsigned long total_packets_sent = 0;
     std::string module_name;
-    unsigned module_id;
+    unsigned module_id = 0;
     std::vector<unsigned> routes;
     std::list<float> probabilities;
 
-    std::discrete_distribution<unsigned> *distribution;
+    std::discrete_distribution<unsigned> *distribution = nullptr;
 
     void create_distribution();
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);

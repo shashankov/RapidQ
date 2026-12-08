@@ -19,7 +19,7 @@ unsigned fork_overflow::get_socket() {
 fork_overflow::fork_overflow(sc_core::sc_module_name name, unsigned num_sockets)
 : fork(name, num_sockets) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fork overflow module" << std::endl;
-    faas_module::module_map.emplace_back(type::FAAS_FORK_OVERFLOW, this);
+    set_module_type(type::FAAS_FORK_OVERFLOW);
 
     this->target.register_b_transport(this, &fork_overflow::packet_received);
 }

@@ -7,23 +7,23 @@ void server_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
     wait(delay);
     delay = SC_ZERO_TIME;
 
-    // Need to wait for previous transaction to complete
-    if (transaction_in_progress) {
-        wait(transaction_done);
+    // Need to wait for previous transaction to complete and cooldown to expire
+    while (transaction_in_progress || sc_time_stamp() < next_free_time) {
+        if (transaction_in_progress) {
+            wait(transaction_done);
+        } else {
+            wait(next_free_time - sc_time_stamp());
+        }
     }
 
     set_module_done(false);
-
-    if (sc_time_stamp() < next_free_time) {
-        wait(next_free_time - sc_time_stamp());
-    }
 
     // Copy the transaction to be sent
     if (current_transaction) {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
         current_transaction = nullptr;
@@ -50,8 +50,6 @@ void server_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
     transaction_in_progress = true;
     if (busy.bind_count() != 0) busy->write(true);
 
-    utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
-
     transaction_ready.notify(SC_ZERO_TIME);
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
@@ -59,7 +57,6 @@ void server_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
 void server_flit::send_process() {
     while (true) {
         wait();
-        utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
         backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
         sc_time delay = SC_ZERO_TIME;
@@ -79,6 +76,8 @@ void server_flit::send_process() {
         wait(delay);
         next_free_time = sc_time_stamp() + latency;
         backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
+        utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
+        utilization_recorder.record_event(next_free_time, (uint64_t) 0);
 
         if (busy.bind_count() != 0) busy->write(false);
         transaction_in_progress = false;
@@ -112,7 +111,7 @@ void server_flit::end_of_simulation() {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
     }
@@ -142,7 +141,7 @@ server_flit::server_flit(sc_module_name name, std::string throughput)
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server_flit module" << std::endl;
-    module_map.emplace_back(type::FAAS_SERVER, this);
+    set_module_type(type::FAAS_SERVER);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 

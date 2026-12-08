@@ -28,8 +28,11 @@ if __name__ == "__main__":
     fig, ax1 = plt.subplots()
     colors = plt.rcParams["axes.prop_cycle"]()
 
-    manager = plt.get_current_fig_manager()
-    manager.full_screen_toggle()
+    try:
+        manager = plt.get_current_fig_manager()
+        manager.full_screen_toggle()
+    except Exception:
+        pass
 
     ax1.set_xlabel("Time (s)")
     ax2 = ""
@@ -37,13 +40,16 @@ if __name__ == "__main__":
     for i in range(0, len(sys.argv), 3):
         c = next(colors)["color"]
 
-        pd_df = pd.read_csv(sys.argv[i], sep=' ', header=None)
+        try:
+            pd_df = pd.read_csv(sys.argv[i], sep=',', header=None)
+        except pd.errors.EmptyDataError:
+            pd_df = pd.DataFrame({0: [], 1: []})
         pd_df.sort_values(by=[0], inplace=True, kind='mergesort')
 
         if (yaxis1_name):
-            if (yaxis1_name != sys.argv[i + 1]):
+            if (yaxis1_name != sys.argv[i + 1].title()):
                 if (yaxis2_name):
-                    if (yaxis2_name != sys.argv[i + 1]):
+                    if (yaxis2_name != sys.argv[i + 1].title()):
                         print("Incorrect Usage")
                         exit(-1)
                     else:

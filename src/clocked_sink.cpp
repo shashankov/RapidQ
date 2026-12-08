@@ -53,11 +53,14 @@ clocked_sink::clocked_sink(sc_module_name name, double throughput)
 , rst_in("rst_in")
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked sink module" << std::endl;
-    module_map.emplace_back(type::FAAS_SINK, this);
+    set_module_type(type::FAAS_SINK);
 
     socket.register_b_transport(this, &clocked_sink::packet_received);
 }
 
 clocked_sink::~clocked_sink() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing clocked sink module" << std::endl;
+    if (distribution != nullptr) {
+        delete distribution;
+    }
 }

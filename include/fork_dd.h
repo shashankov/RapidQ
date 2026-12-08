@@ -7,7 +7,7 @@ class fork_dd: public fork {
 private:
     property_unrecorded<std::list<float>> probabilities;
 
-    std::discrete_distribution<unsigned> *distribution;
+    std::discrete_distribution<unsigned> *distribution = nullptr;
 
     void create_distribution();
     int set_property(std::string name, std::string value);
@@ -20,4 +20,5 @@ public:
     SC_HAS_PROCESS(fork_dd);
 
     fork_dd(sc_core::sc_module_name name, unsigned num_sockets = 2, std::list<float> probabilities = {0.5, 0.5});
+    ~fork_dd();
 };

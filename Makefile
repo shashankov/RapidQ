@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-Wall -O3 -I./include
+CFLAGS=-Wall -O3 -I./include -DFAAS_PLOT_SCRIPTS_DIR=\"$(abspath $(SRC)/plot_scripts)\"
 
 SRC=./src
 INC=./include
@@ -74,3 +74,8 @@ $(LIB)/libfaas.a: $(DEPS) | $(LIB)
 
 clean:
 	rm -rf $(BUILD) $(LIB)/libfaas.a
+
+test: $(LIB)/libfaas.a
+	$(MAKE) -j$(shell nproc) -C tests test
+
+.PHONY: clean test

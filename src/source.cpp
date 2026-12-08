@@ -127,7 +127,7 @@ source::source(sc_core::sc_module_name name, double throughput,
 , latency_recorder(file_prefix, "latency", SC_FULL)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source module" << std::endl;
-    module_map.emplace_back(type::FAAS_SOURCE, this);
+    set_module_type(type::FAAS_SOURCE);
 
     SC_THREAD(thread_process);
 }

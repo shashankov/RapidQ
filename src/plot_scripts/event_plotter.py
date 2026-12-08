@@ -29,18 +29,22 @@ if __name__ == "__main__":
     manager = plt.get_current_fig_manager()
     # manager.full_screen_toggle()
 
-    ax[0][0].set_xlabel("Time (s)")
+    ax[-1][0].set_xlabel("Time (s)")
 
     for i in range(0, len(sys.argv), 2):
+        row = i // 2
         c = next(colors)["color"]
 
-        pd_df = pd.read_csv(sys.argv[i], sep=',', header=None)
+        try:
+            pd_df = pd.read_csv(sys.argv[i], sep=',', header=None)
+        except pd.errors.EmptyDataError:
+            pd_df = pd.DataFrame({0: [], 1: []})
        #  pd_df.sort_values(by=[0], inplace=True, kind='mergesort')
 
-        ax[i][0].set(ylim=(0, 2), yticks=np.arange(1, 2))
-        ax[i][0].set_yticklabels([sys.argv[i + 1]])
+        ax[row][0].set(ylim=(0, 2), yticks=np.arange(1, 2))
+        ax[row][0].set_yticklabels([sys.argv[i + 1]])
 
-        ax[i][0].eventplot(pd_df[1], orientation="horizontal", lineoffsets=[1], linewidth=0.75)
+        ax[row][0].eventplot(pd_df[1], orientation="horizontal", lineoffsets=[1], linewidth=0.75)
 
     fig.tight_layout()
     plt.savefig(ofile_name)

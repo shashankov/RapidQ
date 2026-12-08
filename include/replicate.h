@@ -24,6 +24,7 @@ protected:
 public:
 
     replicate(sc_core::sc_module_name name, unsigned num_sockets = 2);
+    ~replicate();
 
     faas_simple_target_socket<replicate> target;
     faas_multi_passthrough_initiator_socket<replicate> initiators;

@@ -28,7 +28,7 @@ routing_table::routing_table(sc_core::sc_module_name name, std::vector<unsigned>
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing routing table module" << std::endl;
-    module_map.emplace_back(type::FAAS_ROUTING_TABLE, this);
+    set_module_type(type::FAAS_ROUTING_TABLE);
 
     target.register_b_transport(this, &routing_table::packet_received);
 }

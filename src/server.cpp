@@ -71,7 +71,7 @@ void server::send_process() {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
         current_transaction = nullptr;
@@ -96,7 +96,7 @@ void server::end_of_simulation() {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
     }
@@ -126,7 +126,7 @@ server::server(sc_module_name name, std::string throughput)
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
-    module_map.emplace_back(type::FAAS_SERVER, this);
+    set_module_type(type::FAAS_SERVER);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 

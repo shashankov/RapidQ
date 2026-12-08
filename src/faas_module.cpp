@@ -22,16 +22,32 @@ tlm::tlm_generic_payload* faas_mm_interface::malloc() {
 void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
     if (trans->get_data_ptr()) {
         delete[] trans->get_data_ptr();
+        trans->set_data_ptr(nullptr);
     }
-    trans->reset();
-    trans_pool.push(trans);
 
     faas_extension *ext;
     trans->get_extension(ext);
     if (ext) {
         ext->source_id.clear();
         ext->latency_recorder.clear();
+        ext->birth_time = sc_core::SC_ZERO_TIME;
+        ext->transaction_id = 0;
     }
+
+    trace_extension *trace_ext;
+    trans->get_extension(trace_ext);
+    if (trace_ext) {
+        trace_ext->params.clear();
+    }
+
+    routing_extension *route_ext;
+    trans->get_extension(route_ext);
+    if (route_ext) {
+        route_ext->routes.clear();
+    }
+
+    trans->reset();
+    trans_pool.push(trans);
 }
 
 faas_mm_interface::faas_mm_interface() {}
@@ -105,6 +121,7 @@ faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix)
 
     module_id = module_count++;
     module_done_vec.push_back(false);
+    module_map.emplace_back(type::FAAS_STAGE, this);
 
     module_name_map[this->name()] = module_id;
 
@@ -130,43 +147,48 @@ void faas_module::before_end_of_elaboration() {
     if (faas::is_graph_on()) {
         std::string name = this->name();
         n = agnode(faas::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);
-        agsafeset(n, (char*) "colorscheme", "dark28", "");
-        agsafeset(n, (char*) "shape", "box", "");
+        agsafeset(n, (char*) "colorscheme", (char*) "dark28", (char*) "");
+        agsafeset(n, (char*) "shape", (char*) "box", (char*) "");
         switch(module_map[module_name_map[name]].first) {
             case faas_module::type::FAAS_SOURCE:
             case faas_module::type::FAAS_CLOSED_SOURCE:
-                agsafeset(n, (char*) "color", "1", "");
+                agsafeset(n, (char*) "color", (char*) "1", (char*) "");
                 break;
             case faas_module::type::FAAS_SINK:
-                agsafeset(n, (char*) "color", "2", "");
+                agsafeset(n, (char*) "color", (char*) "2", (char*) "");
                 break;
             case faas_module::type::FAAS_SERVER:
+            case faas_module::type::FAAS_PIPELINED_SERVER:
             case faas_module::type::FAAS_PARALLEL_SERVER:
-                agsafeset(n, (char*) "color", "3", "");
+            case faas_module::type::FAAS_FUSION_SERVER:
+                agsafeset(n, (char*) "color", (char*) "3", (char*) "");
                 break;
             case faas_module::type::FAAS_FIFO:
-                agsafeset(n, (char*) "color", "4", "");
+                agsafeset(n, (char*) "color", (char*) "4", (char*) "");
                 break;
             case faas_module::type::FAAS_MONITOR:
-                agsafeset(n, (char*) "color", "5", "");
+                agsafeset(n, (char*) "color", (char*) "5", (char*) "");
                 break;
             case faas_module::type::FAAS_MERGE:
-                agsafeset(n, (char*) "color", "6", "");
+                agsafeset(n, (char*) "color", (char*) "6", (char*) "");
                 break;
             case faas_module::type::FAAS_FORK_OVERFLOW:
             case faas_module::type::FAAS_FORK_RR:
             case faas_module::type::FAAS_FORK_DD:
             case faas_module::type::FAAS_FORK_BURST:
-                agsafeset(n, (char*) "color", "7", "");
+            case faas_module::type::FAAS_REPLICATE:
+                agsafeset(n, (char*) "color", (char*) "7", (char*) "");
                 break;
             case faas_module::type::FAAS_ROUTE_MODIFIER:
+            case faas_module::type::FAAS_ROUTE_MODIFIER_RR:
             case faas_module::type::FAAS_STOCHASTIC_ROUTE_MODIFIER:
             case faas_module::type::FAAS_CROSSBAR:
             case faas_module::type::FAAS_ROUTER:
             case faas_module::type::FAAS_ROUTING_TABLE:
             case faas_module::type::FAAS_DOUBLE_RING:
             case faas_module::type::FAAS_MESH_2D:
-                agsafeset(n, (char*) "color", "8", "");
+            case faas_module::type::FAAS_STAGE:
+                agsafeset(n, (char*) "color", (char*) "8", (char*) "");
                 break;
         }
     }

@@ -24,7 +24,7 @@ public:
     : faas_module(name)
     , socket("socket", this) {
 
-        module_map.emplace_back(type::FAAS_SOURCE, this);
+        set_module_type(type::FAAS_SOURCE);
     }
 
     faas_simple_initiator_socket<dummy_source> socket;

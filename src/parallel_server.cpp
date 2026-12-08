@@ -6,9 +6,11 @@ void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& 
 
     // Need to wait for previous transaction to complete
     wait(delay);
-    if (ongoing_transactions_count++ >= parallelism) {
+    delay = SC_ZERO_TIME;
+    while (ongoing_transactions_count >= parallelism) {
         wait(transaction_done);
     }
+    ongoing_transactions_count++;
 
     set_module_done(false);
 
@@ -41,7 +43,6 @@ void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& 
 
 void parallel_server::send_process() {
     sc_core::sc_event& transaction_ready = ongoing_transactions.get_event();
-    sc_core::sc_time delay = SC_ZERO_TIME;
 
     while (true) {
         wait(transaction_ready);
@@ -49,6 +50,7 @@ void parallel_server::send_process() {
         tlm::tlm_generic_payload* current_transaction;
 
         while((current_transaction = ongoing_transactions.get_next_transaction()) != nullptr) {
+            sc_core::sc_time delay = SC_ZERO_TIME;
             MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << std::endl;
 
             current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
@@ -60,13 +62,15 @@ void parallel_server::send_process() {
             if (current_transaction->has_mm()) {
                 current_transaction->release();
             } else {
-                delete current_transaction->get_data_ptr();
+                delete[] current_transaction->get_data_ptr();
                 delete current_transaction;
             }
 
             transaction_done.notify();
         }
-        set_module_done(true);
+        if (ongoing_transactions_count == 0) {
+            set_module_done(true);
+        }
     }
 }
 
@@ -86,7 +90,7 @@ void parallel_server::end_of_simulation() {
         if (transaction->has_mm()) {
             transaction->release();
         } else {
-            delete transaction->get_data_ptr();
+            delete[] transaction->get_data_ptr();
             delete transaction;
         }
     }
@@ -119,7 +123,7 @@ parallel_server::parallel_server(sc_module_name name, std::string throughput, un
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing parallel_server module" << std::endl;
-    module_map.emplace_back(type::FAAS_PARALLEL_SERVER, this);
+    set_module_type(type::FAAS_PARALLEL_SERVER);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 

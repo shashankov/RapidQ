@@ -113,11 +113,12 @@ protected:
         return -1;
     }
     void set_module_done(bool done);
+    inline void set_module_type(type t) { module_map[module_id] = std::make_pair(t, this); }
 
     void before_end_of_elaboration();
 
 protected:
-    Agnode_t *n;
+    Agnode_t *n = nullptr;
 
 public:
     void replace_distribution(const std::string& type_str, const std::string& param);

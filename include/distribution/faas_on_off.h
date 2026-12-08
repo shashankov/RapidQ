@@ -7,10 +7,10 @@ class faas_on_off: public faas_distribution_base {
         ON,
         OFF
     };
-    state current_state;
-    unsigned count;
+    state current_state = state::OFF;
+    unsigned count = 0;
 
-    double lambda_h, lambda_l, p_h, p_l;
+    double lambda_h = 0, lambda_l = 0, p_h = 0, p_l = 0;
     std::exponential_distribution<double> distribution_lh, distribution_ll; 
     std::geometric_distribution<unsigned> distribution_h, distribution_l;
 

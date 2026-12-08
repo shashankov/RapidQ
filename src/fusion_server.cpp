@@ -8,7 +8,7 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
     delay = SC_ZERO_TIME;
 
     // Need to wait for previous transaction to complete
-    if (fuse_count_remaining[socket_id] == 0) {
+    while (fuse_count_remaining[socket_id] == 0) {
         wait(transaction_ready_events[socket_id]);
     }
 
@@ -40,7 +40,7 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
             current_ext->source_id.insert(current_ext->source_id.end(), ext->source_id.begin(), ext->source_id.end());
             current_ext->latency_recorder.insert(current_ext->latency_recorder.end(), ext->latency_recorder.begin(), ext->latency_recorder.end());
         } else if (ext != nullptr) {
-            current_transaction->set_extension(ext);
+            current_transaction->set_auto_extension(static_cast<faas_extension*>(ext->clone()));
         }
     }
 
@@ -87,7 +87,7 @@ void fusion_server::send_process() {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
         current_transaction = nullptr;
@@ -125,7 +125,7 @@ void fusion_server::end_of_simulation() {
         if (current_transaction->has_mm()) {
             current_transaction->release();
         } else {
-            delete current_transaction->get_data_ptr();
+            delete[] current_transaction->get_data_ptr();
             delete current_transaction;
         }
     }
@@ -156,7 +156,7 @@ fusion_server::fusion_server(sc_module_name name, std::string throughput, std::v
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fusion_server module" << std::endl;
-    module_map.emplace_back(type::FAAS_FUSION_SERVER, this);
+    set_module_type(type::FAAS_FUSION_SERVER);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 

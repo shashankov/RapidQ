@@ -22,6 +22,7 @@ trace::cmd trace::parse_command(const char* token) {
 }
 
 trace::wait_mode trace::set_wait_mode(const char* token) {
+    if (token == NULL) return wait_mode::ERROR;
     if (strcmp(token, "det") == 0) return wait_mode::DET;
     if (strcmp(token, "exp") == 0) return wait_mode::STC_EXP;
     return wait_mode::ERROR;
@@ -33,8 +34,17 @@ void trace::wait_advanced(sc_core::sc_time wait_time) {
             wait(wait_time);
             break;
         case wait_mode::STC_EXP: {
-            std::exponential_distribution<double> distribution(1/wait_time.to_seconds());
-            wait(sc_time::from_seconds(distribution(generator)));
+            double secs = wait_time.to_seconds();
+            if (secs <= 0.0) {
+                wait(sc_core::sc_get_time_resolution());
+            } else {
+                std::exponential_distribution<double> distribution(1.0 / secs);
+                sc_time dt = sc_time::from_seconds(distribution(generator));
+                if (dt <= SC_ZERO_TIME) {
+                    dt = sc_core::sc_get_time_resolution();
+                }
+                wait(dt);
+            }
             break;
         }
         case wait_mode::ERROR:
@@ -68,7 +78,13 @@ void trace::trace_process() {
                     curr_wmode = set_wait_mode(token);
                     break;
                 case cmd::SETMOD: {
-                    mod_name = strtok_r(nullptr, " \t", &saveptr);
+                    token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing module name in setmod");
+                        mod_set = false;
+                        break;
+                    }
+                    mod_name = token;
                     MODEL_REPORT(SC_FULL) << "Setting model name to: " << mod_name << endl;
                     if (faas_module::module_name_map.find(mod_name) == faas_module::module_name_map.end()) {
                         SC_REPORT_ERROR("Trace", ("Module name: " + mod_name + " not found").c_str());
@@ -80,23 +96,40 @@ void trace::trace_process() {
                 }
 
                 case cmd::SETPROP: {
-                    prop_name = strtok_r(nullptr, " \t", &saveptr);
+                    token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing property name in setprop");
+                        prop_set = false;
+                        break;
+                    }
+                    prop_name = token;
                     prop_set = true;
                     MODEL_REPORT(SC_FULL) << "Setting property name to: " << prop_name << endl;
                     break;
                 }
 
                 case cmd::SETALL:
-                    tmp_mod_name = strtok_r(nullptr, " \t", &saveptr);
+                    token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing module name in setall");
+                        break;
+                    }
+                    tmp_mod_name = token;
                     if (faas_module::module_name_map.find(tmp_mod_name) == faas_module::module_name_map.end()) {
                         SC_REPORT_ERROR("Trace", ("Module name: " + tmp_mod_name + " not found").c_str());
                         mod_known = false;
                     } else {
                         mod_known = true;
                     }
-                    tmp_prop_name = strtok_r(nullptr, " \t", &saveptr);
+                    token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing property name in setall");
+                        break;
+                    }
+                    tmp_prop_name = token;
 
                     prop_known = true;
+                    /* fall through */
 
                 case cmd::SETVAL: {
                     if (!mod_known) {
@@ -109,6 +142,10 @@ void trace::trace_process() {
                     }
 
                     token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing value in setval/setall");
+                        break;
+                    }
 
                     MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                         tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
@@ -134,6 +171,10 @@ void trace::trace_process() {
                     wait_advanced(offset);
 
                     token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing value after timestamp");
+                        break;
+                    }
 
                     MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                         tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
@@ -148,14 +189,19 @@ void trace::trace_process() {
                     return_line = line_number;
 
                     token = strtok_r(nullptr, " \t", &saveptr);
+                    if (token == nullptr) {
+                        SC_REPORT_ERROR("Trace", "Missing loop count in repeat");
+                        break;
+                    }
                     loop_count = atoi(token);
 
                     break;
                 case cmd::END:
                     if (loop_count != 0) {
                         loop_count--;
+                        file.clear();
                         file.seekg(return_pos);
-                        return_line = line_number;
+                        line_number = return_line;
                     }
                     break;
                 case cmd::ERROR:
@@ -193,7 +239,7 @@ std::list<double> trace::read_double_csv_util(const std::string& csv) {
     std::string token;
     do {
         pos = csv.find(delimiter, oldpos);
-        token = csv.substr(oldpos, pos);
+        token = (pos == std::string::npos) ? csv.substr(oldpos) : csv.substr(oldpos, pos - oldpos);
         oldpos = pos + 1;
 
         values.push_back(std::stod(token));
@@ -210,10 +256,10 @@ std::list<float> trace::read_float_csv_util(const std::string& csv) {
     std::string token;
     do {
         pos = csv.find(delimiter, oldpos);
-        token = csv.substr(oldpos, pos);
+        token = (pos == std::string::npos) ? csv.substr(oldpos) : csv.substr(oldpos, pos - oldpos);
         oldpos = pos + 1;
 
-        values.push_back(std::stod(token));
+        values.push_back(std::stof(token));
     } while(pos != std::string::npos);
 
     return values;

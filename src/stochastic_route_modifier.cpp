@@ -64,7 +64,7 @@ stochastic_route_modifier::stochastic_route_modifier(sc_core::sc_module_name nam
     }
 
     MODEL_REPORT(SC_MEDIUM) << "Constructing stochastic route modifier module" << std::endl;
-    module_map.emplace_back(type::FAAS_STOCHASTIC_ROUTE_MODIFIER, this);
+    set_module_type(type::FAAS_STOCHASTIC_ROUTE_MODIFIER);
 
     target.register_b_transport(this, &stochastic_route_modifier::packet_received);
 
@@ -73,4 +73,7 @@ stochastic_route_modifier::stochastic_route_modifier(sc_core::sc_module_name nam
 
 stochastic_route_modifier::~stochastic_route_modifier() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing stochastic route modifier module" << std::endl;
+    if (distribution != nullptr) {
+        delete distribution;
+    }
 }

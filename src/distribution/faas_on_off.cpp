@@ -9,7 +9,7 @@ void faas_on_off::report_average_rate() {
          << std::endl;
 }
 
-faas_on_off::faas_on_off() {};
+faas_on_off::faas_on_off() : current_state(state::OFF), count(0) {};
 
 faas_on_off::faas_on_off(double lambda_h, double lambda_l, double alpha_h, 
     double alpha_l)
@@ -57,6 +57,9 @@ void faas_on_off::set_param(const std::string& params) {
     distribution_h = std::geometric_distribution<unsigned>(p_h);
     p_l = *it/(*it + lambda_l);
     distribution_l = std::geometric_distribution<unsigned>(p_l);
+
+    current_state = state::OFF;
+    count = 0;
 
     // std::cout << lambda_h << " " << lambda_l << " " <<  p_h << " " << p_l << std::endl;
 

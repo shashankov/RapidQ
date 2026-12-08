@@ -41,7 +41,7 @@ mesh_2d::mesh_2d(sc_core::sc_module_name name, unsigned num_rows, unsigned num_c
 , buffer_full("buffer_full", num_rows * num_cols)
 , buffer_full_signals("buffer_full_signals", num_rows * num_cols * 5) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing 2D mesh NoC module" << std::endl;
-    module_map.emplace_back(type::FAAS_MESH_2D, this);
+    set_module_type(type::FAAS_MESH_2D);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 

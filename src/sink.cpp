@@ -20,11 +20,11 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         delay = next_free_time - sc_time_stamp();
         next_free_time += latency;
     } else {
-        utilization_recorder.record_event(sc_time_stamp() + delay, (uint64_t) 1);
         next_free_time = sc_time_stamp() + delay + latency;
     }
     utilization_recorder.record_event(sc_time_stamp() + delay, (uint64_t) 1);
     utilization_recorder.record_event(next_free_time, (uint64_t) 0);
+    throughput_recorder.record_event(next_free_time, (uint64_t) 1);
 
     faas_extension* ext;
     trans.get_extension(ext);
@@ -101,7 +101,7 @@ sink::sink(sc_module_name name, std::string throughput)
 , throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
-    module_map.emplace_back(type::FAAS_SINK, this);
+    set_module_type(type::FAAS_SINK);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
@@ -116,5 +116,9 @@ sink::sink(sc_module_name name, std::string throughput)
 
 sink::~sink() {
     MODEL_REPORT(SC_MEDIUM) << "Destructing sink module" << std::endl;
+    for (auto &entry : latency_recorders) {
+        delete entry.second;
+    }
+    latency_recorders.clear();
     delete distribution;
 }

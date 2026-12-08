@@ -117,7 +117,7 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
 , drop_rate_recorder(this->name(), "drop_rate", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
-    module_map.emplace_back(type::FAAS_SOURCE, this);
+    set_module_type(type::FAAS_SOURCE);
 
     distribution = faas_distribution_base::create_distribution("exponential", throughput);
 
