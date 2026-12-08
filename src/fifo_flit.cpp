@@ -1,9 +1,9 @@
 #include "fifo_flit.h"
 
 void fifo_flit:: update_occupancy() {
-    // MODEL_REPORT(SC_LOW) << "@" << sc_time_stamp() << " Update occupancy: " << occupancy << " " << incoming_packet_size << " " << outgoing_packet_size << " " << last_updated_time << std::endl;
+    MODEL_REPORT(SC_DEBUG) << "@" << sc_time_stamp() << " Update occupancy: " << occupancy << " " << incoming_packet_size << " " << outgoing_packet_size << " " << last_updated_time << std::endl;
 
-    uint64_t time_diff = std::floor((sc_time_stamp() - last_updated_time).to_seconds());
+    uint64_t time_diff = std::lround((sc_time_stamp() - last_updated_time).to_seconds());
     if (incoming_packet_size < time_diff) {
         occupancy += incoming_packet_size;
         incoming_packet_size = 0;
@@ -19,6 +19,7 @@ void fifo_flit:: update_occupancy() {
         occupancy -= time_diff;
         outgoing_packet_size -= time_diff;
     }
+    MODEL_REPORT(SC_DEBUG) << "@" << sc_time_stamp() << " Update occupancy: " << occupancy << " " << incoming_packet_size << " " << outgoing_packet_size << " " << last_updated_time << std::endl;
 
     occupancy_recorder.record_event(sc_time_stamp(),
         std::to_string(occupancy));
@@ -34,6 +35,9 @@ void fifo_flit::update_occupancy_thread() {
         update_occupancy();
 
         not_full.cancel();
+        if (occupancy + incoming_packet_size < outgoing_packet_size) {
+            SC_REPORT_ERROR("FIFO Flit", ("Occupancy + incoming packet size is less than outgoing packet size: " + std::to_string(occupancy + incoming_packet_size) + " " + std::to_string(outgoing_packet_size)).c_str());
+        }
         if (occupancy + incoming_packet_size - outgoing_packet_size < almost_full_threshold) {
             if (occupancy < almost_full_threshold) {
                 not_full.notify(SC_ZERO_TIME);
@@ -63,6 +67,8 @@ void fifo_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
         wait(delay);
     }
     delay = SC_ZERO_TIME;
+
+    set_module_done(false);
 
     uint64_t packet_size = 1;
     trace_extension *trace_ext;
@@ -97,9 +103,11 @@ void fifo_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
 
     // Push transaction pointer into the FIFO (remember to delete it)
     pkt_fifo.push(trans_copy);
+    pkt_time_fifo.push(sc_time_stamp());
 
     // If the FIFO was empty before the arrival of this packet
     if (pkt_fifo.size() == 1) {
+        MODEL_REPORT(SC_DEBUG) << "FIFO not empty" << std::endl;
         // Notify that the FIFO is not empty anymore
         not_empty.notify(SC_ZERO_TIME);
     }
@@ -114,7 +122,6 @@ void fifo_flit::send_process() {
     while (true) {
         // Wait for FIFO to be not empty
         wait();
-        set_module_done(false);
 
         // Send all packets still in the FIFO
         while(!pkt_fifo.empty()) {
@@ -123,21 +130,24 @@ void fifo_flit::send_process() {
             tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
             curr_pkt->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
 
-            initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
-
-            MODEL_REPORT(SC_DEBUG) << "Send trans delay = " << delay << " occupancy = "
-                << occupancy << std::endl;
-
-            // Synchronize for packet pop from FIFO necessary for
-            // correct calculation of occupancy of FIFO
-            wait(delay);
-
             uint64_t packet_size = 1;
             trace_extension *trace_ext;
             curr_pkt->get_extension(trace_ext);
             if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
                 packet_size = std::lround(trace_ext->params[module_id]);
             }
+
+            MODEL_REPORT(SC_DEBUG) << "Start send trans delay = " << delay << " occupancy = "
+                << occupancy << std::endl;
+
+            initiator->b_transport(*curr_pkt, delay);  // Blocking transport call
+
+            MODEL_REPORT(SC_DEBUG) << "End send trans delay = " << delay << " occupancy = "
+                << occupancy << std::endl;
+
+            // Synchronize for packet pop from FIFO necessary for
+            // correct calculation of occupancy of FIFO
+            wait(delay);
 
             update_occupancy();
             if (outgoing_packet_size > 0) {
@@ -157,6 +167,8 @@ void fifo_flit::send_process() {
             queue_mutex.lock();
 
             pkt_fifo.pop();
+            latency_recorder.record_event(sc_time_stamp(), sc_time_stamp() - pkt_time_fifo.front());
+            pkt_time_fifo.pop();
 
             // Notify that the FIFO is not full anymore
             // not_full.notify(SC_ZERO_TIME);
@@ -195,9 +207,10 @@ void fifo_flit::end_of_simulation() {
 
 fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost_full_offset)
 : faas_module(name)
-, fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
+, fifo_capacity("fifo_capacity", std::max(fifo_capacity, almost_full_offset), file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
+, latency_recorder(file_prefix, "latency", SC_HIGH, recorder::data_type::SC_TIME)
 , almost_full_threshold(fifo_capacity - almost_full_offset)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
@@ -215,7 +228,9 @@ fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint6
 
     full.initialize(0);
 
-    max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX, recorder::stat_type::COUNT});
+    max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX});
+    latency_recorder.add_stats<sc_time>({recorder::stat_type::MAX, recorder::stat_type::SUM, recorder::stat_type::MEAN});
+    latency_recorder.add_stat<sc_time>(recorder::stat_type::COUNT, recorder::modifier_type::GT, {sc_time::from_seconds(10E-6*400E6)});
 
     update_occupancy();
 }

@@ -12,6 +12,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     // Using blocking transactions a wait becomes necessary
     wait(delay);
     delay = SC_ZERO_TIME;
+    set_module_done(false);
 
     unsigned packet_size = 1;
     trace_extension *trace_ext;
@@ -22,6 +23,13 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 
     // If FIFO is full, wait until it is not full
     while (occupancy + packet_size > fifo_capacity) {
+        if (occupancy == 0) {
+            SC_REPORT_WARNING("FIFO capacity too small",
+                              ("Packet size larger than FIFO capacity: " +
+                                std::to_string(packet_size) + " > " +
+                                std::to_string(fifo_capacity) + ". Forcing packet through...").c_str());
+            break;
+        }
         wait(not_full);
     }
 
@@ -42,6 +50,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 
     // Push transaction pointer into the FIFO (remember to delete it)
     pkt_fifo.push(trans_copy);
+    pkt_time_fifo.push(sc_time_stamp());
     occupancy += packet_size;
 
     // If the FIFO was empty before the arrival of this packet
@@ -50,7 +59,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         not_empty.notify();
     } else if (occupancy >= almost_full_threshold) {
         // Notify that the FIFO is full
-        full.write(1);
+        // full.write(1);
     }
 
     queue_mutex.unlock();
@@ -68,7 +77,6 @@ void fifo::send_process() {
     while (true) {
         // Wait for FIFO to be not empty
         wait();
-        set_module_done(false);
 
         // Send all packets still in the FIFO
         while(!pkt_fifo.empty()) {
@@ -103,14 +111,16 @@ void fifo::send_process() {
             unsigned fifo_size = occupancy - packet_size;
             queue_mutex.lock();
 
+            latency_count_recorder.record_event(sc_time_stamp(), packet_size, sc_time_stamp() - pkt_time_fifo.front());
             pkt_fifo.pop();
+            pkt_time_fifo.pop();
             occupancy -= packet_size;
 
             // Notify that the FIFO is not full anymore
             not_full.notify(SC_ZERO_TIME);
             if (occupancy < almost_full_threshold) {
                 // Notify that the FIFO is not full anymore
-                full.write(0);
+                // full.write(0);
             }
 
             queue_mutex.unlock();
@@ -156,6 +166,7 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
 , fifo_capacity("fifo_capacity", fifo_capacity, file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
+, latency_count_recorder(file_prefix, "flit_count", SC_HIGH, recorder::data_type::UINT)
 , almost_full_threshold(fifo_capacity - almost_full_offset)
 , full((std::string(name) + "_full").c_str())
 , target("target", this)
@@ -170,7 +181,8 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
 
     full.initialize(0);
 
-    max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX, recorder::stat_type::COUNT});
+    max_occupancy_recorder.add_stats<uint64_t>({recorder::stat_type::MAX});
+    latency_count_recorder.add_stats<uint64_t>({recorder::stat_type::SUM, recorder::stat_type::MEAN, recorder::stat_type::MAX});
 }
 
 fifo::~fifo() {

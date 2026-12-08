@@ -12,11 +12,23 @@ void server_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
         wait(transaction_done);
     }
 
+    set_module_done(false);
+
     if (sc_time_stamp() < next_free_time) {
         wait(next_free_time - sc_time_stamp());
     }
 
     // Copy the transaction to be sent
+    if (current_transaction) {
+        if (current_transaction->has_mm()) {
+            current_transaction->release();
+        } else {
+            delete current_transaction->get_data_ptr();
+            delete current_transaction;
+        }
+        current_transaction = nullptr;
+    }
+
     if (trans.has_mm()) {
         current_transaction = &trans;
         current_transaction->acquire();
@@ -40,15 +52,6 @@ void server_flit::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
 
     utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
-    trace_extension *trace_ext;
-    trans.get_extension(trace_ext);
-    sc_core::sc_time latency;
-    if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
-        latency = sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
-    } else {
-        latency = sc_core::sc_time::from_seconds((*distribution)(generator));
-    }
-    next_free_time = sc_time_stamp() + latency;
     transaction_ready.notify(SC_ZERO_TIME);
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
@@ -62,28 +65,41 @@ void server_flit::send_process() {
         sc_time delay = SC_ZERO_TIME;
 
         current_transaction->set_response_status(tlm::TLM_INCOMPLETE_RESPONSE);
+
+        trace_extension *trace_ext;
+        current_transaction->get_extension(trace_ext);
+        sc_core::sc_time latency;
+        if (trace_ext && trace_ext->params.find(module_id) != trace_ext->params.end()) {
+            latency = sc_core::sc_time::from_seconds(trace_ext->params[module_id]);
+        } else {
+            latency = sc_core::sc_time::from_seconds((*distribution)(generator));
+        }
         initiator->b_transport(*current_transaction, delay);
 
         wait(delay);
+        next_free_time = sc_time_stamp() + latency;
         backpressure_recorder.record_event(sc_time_stamp(), (uint64_t) 0);
 
         if (busy.bind_count() != 0) busy->write(false);
         transaction_in_progress = false;
         throughput_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
-        if (current_transaction->has_mm()) {
-            current_transaction->release();
-        } else {
-            delete current_transaction->get_data_ptr();
-            delete current_transaction;
-        }
-        current_transaction = nullptr;
+        // if (current_transaction->has_mm()) {
+        //     current_transaction->release();
+        // } else {
+        //     delete current_transaction->get_data_ptr();
+        //     delete current_transaction;
+        // }
+        // current_transaction = nullptr;
 
         transaction_done.notify(SC_ZERO_TIME);
+        set_module_done(true);
     }
 }
 
 void server_flit::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -136,8 +152,7 @@ server_flit::server_flit(sc_module_name name, std::string throughput)
 
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
     backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
-    throughput_recorder.add_stats<sc_time>({
-        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 server_flit::~server_flit() {

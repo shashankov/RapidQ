@@ -17,7 +17,7 @@ using namespace sc_dt;
 class fifo_flit: public faas_module {
 private:
     property<unsigned long> fifo_capacity;
-    recorder occupancy_recorder, max_occupancy_recorder;
+    recorder occupancy_recorder, max_occupancy_recorder, latency_recorder;
 
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
     sc_event not_empty, not_full, update_occupancy_event;
@@ -28,6 +28,7 @@ private:
     uint64_t occupancy = 0;
     uint64_t almost_full_threshold;
     std::queue<tlm::tlm_generic_payload*> pkt_fifo;
+    std::queue<sc_time> pkt_time_fifo;
     sc_mutex queue_mutex;
 
     void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);

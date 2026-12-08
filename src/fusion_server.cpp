@@ -13,6 +13,9 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
     }
 
     transaction_mutex.lock();
+
+    set_module_done(false);
+
     fuse_count_remaining[socket_id]--;
 
     total_packets_received++;
@@ -49,9 +52,16 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
 
         utilization_recorder.record_event(sc_time_stamp(), (uint64_t) 1);
 
+        for (int i = 0; i < (int) all_received_events.size(); i++) {
+            if (i != socket_id)
+                all_received_events[i].notify(SC_ZERO_TIME);
+        }
         transaction_ready.notify(sc_core::sc_time::from_seconds((*distribution)(generator)));
+        transaction_mutex.unlock();
+    } else {
+        transaction_mutex.unlock();
+        wait(all_received_events[socket_id]);
     }
-    transaction_mutex.unlock();
 
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
@@ -86,10 +96,14 @@ void fusion_server::send_process() {
         for (auto& event: transaction_ready_events) {
             event.notify(SC_ZERO_TIME);
         }
+
+        set_module_done(true);
     }
 }
 
 void fusion_server::start_of_simulation() {
+    set_module_done(true);
+
     if (fuse_count.size() == 0) {
         fuse_count = std::vector<unsigned>(targets.size(), 1);
     } else if (fuse_count.size() != targets.size()) {
@@ -97,6 +111,7 @@ void fusion_server::start_of_simulation() {
     }
     fuse_count_remaining = fuse_count;
     transaction_ready_events = std::vector<sc_event>(targets.size());
+    all_received_events = std::vector<sc_event>(targets.size());
 
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
@@ -151,8 +166,7 @@ fusion_server::fusion_server(sc_module_name name, std::string throughput, std::v
 
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
     backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
-    throughput_recorder.add_stats<sc_time>({
-        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 fusion_server::~fusion_server() {

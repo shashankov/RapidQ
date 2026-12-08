@@ -19,7 +19,7 @@ class fusion_server: public faas_module {
 private:
     sc_mutex transaction_mutex;
     sc_event transaction_ready, transaction_done;
-    std::vector<sc_event> transaction_ready_events;
+    std::vector<sc_event> transaction_ready_events, all_received_events;
 
     unsigned total_packets_received = 0;
     recorder utilization_recorder, backpressure_recorder, throughput_recorder;
