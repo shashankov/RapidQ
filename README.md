@@ -1,10 +1,12 @@
-# FPGA-as-a-System Simulator (FAAS)
+# FPGA-as-a-System Simulator (FAAS) / RapidQ
 
-A SystemC / TLM-2.0 discrete-event simulator for modeling FPGA systems, queueing networks, flit-level pipelines, and Networks-on-Chip (NoCs).
+A SystemC / TLM-2.0 discrete-event queueing simulator for modeling FPGA architectures, input-dependent streaming pipelines, and Networks-on-Chip (NoCs), with built-in statistics collection, trace-driven execution, and Graphviz visualization.
 
-Tested with **SystemC 2.3.3** (`g++` on Linux).
+This repository hosts the simulator and case-study models for **RapidQ** (*"RapidQ: Queueing-based Performance Modeling Framework for Rapid Simulation and Automated Tuning of Input-Dependent Streaming FPGA Pipelines"*, IISWC 2026). RapidQ models streaming HLS pipelines as queueing systems driven by one-shot functional workload traces (`source_trace`), enabling rapid co-tuning of buffer depths and kernel throughputs/unroll factors (>7× faster than cycle-accurate HLS simulators, >100× faster than RTL simulation, and up to 42% resource savings).
 
-> For a detailed, topic-indexed guide to the architecture, module catalog, build/test matrix, git state, and known issues, see the local Knowledge Base at [`kb/index.md`](kb/index.md).
+Tested with **SystemC 2.3.3**.
+
+> For a detailed, topic-indexed guide to the architecture, RapidQ paper mapping, module catalog, build/test matrix, git state, and known issues, see the local Knowledge Base at [`kb/index.md`](kb/index.md).
 
 ## Prerequisites
 

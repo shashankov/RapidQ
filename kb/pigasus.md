@@ -2,7 +2,7 @@
 
 [← Back to Index](index.md)
 
-The [`pigasus/`](../pigasus) directory contains application-specific SystemC topologies, trace datasets, Python DSE (design-space exploration) sizing optimizers, and plotting scripts.
+The [`pigasus/`](../pigasus) directory contains application-specific SystemC topologies, trace datasets, Python DSE (design-space exploration) sizing optimizers, and plotting scripts used in the **RapidQ** paper (see [rapidq-paper.md](rapidq-paper.md) for the paper's modeling & tuning formulation).
 
 ---
 

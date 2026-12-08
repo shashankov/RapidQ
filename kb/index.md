@@ -6,6 +6,7 @@ Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home
 
 | Topic File | Contents |
 | :--- | :--- |
+| [rapidq-paper.md](rapidq-paper.md) | **RapidQ (IISWC 2026)** paper summary: server timing ($\alpha + n\beta$), NNZ sparsity workload model, front-to-back co-tuning, and mapping to repo benchmarks. |
 | [architecture.md](architecture.md) | Simulation kernel (`faas`, `faas_module`), TLM-2.0 memory manager & extensions, instrumented sockets, `recorder` stats, `property`, `trace`, and distributions. |
 | [modules.md](modules.md) | Reference catalog of all core simulator modules: sources, sinks, FIFOs, servers, forks, merge, replicate, route modifiers, monitors, and NoC blocks. |
 | [pigasus.md](pigasus.md) | `pigasus/` architecture case studies (Pigasus IDS, RAPIDD, Type1, 3D rendering, paper example), Python sizing optimizers, plotting scripts, and trace suites. |
@@ -17,6 +18,7 @@ Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home
 
 ## Quick Search Index (By Symbol / Concept / Directory)
 
+- **RapidQ Paper (IISWC 2026), Timing/Sparsity Models & Co-Tuning Flow**: [rapidq-paper.md](rapidq-paper.md)
 - **Simulation Loop, Warmup, Windowing, Graphing, JSON Stats**: `faas` → [architecture.md](architecture.md#global-controller-faas)
 - **Module Registry, Memory Manager (`mm`), Extensions (`faas_extension`, `routing_extension`, `trace_extension`)**: `faas_module`, `faas_mm_interface` → [architecture.md](architecture.md#base-module-memory-manager--tlm-extensions)
 - **Stats Aggregation, Modifiers (`GT`/`LT`), `.dat` Traces**: `recorder` → [architecture.md](architecture.md#statistics-properties--dynamic-traces)
