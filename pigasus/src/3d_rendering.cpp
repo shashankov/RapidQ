@@ -33,10 +33,13 @@ public:
             std::cout << "Could not open file " << mod_sizes_filename << std::endl;
             exit(1);
         }
-        while (!mod_sizes_file.eof()) {
-            double mod_size;
-            mod_sizes_file >> mod_size;
+        double mod_size;
+        while (mod_sizes_file >> mod_size) {
             mod_sizes.push_back(mod_size);
+        }
+        if (mod_sizes.empty()) {
+            std::cerr << "Error: Empty mod_sizes file " << mod_sizes_filename << std::endl;
+            exit(1);
         }
     }
 
@@ -89,7 +92,10 @@ SC_MODULE(Top)
             exit(1);
         }
         unsigned zculling_fifo_size;
-        fifo_sizes_file >> zculling_fifo_size;
+        if (!(fifo_sizes_file >> zculling_fifo_size)) {
+            std::cerr << "Error: Failed to read zculling_fifo_size from " << fifo_sizes_filename << std::endl;
+            exit(1);
+        }
 
         raster_fifo = new fifo_flit("raster_fifo", -1, 1);
         raster_server = new server_flit("raster_server");

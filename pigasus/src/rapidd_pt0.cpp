@@ -34,7 +34,7 @@ public:
             full = new sc_core::sc_signal<bool, SC_MANY_WRITERS>[num_targets];
         }
 
-        faas_module::module_map.emplace_back(faas_module::type::FAAS_STAGE, this);
+        this->set_module_type(faas_module::type::FAAS_STAGE);
         this->set_module_done(true);
     }
 
@@ -197,8 +197,10 @@ public:
     }
 
     ~fpm_helper() {
+        delete fpm_helper_replicate;
         delete fpm_helper_fifo;
         delete fpm_helper_server;
+        delete fpm_bypass_pass;
     }
 };
 
@@ -250,7 +252,7 @@ class nfpm: public stage {
     fusion_server   *nfpm_fuse;
     server_flit     *nfpm_rules_server;
 
-    sc_signal<bool, SC_MANY_WRITERS> fifo_full[2], fork_full[2];
+    sc_signal<bool, SC_MANY_WRITERS> fifo_full[3], fork_full[2];
 
 public:
     nfpm(::sc_core::sc_module_name name, double latency_cutoff) : stage(name, 1, 1) {
@@ -286,7 +288,7 @@ public:
         nfpm_rules_fifo->initiator.bind(nfpm_fuse->targets);
 
         nfpm_flit_server->initiator.bind(this->nfpm_fingerprint_fifo->target);
-        nfpm_fingerprint_fifo->full.bind(fifo_full[0]);
+        nfpm_fingerprint_fifo->full.bind(fifo_full[2]);
         nfpm_fingerprint_fifo->initiator.bind(nfpm_fuse->targets);
 
         nfpm_fuse->initiator.bind(nfpm_rules_server->target);
@@ -298,11 +300,15 @@ public:
     }
 
     ~nfpm() {
+        delete sm2nf_fork;
+        delete sm_safe_sink;
         delete nfpm_replicate;
         delete nfpm_flit_fifo;
         delete nfpm_rules_fifo;
         delete nfpm_flit_server;
         delete nfpm_fingerprint_fifo;
+        delete nfpm_fuse;
+        delete nfpm_rules_server;
     }
 
 };
@@ -320,10 +326,13 @@ public:
             std::cout << "Could not open file " << mod_sizes_filename << std::endl;
             exit(1);
         }
-        while (!mod_sizes_file.eof()) {
-            double mod_size;
-            mod_sizes_file >> mod_size;
+        double mod_size;
+        while (mod_sizes_file >> mod_size) {
             mod_sizes.push_back(mod_size);
+        }
+        if (mod_sizes.size() < 14) {
+            std::cerr << "Error: Expected at least 14 mod sizes in " << mod_sizes_filename << ", got " << mod_sizes.size() << std::endl;
+            exit(1);
         }
     }
 

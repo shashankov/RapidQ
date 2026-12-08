@@ -9,8 +9,8 @@ SRC=./src
 
 CFLAGS=-O3
 WFLAGS=-Wall
-LDFLAGS=-I../include -L../lib
-LDLIBS= -lsystemc -lfaas -lcgraph -lgvc
+LDFLAGS=-I../include -L../lib -L/usr/local/lib
+LDLIBS= -lfaas -lsystemc -lcgraph -lgvc
 
 DEPS:=$(INC)/faas_module.h \
 	  $(INC)/trace.h \
@@ -40,6 +40,7 @@ $(BUILD)/pigasus_fifo_opt \
 $(BUILD)/rapidd_pt0 \
 $(BUILD)/type1_pt0 \
 $(BUILD)/paper_example \
+$(BUILD)/paper_example_old \
 $(BUILD)/3d_rendering \
 $(BUILD)/pigasus_fccm \
 $(BUILD)/pigasus_fccm_flit

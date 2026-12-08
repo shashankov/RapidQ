@@ -13,7 +13,7 @@ OUTPUT_DIR = 'outputs/optimize_rapidd_pt0.1_onestage_rules_' + str(int(THRESHOLD
 OLD_OUTPUT_DIR = 'outputs/optimize_rapidd_pt0.1_' + str(int(0.1E-6 * 1E6)) + 'u_' + str(100) + '/'
 PERCENTILE = 100
 STAGE = 10
-MAX_SIZES = [[2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 1]] * 7
+MAX_SIZES = [[2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 1, 1, 1] for _ in range(10)]
 
 # Write mod_sizes.csv
 def write_mod_sizes(trace, mod_sizes):
@@ -92,7 +92,7 @@ def optimize(trace_index):
     script_name = script_name[:script_name.index('.py')]
 
     # Read mod sizes from old output results file
-    mod_sizes_old = [1] * 12
+    mod_sizes_old = [1] * 14
 
     # Open file for stdout
     f = open(OUTPUT_DIR + script_name + "_" + trace + "_" + str(int(THRESHOLD * 1E6)) + '.out', 'w')

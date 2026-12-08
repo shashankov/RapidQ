@@ -25,7 +25,7 @@ def write_mod_sizes(trace, mod_sizes):
 # Run build/pigasus_server_opt
 def run_pigasus_server_opt(trace, num_stages):
     # Redirect output and stderr to /dev/null
-    os.system('build/paper_example traces/paper_example/' + trace + '.csv ' + ' ' + OUTPUT_DIR + 'mod_sizes_' + trace + '.csv ' + str(THRESHOLD) + ' > /dev/null 2>&1')
+    os.system('build/paper_example_old traces/paper_example/' + trace + '.csv ' + OUTPUT_DIR + 'mod_sizes_' + trace + '.csv ' + str(THRESHOLD) + ' > /dev/null 2>&1')
 
 
 # Extract dropping numbers from json file

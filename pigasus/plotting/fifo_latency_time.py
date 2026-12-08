@@ -44,7 +44,7 @@ def run_trace(trace):
 
                 # Find counter for max_occupancy
                 for counter in counters:
-                    if 'latency' in counter['name']:
+                    if 'latency' in counter['name'] or 'flit_count' in counter['name']:
                         stats = counter['stats']
 
                         # Find stat for max

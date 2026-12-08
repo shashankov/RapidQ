@@ -33,6 +33,8 @@ public:
         if (num_targets > 0) {
             full = new sc_core::sc_signal<bool, SC_MANY_WRITERS>[num_targets];
         }
+        this->set_module_type(faas_module::type::FAAS_STAGE);
+        this->set_module_done(true);
     }
 
     sc_signal<bool, SC_MANY_WRITERS> &get_full(int target_id = 0) {
@@ -359,10 +361,14 @@ public:
             std::cout << "Could not open file " << fifo_sizes_filename << std::endl;
             exit(1);
         }
-        while (!fifo_sizes_file.eof()) {
-            int64_t fifo_size;
-            fifo_sizes_file >> fifo_size;
+        int64_t fifo_size;
+        while (fifo_sizes_file >> fifo_size) {
             fifo_sizes.push_back(fifo_size);
+        }
+        size_t req_sizes = (num_stages <= 1) ? 1 : (num_stages == 2 ? 9 : (size_t)num_stages + 7);
+        if (fifo_sizes.size() < req_sizes) {
+            std::cerr << "Error: Expected at least " << req_sizes << " fifo sizes in " << fifo_sizes_filename << ", got " << fifo_sizes.size() << std::endl;
+            exit(1);
         }
 
         // Instantiate components

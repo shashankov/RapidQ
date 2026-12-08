@@ -19,10 +19,13 @@ public:
             std::cout << "Could not open file " << mod_sizes_filename << std::endl;
             exit(1);
         }
-        while (!mod_sizes_file.eof()) {
-            double mod_size;
-            mod_sizes_file >> mod_size;
+        double mod_size;
+        while (mod_sizes_file >> mod_size) {
             mod_sizes.push_back(mod_size);
+        }
+        if (mod_sizes.empty()) {
+            std::cerr << "Error: Empty mod_sizes file " << mod_sizes_filename << std::endl;
+            exit(1);
         }
     }
 
@@ -58,10 +61,13 @@ SC_MODULE(Top)
 
             fifo_sizes = std::vector<uint64_t>(1, -1);
         } else {
-            while (!fifo_sizes_file.eof()) {
-                uint64_t fifo_size;
-                fifo_sizes_file >> fifo_size;
+            uint64_t fifo_size;
+            while (fifo_sizes_file >> fifo_size) {
                 fifo_sizes.push_back(fifo_size);
+            }
+            if (fifo_sizes.empty()) {
+                std::cerr << "Error: Empty fifo_sizes file " << fifo_sizes_filename << std::endl;
+                exit(1);
             }
         }
 
@@ -89,7 +95,7 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     if (argc < 3) {
-        std::cerr << "Usage: " << argv[0] << " <trace_file> <mod_sizes_file> [mod_sizes_file]" << std::endl;
+        std::cerr << "Usage: " << argv[0] << " <trace_file> <mod_sizes_file> [fifo_sizes_file]" << std::endl;
         return 1;
     }
     trace_file_name = argv[1];
@@ -110,7 +116,7 @@ int sc_main(int argc, char* argv[]) {
     sc_set_time_resolution(10, SC_MS);
     faas::set_global_seed(time(NULL));
 
-    Top top("top", trace_file_name, argv[2], argv[3]);
+    Top top("top", trace_file_name, argv[2], (argc > 3 ? argv[3] : ""));
     faas::initialize_graph("example");
 
     faas::run_simulation();

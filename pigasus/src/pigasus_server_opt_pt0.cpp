@@ -34,7 +34,7 @@ public:
             full = new sc_core::sc_signal<bool, SC_MANY_WRITERS>[num_targets];
         }
 
-        faas_module::module_map.emplace_back(faas_module::type::FAAS_STAGE, this);
+        this->set_module_type(faas_module::type::FAAS_STAGE);
         this->set_module_done(true);
     }
 
@@ -339,10 +339,13 @@ public:
             std::cout << "Could not open file " << mod_sizes_filename << std::endl;
             exit(1);
         }
-        while (!mod_sizes_file.eof()) {
-            double mod_size;
-            mod_sizes_file >> mod_size;
+        double mod_size;
+        while (mod_sizes_file >> mod_size) {
             mod_sizes.push_back(mod_size);
+        }
+        if (mod_sizes.size() < 12) {
+            std::cerr << "Error: Expected at least 12 mod sizes in " << mod_sizes_filename << ", got " << mod_sizes.size() << std::endl;
+            exit(1);
         }
     }
 

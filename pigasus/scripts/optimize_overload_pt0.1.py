@@ -24,12 +24,12 @@ def write_mod_sizes(trace, mod_sizes):
 # Run build/pigasus_server_opt
 def run_pigasus_server_opt(trace, num_stages):
     # Redirect output and stderr to /dev/null
-    os.system('build/overload_pt0 traces/overload/' + trace + '.csv ' + str(num_stages) + ' ' + OUTPUT_DIR + 'mod_sizes_' + trace + '.csv ' + str(THRESHOLD) + ' > /dev/null 2>&1')
+    os.system('build/rapidd_pt0 traces/overload/' + trace + '.csv ' + str(num_stages) + ' ' + OUTPUT_DIR + 'mod_sizes_' + trace + '.csv ' + str(THRESHOLD) + ' > /dev/null 2>&1')
 
 
 # Extract dropping numbers from json file
 def extract_dropping_numbers(trace):
-    with open('outputs/overload_opt/' + trace + "_" + str(int(THRESHOLD * 1E6)) + '/stats.json') as f:
+    with open('outputs/rapidd_opt/' + trace + "_" + str(int(THRESHOLD * 1E6)) + '/stats.json') as f:
         data = json.load(f)
         modules = data['modules']
 
@@ -46,7 +46,7 @@ def extract_dropping_numbers(trace):
 
 # Extract latency numbers from json file
 def extract_max_fifo_latency(trace):
-    with open('outputs/overload_opt/' + trace + "_" + str(int(THRESHOLD * 1E6)) + '/stats.json') as f:
+    with open('outputs/rapidd_opt/' + trace + "_" + str(int(THRESHOLD * 1E6)) + '/stats.json') as f:
         data = json.load(f)
         modules = data['modules']
 

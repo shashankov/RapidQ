@@ -152,6 +152,7 @@ SC_MODULE(Top)
         fpm2pg_fork->initiators.bind(pg_rule_fifo->target);
         fpm2pg_fork->blocked_sockets[0](fpm_fork_blocked[0]);
         fpm2pg_fork->blocked_sockets[1](pg_rule_full);
+        fpm_fork_blocked[0] = false;
 
         pg_rule_fifo->full.bind(pg_rule_full);
         pg_rule_fifo->initiator.bind(pg_rule_server->target);
@@ -161,7 +162,9 @@ SC_MODULE(Top)
         pg2nfpm_fork->initiators.bind(pg_sink->socket);
         pg2nfpm_fork->initiators.bind(nfpm_overflow_fork->target);
         pg2nfpm_fork->blocked_sockets[0](pg_fork_blocked[0]);
-        pg2nfpm_fork->blocked_sockets[1](pg_fork_blocked[0]);
+        pg2nfpm_fork->blocked_sockets[1](pg_fork_blocked[1]);
+        pg_fork_blocked[0] = false;
+        pg_fork_blocked[1] = false;
 
         nfpm_overflow_fork->initiators.bind(nfpm_flit_fifo->target);
         nfpm_overflow_fork->initiators.bind(cpu_merge->targets);
@@ -180,6 +183,7 @@ SC_MODULE(Top)
         nfpm2cpu_fork->initiators.bind(cpu_merge->targets);
         nfpm2cpu_fork->blocked_sockets[0](nfpm_fork_blocked[0]);
         nfpm2cpu_fork->blocked_sockets[1](cpu_full);
+        nfpm_fork_blocked[0] = false;
 
         cpu_merge->initiator.bind(cpu_fifo->target);
         cpu_fifo->full.bind(cpu_full);

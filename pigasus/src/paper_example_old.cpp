@@ -19,10 +19,13 @@ public:
             std::cout << "Could not open file " << mod_sizes_filename << std::endl;
             exit(1);
         }
-        while (!mod_sizes_file.eof()) {
-            double mod_size;
-            mod_sizes_file >> mod_size;
+        double mod_size;
+        while (mod_sizes_file >> mod_size) {
             mod_sizes.push_back(mod_size);
+        }
+        if (mod_sizes.empty()) {
+            std::cerr << "Error: Empty mod_sizes file " << mod_sizes_filename << std::endl;
+            exit(1);
         }
     }
 
@@ -73,11 +76,12 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <trace_file>" << std::endl;
+    if (argc < 3) {
+        std::cerr << "Usage: " << argv[0] << " <trace_file> <mod_sizes_file> [latency_cutoff]" << std::endl;
         return 1;
     }
     trace_file_name = argv[1];
+    double latency_cutoff = (argc > 3) ? atof(argv[3]) : 10E-6;
 
     // Get file name without extension and path
     std::string trace_file_name_str = trace_file_name;
@@ -91,11 +95,11 @@ int sc_main(int argc, char* argv[]) {
     }
 
     sc_report_handler::set_verbosity_level(SC_LOW);
-    faas::set_output_dir(("./outputs/paper_example/" + trace_file_name_str + "_" + std::to_string((int) (atof(argv[3])*1E6))).c_str());
+    faas::set_output_dir(("./outputs/paper_example/" + trace_file_name_str + "_" + std::to_string((int) (latency_cutoff * 1E6))).c_str());
     sc_set_time_resolution(10, SC_MS);
     faas::set_global_seed(time(NULL));
 
-    Top top("top", trace_file_name, argv[2], atof(argv[3]));
+    Top top("top", trace_file_name, argv[2], latency_cutoff);
     faas::initialize_graph("example");
 
     faas::run_simulation();

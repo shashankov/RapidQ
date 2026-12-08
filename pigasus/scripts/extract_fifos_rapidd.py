@@ -10,7 +10,7 @@ traces = ["trace", "trace_050", "trace_100", "trace_150", "trace_200", "trace_25
 
 # Run all traces
 for trace in traces:
-    os.system(f"build/rapidd_pt0 traces/rapidd/{trace}.csv 5 mod_sizes.csv 1E-6")
+    os.system(f"build/rapidd_pt0 traces/overload/{trace}.csv 5 mod_sizes.csv 1E-6")
 
 # Find all directories in the given directory
 def find_dirs(path):
