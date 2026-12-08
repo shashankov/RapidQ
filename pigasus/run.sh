@@ -6,5 +6,5 @@ executable=$1
 for trace in "${traces[@]}"
 do
     echo "Running $trace"
-    build/${executable} traces/$trace.csv &
+    ${executable} traces/$trace.csv $2 outputs/optimize_server_pt0_10u/mod_sizes_${trace}.csv &
 done

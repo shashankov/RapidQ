@@ -1,0 +1,110 @@
+#include "source_trace.h"
+#include "fifo.h"
+#include "server_flit.h"
+#include "replicate.h"
+#include "fusion_server.h"
+#include "fork_dd.h"
+#include "fork_overflow.h"
+#include "merge.h"
+#include "sink.h"
+
+class pigasus_source: public source_trace {
+    std::vector<double> mod_sizes;
+public:
+    pigasus_source(sc_core::sc_module_name name, std::string filename, std::string mod_sizes_filename,
+        bool is_open_system, unsigned int avg_window = 10)
+        : source_trace(name, filename, is_open_system, avg_window) {
+        std::ifstream mod_sizes_file(mod_sizes_filename);
+        if (!mod_sizes_file.is_open()) {
+            std::cout << "Could not open file " << mod_sizes_filename << std::endl;
+            exit(1);
+        }
+        while (!mod_sizes_file.eof()) {
+            double mod_size;
+            mod_sizes_file >> mod_size;
+            mod_sizes.push_back(mod_size);
+        }
+    }
+
+    void process_packet(std::unordered_map<std::string, double> packet_data,
+        std::unordered_map<std::string, double> &module_params) {
+        module_params["top.initiator"] = packet_data["packet_size"] * 64 / 256.0;
+
+        module_params["top.flit_fifo"] = packet_data["packet_size"] * 64 / 256;
+        module_params["top.flit_server"] = packet_data["packet_work"] * 64 / 256 / mod_sizes[0];
+    }
+};
+
+std::string trace_file_name;
+
+SC_MODULE(Top)
+{
+    pigasus_source   *initiator;
+
+    fifo             *flit_fifo;
+    server_flit      *flit_server;
+    sink             *sink_module;
+
+    sc_core::sc_signal<bool, SC_MANY_WRITERS> fpm_flit_full;
+
+    Top(::sc_core::sc_module_name name, std::string trace_filename, std::string mod_sizes_filename, double latency_cutoff = 10E-6) : ::sc_core::sc_module(name) {
+        initiator   = new pigasus_source("initiator", trace_file_name, mod_sizes_filename, false);
+
+        flit_fifo = new fifo("flit_fifo", -1, ceil(184.0*64/256));
+        flit_server = new server_flit("flit_server");
+        sink_module = new sink("sink_module", "-1");
+
+        // Connect components
+        initiator->socket.bind(flit_fifo->target);
+        flit_fifo->full.bind(fpm_flit_full);
+        flit_fifo->initiator.bind(flit_server->target);
+        flit_server->initiator.bind(sink_module->socket);
+
+        flit_fifo->add_stat<sc_time>("latency", recorder::stat_type::SUM, recorder::modifier_type::GT, {sc_time::from_seconds(latency_cutoff * 400E6)});
+    }
+
+    ~Top() {
+        delete initiator;
+
+        delete flit_fifo;
+        delete flit_server;
+        delete sink_module;
+    }
+};
+
+int sc_main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <trace_file>" << std::endl;
+        return 1;
+    }
+    trace_file_name = argv[1];
+
+    // Get file name without extension and path
+    std::string trace_file_name_str = trace_file_name;
+    size_t last_slash = trace_file_name_str.find_last_of("/");
+    if (last_slash != std::string::npos) {
+        trace_file_name_str = trace_file_name_str.substr(last_slash + 1);
+    }
+    size_t last_dot = trace_file_name_str.find_last_of(".");
+    if (last_dot != std::string::npos) {
+        trace_file_name_str = trace_file_name_str.substr(0, last_dot);
+    }
+
+    sc_report_handler::set_verbosity_level(SC_LOW);
+    faas::set_output_dir(("./outputs/paper_example/" + trace_file_name_str + "_" + std::to_string((int) (atof(argv[3])*1E6))).c_str());
+    sc_set_time_resolution(10, SC_MS);
+    faas::set_global_seed(time(NULL));
+
+    Top top("top", trace_file_name, argv[2], atof(argv[3]));
+    faas::initialize_graph("example");
+
+    faas::run_simulation();
+
+    faas::create_graph();
+
+    // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
+    // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
+    // recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});
+
+    return 0;
+}

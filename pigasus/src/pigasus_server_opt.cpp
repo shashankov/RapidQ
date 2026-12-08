@@ -9,6 +9,10 @@
 #include "sink.h"
 #include "passthrough.h"
 
+#include <iostream>
+#include <fstream>
+#include <list>
+
 // Abstract class for a stage in the pipeline
 class stage: public faas_module {
 protected:
@@ -22,6 +26,9 @@ public:
         initiators("initiators", num_initiators), targets("targets", num_targets) {
         if (num_initiators > 0) {
             full_in = new sc_core::sc_in<bool>*[num_initiators];
+            for (int i = 0; i < num_initiators; i++) {
+                full_in[i] = nullptr;
+            }
         }
         if (num_targets > 0) {
             full = new sc_core::sc_signal<bool, SC_MANY_WRITERS>[num_targets];
@@ -34,9 +41,20 @@ public:
 
     void bind_full(sc_core::sc_signal<bool, SC_MANY_WRITERS> &full, int initiator_id = 0) {
         if (full_in[initiator_id] == nullptr) {
-            SC_REPORT_ERROR("stage", "full_out not initialized");
+            SC_REPORT_WARNING("stage", "full_out not initialized");
+        } else if (full_in[initiator_id]->bind_count() > 0) {
+                SC_REPORT_WARNING("stage", "full_out already bound");
+        } else {
+            full_in[initiator_id]->bind(full);
         }
-        full_in[initiator_id]->bind(full);
+    }
+
+    int get_num_initiators() {
+        return num_initiators;
+    }
+
+    int get_num_targets() {
+        return num_targets;
     }
 
     sc_vector<faas_initiator_socket<>> initiators;
@@ -49,7 +67,7 @@ class fpm_flit: public stage {
 
 public:
     fpm_flit(::sc_core::sc_module_name name) : stage(name, 1, 1) {
-        fpm_flit_fifo = new fifo_flit("fpm_flit_fifo", -1, ceil(184.0*64/256));
+        fpm_flit_fifo = new fifo_flit("fpm_flit_fifo", 1024, ceil(184.0*64/256));
         fpm_flit_server = new server_flit("fpm_flit_server");
 
         this->targets[0].bind(fpm_flit_fifo->target);
@@ -80,9 +98,9 @@ public:
     fpm_rule(::sc_core::sc_module_name name) : stage(name, 1, 1) {
         fpm_len_replicate = new replicate("fpm_len_replicate", 8);
         for (int i = 0; i < 8; i++) {
-            fpm_widelen_fifo[i] = new fifo_flit(("fpm_widelen_fifo_" + std::to_string(i)).c_str(), -1, 1);
+            fpm_widelen_fifo[i] = new fifo_flit(("fpm_widelen_fifo_" + std::to_string(i)).c_str(), 16, 1);
             fpm_widelen_rule_server[i] = new server_flit(("fpm_widelen_rule_server_" + std::to_string(i)).c_str());
-            fpm_len_fifo[i] = new fifo_flit(("fpm_len_fifo_" + std::to_string(i)).c_str(), -1, 1);
+            fpm_len_fifo[i] = new fifo_flit(("fpm_len_fifo_" + std::to_string(i)).c_str(), 16, 1);
             fpm_len_rule_server[i] = new server_flit(("fpm_len_rule_server_" + std::to_string(i)).c_str());
         }
         fpm_len_fuse = new fusion_server("fpm_len_fuse", "-1", {1, 1, 1, 1, 1, 1, 1, 1});
@@ -129,7 +147,7 @@ public:
         fpm2pg_fork = new fork_dd("fpm2pg_fork", 2);
         fpm_sink = new sink("fpm_sink", "-1");
 
-        pg_rule_fifo = new fifo_flit("pg_rule_fifo", -1, 100);
+        pg_rule_fifo = new fifo_flit("pg_rule_fifo", 16, 1);
         pg_rule_server = new server_flit("pg_rule_server");
 
         this->targets[0].bind(fpm2pg_fork->target);
@@ -164,7 +182,8 @@ class nfpm_flit: public stage {
     fifo_flit       *nfpm_flit_fifo;
     server_flit     *nfpm_flit_server;
 
-    sc_signal<bool, SC_MANY_WRITERS> nfpm_flit_full, pg_fork_blocked[2];
+    sc_signal<bool, SC_MANY_WRITERS> nfpm_flit_full, pg_fork_blocked[2], dummy_full;
+    sc_in<bool>     dummy_full_in;
 public:
     nfpm_flit(::sc_core::sc_module_name name) : stage(name, 2, 1) {
         pg2nfpm_fork = new fork_dd("pg2nfpm_fork", 2);
@@ -173,7 +192,7 @@ public:
         nfpm_overflow_fork = new fork_overflow("nfpm_overflow_fork", 2);
         overflow_passthrough = new passthrough("overflow_passthrough");
 
-        nfpm_flit_fifo = new fifo_flit("nfpm_flit_fifo", 2048, ceil(184.0*64/128));
+        nfpm_flit_fifo = new fifo_flit("nfpm_flit_fifo", 1024, ceil(184.0*64/128));
         nfpm_flit_server = new server_flit("nfpm_flit_server");
 
         this->targets[0].bind(pg2nfpm_fork->target);
@@ -189,8 +208,10 @@ public:
         nfpm_overflow_fork->initiators.bind(overflow_passthrough->target);
         overflow_passthrough->initiator.bind(this->initiators[0]);
 
-        full_in[0] = &nfpm_overflow_fork->blocked_sockets[1];
+        full_in[0] = &dummy_full_in;
         nfpm_overflow_fork->blocked_sockets[0](nfpm_flit_full);
+        nfpm_overflow_fork->blocked_sockets[1](dummy_full);
+        dummy_full = true;
 
         nfpm_flit_fifo->full.bind(nfpm_flit_full);
         nfpm_flit_fifo->initiator.bind(nfpm_flit_server->target);
@@ -214,7 +235,7 @@ class nfpm_rule: public stage {
 
 public:
     nfpm_rule(::sc_core::sc_module_name name) : stage(name, 1, 1) {
-        nfpm_rule_fifo = new fifo_flit("nfpm_rule_fifo", -1, 100);
+        nfpm_rule_fifo = new fifo_flit("nfpm_rule_fifo", 16, 1);
         nfpm_rule_server = new server_flit("nfpm_rule_server");
 
         this->targets[0].bind(nfpm_rule_fifo->target);
@@ -280,97 +301,151 @@ public:
 };
 
 class pigasus_source: public source_trace {
+    std::vector<double> mod_sizes;
 public:
-    pigasus_source(sc_core::sc_module_name name, std::string filename,
+    pigasus_source(sc_core::sc_module_name name, std::string filename, std::string mod_sizes_filename,
         bool is_open_system, unsigned int avg_window = 10)
-        : source_trace(name, filename, is_open_system, avg_window) {}
+        : source_trace(name, filename, is_open_system, avg_window) {
+        std::ifstream mod_sizes_file(mod_sizes_filename);
+        if (!mod_sizes_file.is_open()) {
+            std::cout << "Could not open file " << mod_sizes_filename << std::endl;
+            exit(1);
+        }
+        while (!mod_sizes_file.eof()) {
+            double mod_size;
+            mod_sizes_file >> mod_size;
+            mod_sizes.push_back(mod_size);
+        }
+    }
 
     void process_packet(std::unordered_map<std::string, double> packet_data,
         std::unordered_map<std::string, double> &module_params) {
-        module_params["top.initiator"] = (packet_data["packet_size"] * 64 / 256.0);
+        module_params["top.initiator"] = (packet_data["packet_size"] * 64 / 250.0);
 
-        module_params["top.fpm_flit.fpm_flit_fifo"] = ceil(packet_data["packet_size"] * 64 / 256);
-        module_params["top.fpm_flit.fpm_flit_server"] = ceil(packet_data["packet_size"] * 64 / 256);
+        module_params["top.fpm_flit.fpm_flit_fifo"] = ceil(packet_data["packet_size"] * 64 / (256.0 * mod_sizes[0]));
+        module_params["top.fpm_flit.fpm_flit_server"] = ceil(packet_data["packet_size"] * 64 / (256.0 * mod_sizes[0]));
 
         for (int i = 0; i < 8; i++) {
             module_params["top.fpm_rule.fpm_widelen_fifo_" + std::to_string(i)] = floor(packet_data["sm_widerules_" + std::to_string(i)] / 32);
             module_params["top.fpm_rule.fpm_widelen_rule_server_" + std::to_string(i)] = floor(packet_data["sm_widerules_" + std::to_string(i)] / 32);
-            module_params["top.fpm_rule.fpm_len_fifo_" + std::to_string(i)] = packet_data["sm_rules_" + std::to_string(i)];
-            module_params["top.fpm_rule.fpm_len_rule_server_" + std::to_string(i)] = packet_data["sm_rules_" + std::to_string(i)];
+            module_params["top.fpm_rule.fpm_len_fifo_" + std::to_string(i)] = ceil(packet_data["sm_rules_" + std::to_string(i)] / mod_sizes[1 + i]);
+            module_params["top.fpm_rule.fpm_len_rule_server_" + std::to_string(i)] = ceil(packet_data["sm_rules_" + std::to_string(i)] / mod_sizes[1 + i]);
         }
 
         module_params["top.pg.fpm2pg_fork"] = (packet_data["sm_rules"] == 0) ? 0 : 1;
 
-        module_params["top.pg.pg_rule_fifo"] = ceil(packet_data["sm_rules"] / 4);
-        module_params["top.pg.pg_rule_server"] = ceil(packet_data["sm_rules"] / 4);
+        module_params["top.pg.pg_rule_fifo"] = ceil(packet_data["sm_rules"] / (4.0 * mod_sizes[9]));
+        module_params["top.pg.pg_rule_server"] = ceil(packet_data["sm_rules"] / (4.0 * mod_sizes[9]));
 
         module_params["top.nfpm_flit.pg2nfpm_fork"] = (packet_data["pg_rules"] == 0) ? 0 : 1;
 
-        module_params["top.nfpm_flit.nfpm_flit_fifo"] = ceil(packet_data["packet_size"] * 64 / 256);
-        module_params["top.nfpm_flit.nfpm_flit_server"] = ceil(packet_data["packet_size"] * 64 / 128);
-        module_params["top.nfpm_rule.nfpm_rule_fifo"] = ceil(packet_data["pg_rules"] / 2);
-        module_params["top.nfpm_rule.nfpm_rule_server"] = ceil(packet_data["pg_rules"] / 2);
+        module_params["top.nfpm_flit.nfpm_flit_fifo"] = ceil(packet_data["packet_size"] * 64 / (256.0 * mod_sizes[0]));
+        module_params["top.nfpm_flit.nfpm_flit_server"] = ceil(packet_data["packet_size"] * 64 / (128.0 * mod_sizes[10]));
+        module_params["top.nfpm_rule.nfpm_rule_fifo"] = ceil(packet_data["pg_rules"] / (2.0 * mod_sizes[11]));
+        module_params["top.nfpm_rule.nfpm_rule_server"] = ceil(packet_data["pg_rules"] / (2.0 * mod_sizes[11]));
 
         module_params["top.cpu.nfpm2cpu_fork"] = (packet_data["nf_rules"] == 0) ? 0 : 1;
 
-        module_params["top.cpu.cpu_fifo"] = packet_data["packet_size"] * 64 / 256;
+        module_params["top.cpu.cpu_fifo"] = packet_data["packet_size"] * 64 / (256.0 * mod_sizes[0]);
     }
 };
 
-std::string trace_file_name;
 
-
-SC_MODULE(Top)
-{
+typedef std::list<std::pair<std::pair<int, int>, std::pair<int, int>>> con_graph_t;
+class Top: public ::sc_core::sc_module {
+    int num_stages = 6;
+public:
     pigasus_source  *initiator;
     stage           *stages[6];
+    std::deque<sink> sinks;
+    sc_signal<bool, SC_MANY_WRITERS> full;
 
-    SC_CTOR(Top) {
+    Top(::sc_core::sc_module_name name, int num_stages, std::string trace_filename, std::string mod_sizes_filename,
+        con_graph_t socket_graph, con_graph_t full_graph) : ::sc_core::sc_module(name),
+        num_stages(num_stages) {
 
         // Instantiate components
-        initiator   = new pigasus_source("initiator", trace_file_name, false);
+        initiator   = new pigasus_source("initiator", trace_filename, mod_sizes_filename, true);
 
-        stages[0] = new fpm_flit("fpm_flit");
-        stages[1] = new fpm_rule("fpm_rule");
-        stages[2] = new pg("pg");
-        stages[3] = new nfpm_flit("nfpm_flit");
-        stages[4] = new nfpm_rule("nfpm_rule");
-        stages[5] = new cpu("cpu");
+        switch (num_stages) {
+            case 6:
+                stages[5] = new cpu("cpu");
+            case 5:
+                stages[4] = new nfpm_rule("nfpm_rule");
+            case 4:
+                stages[3] = new nfpm_flit("nfpm_flit");
+            case 3:
+                stages[2] = new pg("pg");
+            case 2:
+                stages[1] = new fpm_rule("fpm_rule");
+            case 1:
+                stages[0] = new fpm_flit("fpm_flit");
+                break;
+            default:
+                std::cout << "Invalid number of stages" << std::endl;
+        }
+
+        std::vector<std::vector<bool>> sinks_needed;
+        for (int i = 0; i < num_stages; i++) {
+            sinks_needed.emplace_back(stages[i]->get_num_initiators(), true);
+        }
+
+        initiator->socket.bind(stages[0]->targets[0]);
+        for (auto &edge: socket_graph) {
+            if (edge.first.first < num_stages && edge.second.first < num_stages) {
+                stages[edge.first.first]->initiators[edge.first.second].bind(stages[edge.second.first]->targets[edge.second.second]);
+                sinks_needed[edge.first.first][edge.first.second] = false;
+            }
+        }
+
+        for (auto &edge: full_graph) {
+            if (edge.first.first < num_stages && edge.second.first < num_stages) {
+                stages[edge.first.first]->bind_full(stages[edge.second.first]->get_full(edge.second.second), edge.first.second);
+            }
+        }
+
+        full = false;
+        for (int i = 0; i < num_stages; i++) {
+            for (unsigned j = 0; j < sinks_needed[i].size(); j++) {
+                if (sinks_needed[i][j]) {
+                    std::cout << "Creating sink " << i << " " << j << std::endl;
+                    sinks.emplace_back(("sink_" + std::to_string(i) + "_" + std::to_string(j)).c_str(), "-1");
+                    stages[i]->initiators[j].bind(sinks.back().socket);
+                    stages[i]->bind_full(full, j);
+                }
+            }
+        }
 
         // Connect components
-        initiator->socket.bind(stages[0]->targets[0]);
-        stages[0]->initiators[0].bind(stages[1]->targets[0]);
-        stages[1]->initiators[0].bind(stages[2]->targets[0]);
-        stages[2]->initiators[0].bind(stages[3]->targets[0]);
+        // stages[0]->initiators[0].bind(stages[1]->targets[0]);
+        // stages[1]->initiators[0].bind(stages[2]->targets[0]);
+        // stages[2]->initiators[0].bind(stages[3]->targets[0]);
 
-        stages[3]->initiators[0].bind(stages[5]->targets[1]);
-        stages[3]->initiators[1].bind(stages[4]->targets[0]);
-        stages[3]->bind_full(stages[5]->get_full(1), 0);
+        // stages[3]->initiators[0].bind(stages[5]->targets[1]);
+        // stages[3]->initiators[1].bind(stages[4]->targets[0]);
+        // stages[3]->bind_full(stages[5]->get_full(1), 0);
 
-        stages[4]->initiators[0].bind(stages[5]->targets[0]);
+        // stages[4]->initiators[0].bind(stages[5]->targets[0]);
     }
 
     ~Top() {
         delete initiator;
 
-        delete stages[0];
-        delete stages[1];
-        delete stages[2];
-        delete stages[3];
-        delete stages[4];
-        delete stages[5];
+        for (int i = 0; i < num_stages; i++) {
+            delete stages[i];
+        }
     }
 };
 
 int sc_main(int argc, char* argv[]) {
-    if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <trace_file>" << std::endl;
+    if (argc < 4) {
+        std::cerr << "Usage: " << argv[0] << " <trace_file> <num_stages> <mod_sizes_file>" << std::endl;
         return 1;
     }
-    trace_file_name = argv[1];
+    std::string trace_filename = argv[1];
 
     // Get file name without extension and path
-    std::string trace_file_name_str = trace_file_name;
+    std::string trace_file_name_str = trace_filename;
     size_t last_slash = trace_file_name_str.find_last_of("/");
     if (last_slash != std::string::npos) {
         trace_file_name_str = trace_file_name_str.substr(last_slash + 1);
@@ -381,11 +456,18 @@ int sc_main(int argc, char* argv[]) {
     }
 
     sc_report_handler::set_verbosity_level(SC_LOW);
-    faas::set_output_dir(("./outputs/pigasus_flit_opt/" + trace_file_name_str).c_str());
+    faas::set_output_dir(("./outputs/pigasus_server_opt/" + trace_file_name_str).c_str());
     sc_set_time_resolution(10, SC_MS);
     faas::set_global_seed(time(NULL));
 
-    Top top("top");
+    Top top("top", atoi(argv[2]), trace_filename, argv[3], {
+        {{0, 0}, {1, 0}},
+        {{1, 0}, {2, 0}},
+        {{2, 0}, {3, 0}},
+        {{3, 0}, {5, 1}},
+        {{3, 1}, {4, 0}},
+        {{4, 0}, {5, 0}}},
+        {{{3, 0}, {5, 1}}});
     // faas::initialize_graph("pigasus");
 
     faas::run_simulation();

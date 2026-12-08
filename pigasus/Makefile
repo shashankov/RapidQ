@@ -34,4 +34,12 @@ all: \
 $(BUILD)/pigasus_fifo \
 $(BUILD)/test_fifo \
 $(BUILD)/pigasus_flit_fifo \
-$(BUILD)/pigasus_flit_opt
+$(BUILD)/pigasus_server_opt \
+$(BUILD)/pigasus_server_opt_pt0 \
+$(BUILD)/pigasus_fifo_opt \
+$(BUILD)/rapidd_pt0 \
+$(BUILD)/type1_pt0 \
+$(BUILD)/paper_example \
+$(BUILD)/3d_rendering \
+$(BUILD)/pigasus_fccm \
+$(BUILD)/pigasus_fccm_flit

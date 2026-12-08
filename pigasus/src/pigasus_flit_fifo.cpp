@@ -115,7 +115,7 @@ SC_MODULE(Top)
 
         nfpm_overflow_fork = new fork_overflow("nfpm_overflow_fork", 2);
 
-        nfpm_flit_fifo = new fifo_flit("nfpm_flit_fifo", 2048, ceil(184.0*64/128));
+        nfpm_flit_fifo = new fifo_flit("nfpm_flit_fifo", -1, ceil(184.0*64/128));
         nfpm_flit_server = new server_flit("nfpm_flit_server");
         nfpm_rule_fifo = new fifo_flit("nfpm_rule_fifo", -1, 100);
         nfpm_rule_server = new server_flit("nfpm_rule_server");
@@ -251,8 +251,8 @@ int sc_main(int argc, char* argv[]) {
     Top top("top");
     faas::initialize_graph("pigasus");
 
-    faas::run_simulation();
-
+    faas::run_simulation(sc_time::from_seconds(100000), -1, 0, true);
+    // faas::run_simulation();
     faas::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
