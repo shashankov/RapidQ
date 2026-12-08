@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run FAAS unit tests, integration smoke tests, and plotter checks in parallel."""
 
+import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 import subprocess
@@ -98,32 +99,67 @@ def run_plotter_checks(env):
         return True, "PASS: plotter.py & event_plotter.py"
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Run FAAS test suite")
+    parser.add_argument(
+        "--group",
+        nargs="+",
+        choices=["unit", "integration", "usage", "plotter", "all"],
+        default=["all"],
+        help="Test groups to execute (default: all)",
+    )
+    parser.add_argument(
+        "--shard",
+        default="1/1",
+        help="Shard specification i/N (1-indexed) for splitting selected tests across CI jobs",
+    )
+    args = parser.parse_args()
+    idx_str, total_str = args.shard.split("/")
+    shard_idx, shard_total = int(idx_str), int(total_str)
+    if shard_total < 1 or shard_idx < 1 or shard_idx > shard_total:
+        parser.error(f"Invalid --shard '{args.shard}'; expected i/N with 1 <= i <= N")
+    groups = {"unit", "integration", "usage", "plotter"} if "all" in args.group else set(args.group)
+    return groups, shard_idx, shard_total
+
+
 def main():
+    groups, shard_idx, shard_total = parse_args()
     tests_dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(tests_dir)
 
     env = os.environ.copy()
     env["MPLBACKEND"] = "Agg"
 
-    jobs = []
-    for cmd in UNIT_TESTS:
-        jobs.append(("Unit", cmd, 0))
-    for cmd in INTEGRATION_TESTS:
-        jobs.append(("Integration", cmd, 0))
-    for cmd in USAGE_GUARD_TESTS:
-        jobs.append(("Usage", cmd, 1))
+    all_items = []
+    if "unit" in groups:
+        for cmd in UNIT_TESTS:
+            all_items.append(("Unit", cmd, 0))
+    if "integration" in groups:
+        for cmd in INTEGRATION_TESTS:
+            all_items.append(("Integration", cmd, 0))
+    if "usage" in groups:
+        for cmd in USAGE_GUARD_TESTS:
+            all_items.append(("Usage", cmd, 1))
+    if "plotter" in groups:
+        all_items.append(("Plotter", ["plotter.py & event_plotter.py"], None))
+
+    selected = [item for idx, item in enumerate(all_items) if (idx % shard_total) == (shard_idx - 1)]
+    if not selected:
+        print(f"Summary: 0/0 passed (empty shard {shard_idx}/{shard_total})")
+        return 0
 
     failures = 0
-    total = len(jobs) + 1
+    total = len(selected)
     workers = min(total, os.cpu_count() or 4)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {
-            pool.submit(run_cmd, cmd, env, expected_rc): (group, cmd)
-            for group, cmd, expected_rc in jobs
-        }
-        plotter_fut = pool.submit(run_plotter_checks, env)
-        future_map[plotter_fut] = ("Plotter", ["plotter.py & event_plotter.py"])
+        future_map = {}
+        for group, cmd, expected_rc in selected:
+            if group == "Plotter":
+                fut = pool.submit(run_plotter_checks, env)
+            else:
+                fut = pool.submit(run_cmd, cmd, env, expected_rc)
+            future_map[fut] = (group, cmd)
 
         results = []
         for fut in as_completed(future_map):

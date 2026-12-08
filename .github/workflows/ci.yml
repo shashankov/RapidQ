@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  build:
+    name: Build (libfaas, tests, pigasus)
     runs-on: ubuntu-24.04
 
     env:
@@ -19,7 +20,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install system and Python dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -27,9 +28,6 @@ jobs:
             cmake \
             graphviz \
             libgraphviz-dev \
-            python3 \
-            python3-matplotlib \
-            python3-pandas \
             wget \
             ca-certificates
 
@@ -53,34 +51,160 @@ jobs:
           sudo cmake --install /tmp/systemc-build
           rm -rf /tmp/systemc.tar.gz "/tmp/systemc-${{ env.SYSTEMC_VERSION }}" /tmp/systemc-build
 
-      - name: Link SystemC into /usr/local
+      - name: Install SystemC into /usr/local
         run: |
           sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
           sudo ldconfig
 
-      - name: Build core library (libfaas.a)
-        run: make -j"$(nproc)"
+      - name: Build core library, test binaries, and Pigasus models
+        run: |
+          make -j"$(nproc)"
+          make -j"$(nproc)" -C tests all
+          make -j"$(nproc)" -C pigasus all
 
-      - name: Build all unit and integration tests
-        run: make -j"$(nproc)" -C tests all
+      - name: Upload compiled test and Pigasus binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-binaries
+          path: |
+            tests/build/*
+            pigasus/build/*
+          retention-days: 1
 
-      - name: Run parallel test suite (unit, integration, plotter, CLI guards)
-        run: make test
+  unit-tests:
+    name: Unit Tests
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      SYSTEMC_VERSION: "3.0.3"
+      LD_LIBRARY_PATH: "/usr/local/lib"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz libgraphviz-dev python3
+      - name: Restore SystemC ${{ env.SYSTEMC_VERSION }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/systemc-${{ env.SYSTEMC_VERSION }}
+          key: systemc-${{ env.SYSTEMC_VERSION }}-${{ runner.os }}-x86_64-cxx17
+      - run: |
+          sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
+          sudo ldconfig
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-binaries
+      - run: chmod +x tests/build/*
+      - name: Run unit tests
+        run: (cd tests && python3 ./run_tests.py --group unit)
 
-      - name: Build all Pigasus and paper benchmark targets
-        run: make -j"$(nproc)" -C pigasus all
+  integration-tests:
+    name: Integration Tests (shard ${{ matrix.shard }})
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+    env:
+      SYSTEMC_VERSION: "3.0.3"
+      LD_LIBRARY_PATH: "/usr/local/lib"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime and plotter dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz libgraphviz-dev python3 python3-matplotlib python3-pandas
+      - name: Restore SystemC ${{ env.SYSTEMC_VERSION }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/systemc-${{ env.SYSTEMC_VERSION }}
+          key: systemc-${{ env.SYSTEMC_VERSION }}-${{ runner.os }}-x86_64-cxx17
+      - run: |
+          sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
+          sudo ldconfig
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-binaries
+      - run: chmod +x tests/build/*
+      - name: Run integration shard ${{ matrix.shard }}
+        run: (cd tests && python3 ./run_tests.py --group integration --shard "${{ matrix.shard }}")
 
-      - name: Run Pigasus tracked smoke test (paper_example)
+  plotter-and-usage-tests:
+    name: Plotters, CLI Guards & Python Syntax
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      SYSTEMC_VERSION: "3.0.3"
+      LD_LIBRARY_PATH: "/usr/local/lib"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz libgraphviz-dev python3 python3-matplotlib python3-pandas
+      - name: Restore SystemC ${{ env.SYSTEMC_VERSION }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/systemc-${{ env.SYSTEMC_VERSION }}
+          key: systemc-${{ env.SYSTEMC_VERSION }}-${{ runner.os }}-x86_64-cxx17
+      - run: |
+          sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
+          sudo ldconfig
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-binaries
+      - run: chmod +x tests/build/*
+      - name: Run plotter & CLI guard checks
+        run: (cd tests && python3 ./run_tests.py --group plotter usage)
+      - name: Syntax-check Python optimization and plotting scripts
+        run: python3 -m py_compile pigasus/scripts/*.py pigasus/plotting/*.py src/plot_scripts/*.py
+
+  pigasus-smoke:
+    name: Pigasus Smoke (${{ matrix.target }})
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ["paper_example", "pigasus_fccm", "pigasus_fccm_flit"]
+    env:
+      SYSTEMC_VERSION: "3.0.3"
+      LD_LIBRARY_PATH: "/usr/local/lib"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz libgraphviz-dev python3
+      - name: Restore SystemC ${{ env.SYSTEMC_VERSION }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/systemc-${{ env.SYSTEMC_VERSION }}
+          key: systemc-${{ env.SYSTEMC_VERSION }}-${{ runner.os }}-x86_64-cxx17
+      - run: |
+          sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
+          sudo ldconfig
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-binaries
+      - run: chmod +x pigasus/build/*
+      - name: Run Pigasus tracked smoke test (${{ matrix.target }})
         run: |
           TMP_SANDBOX="$(mktemp -d)"
           ln -s "$PWD/pigasus/build" "$TMP_SANDBOX/build"
           ln -s "$PWD/pigasus/traces" "$TMP_SANDBOX/traces"
           mkdir -p "$TMP_SANDBOX/outputs"
-          printf '1.5\n' > "$TMP_SANDBOX/mod_sizes.csv"
-          printf -- '-1\n' > "$TMP_SANDBOX/fifo_sizes.csv"
-          (cd "$TMP_SANDBOX" && ./build/paper_example traces/paper_example/1.csv mod_sizes.csv fifo_sizes.csv >/dev/null)
-          test -s "$TMP_SANDBOX/outputs/paper_example/1/stats.json"
+          if [ "${{ matrix.target }}" = "paper_example" ]; then
+            printf '1.5\n' > "$TMP_SANDBOX/mod_sizes.csv"
+            printf -- '-1\n' > "$TMP_SANDBOX/fifo_sizes.csv"
+            (cd "$TMP_SANDBOX" && ./build/paper_example traces/paper_example/1.csv mod_sizes.csv fifo_sizes.csv >/dev/null)
+            test -s "$TMP_SANDBOX/outputs/paper_example/1/stats.json"
+          else
+            printf '2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n4\n2\n' > "$TMP_SANDBOX/mod_sizes.csv"
+            printf -- '-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n' > "$TMP_SANDBOX/fifo_sizes.csv"
+            (cd "$TMP_SANDBOX" && ./build/${{ matrix.target }} traces/normal-7.csv 5 mod_sizes.csv fifo_sizes.csv >/dev/null)
+            test -s "$TMP_SANDBOX/outputs/${{ matrix.target }}/normal-7/stats.json"
+          fi
           rm -rf "$TMP_SANDBOX"
-
-      - name: Syntax-check Pigasus optimization and plotting scripts
-        run: python3 -m py_compile pigasus/scripts/*.py pigasus/plotting/*.py src/plot_scripts/*.py
