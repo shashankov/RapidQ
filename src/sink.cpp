@@ -3,6 +3,7 @@
 
 void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
+    set_module_done(false);
 
     trace_extension *trace_ext;
     trans.get_extension(trace_ext);
@@ -40,13 +41,14 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         for (auto& source_id : ext->source_id) {
             if (latency_recorders.find(source_id) == latency_recorders.end()) {
                 latency_recorders[source_id] = new recorder(this->name(), "latency from source " + std::to_string(source_id), SC_DEBUG, recorder::data_type::SC_TIME);
-                latency_recorders[source_id]->add_stats<sc_time>({recorder::stat_type::MEAN, recorder::stat_type::COUNT});
+                latency_recorders[source_id]->add_stats<sc_time>({recorder::stat_type::SUM, recorder::stat_type::MEAN});
             }
             latency_recorders[source_id]->record_event(sc_time_stamp(), next_free_time - ext->birth_time);
         }
         total_latency_recorder.record_event(sc_time_stamp(), next_free_time - ext->birth_time);
     }
 
+    set_module_done(true);
     total_packets_received++;
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
 }
@@ -105,10 +107,11 @@ sink::sink(sc_module_name name, std::string throughput)
 
     socket.register_b_transport(this, &sink::packet_received);
 
-    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::MEAN});
+    total_latency_recorder.add_stats<sc_time>({recorder::stat_type::SUM, recorder::stat_type::MEAN});
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
-    throughput_recorder.add_stats<sc_time>({
-        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
+
+    set_module_done(true);
 }
 
 sink::~sink() {

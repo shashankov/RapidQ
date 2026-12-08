@@ -23,7 +23,6 @@ void merge::packet_received(int socket_id, tlm::tlm_generic_payload& trans, sc_t
     total_packets_received[socket_id]++;
 
     trans.set_response_status(tlm::TLM_OK_RESPONSE);
-
 }
 
 void merge::start_of_simulation() {

@@ -10,6 +10,8 @@ void parallel_server::packet_received(tlm::tlm_generic_payload& trans, sc_time& 
         wait(transaction_done);
     }
 
+    set_module_done(false);
+
     trace_extension *trace_ext;
     trans.get_extension(trace_ext);
     sc_core::sc_time latency;
@@ -64,10 +66,13 @@ void parallel_server::send_process() {
 
             transaction_done.notify();
         }
+        set_module_done(true);
     }
 }
 
 void parallel_server::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 

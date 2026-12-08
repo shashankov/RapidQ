@@ -55,6 +55,6 @@ fork::fork(sc_core::sc_module_name name, unsigned num_sockets)
         counters.emplace_back(this->name(),
             ("fork_counter_" + std::to_string(i)).c_str(),
             SC_FULL, recorder::data_type::UINT);
-        counters.back().add_stats<unsigned>({recorder::stat_type::COUNT});
+        counters.back().add_stat<unsigned>(recorder::stat_type::COUNT);
     }
 }

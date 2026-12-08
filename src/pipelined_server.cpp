@@ -16,6 +16,8 @@ void pipelined_server::packet_received(tlm::tlm_generic_payload& trans, sc_time&
         wait(transaction_ready);
     }
 
+    set_module_done(false);
+
     tlm::tlm_generic_payload* current_transaction;
     // Copy the transaction to be sent
     if (trans.has_mm()) {
@@ -87,10 +89,12 @@ void pipelined_server::send_process() {
 
             transaction_done.notify();
         }
+        set_module_done(true);
     }
 }
 
 void pipelined_server::start_of_simulation() {
+    set_module_done(true);
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 

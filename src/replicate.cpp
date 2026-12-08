@@ -16,6 +16,8 @@ void replicate::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
     wait(delay);
     delay = SC_ZERO_TIME;
 
+    set_module_done(false);
+
     sc_event_and_list unblock_events;
     bool all_unblocked = true;
     for (unsigned i = 0; i < initiators.size(); i++) {
@@ -43,6 +45,8 @@ void replicate::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
 
         new_trans->release();
     }
+
+    set_module_done(true);
 
     // Not checking for response validity here
     // Responsibilty is delegated to the initiator

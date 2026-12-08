@@ -197,3 +197,13 @@ void faas_module::replace_distribution(const std::string& type_str) {
 unsigned faas_module::get_id() {
     return module_id;
 }
+
+bool faas_module::are_all_modules_done() {
+    for (auto const &module_done: module_done_vec) {
+        if (!module_done) {
+            return false;
+        }
+    }
+
+    return true;
+}

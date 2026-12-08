@@ -77,7 +77,7 @@ public:
     static void print_stats(std::string file_name);
     static void clear_stats();
 
-    static void run_simulation(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_windows = 1, unsigned num_warmup_windows = 0);
+    static void run_simulation(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_windows = 1, unsigned num_warmup_windows = 0, bool windowed_stats = false);
     static void run_simulation_interactive(sc_core::sc_time window = sc_core::SC_ZERO_TIME, unsigned num_warmup_windows = 0);
 
     static int plot(std::string ofile_name, std::list<std::string> plot_list);

@@ -124,8 +124,8 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();
 
-    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
-    drop_rate_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
+    drop_rate_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 source_mm::~source_mm() {

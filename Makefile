@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-Wall -g -O3 -I./include
+CFLAGS=-Wall -O3 -I./include
 
 SRC=./src
 INC=./include

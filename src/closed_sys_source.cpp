@@ -145,8 +145,8 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 
     target.register_b_transport(this, &closed_sys_source::packet_received);
 
-    send_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
-    recv_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    send_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
+    recv_throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 closed_sys_source::~closed_sys_source() {

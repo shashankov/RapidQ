@@ -1,5 +1,7 @@
 #include "faas.h"
 
+#include "faas_module.h"
+
 #include <fstream>
 #include <sys/stat.h>
 #include <cstdlib>
@@ -47,9 +49,8 @@ void faas::set_tracked_stat(std::string module_name, std::string metric, std::st
 
     tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" +
         recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
-    tracked_stat_recorder->add_stats<double>({recorder::stat_type::MEAN,
-        recorder::stat_type::COUNT, recorder::stat_type::VAR,
-        recorder::stat_type::STD});
+    tracked_stat_recorder->add_stats<double>({recorder::stat_type::SUM, recorder::stat_type::MEAN,
+        recorder::stat_type::VAR, recorder::stat_type::STD});
 }
 
 void faas::print_stats(std::string file_prefix) {
@@ -100,7 +101,7 @@ void faas::clear_stats() {
     }
 }
 
-void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows) {
+void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows, bool windowed_stats) {
     if (window == sc_core::SC_ZERO_TIME) {
         sc_core::sc_start();
     } else {
@@ -131,6 +132,15 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
                 tracked_stat_recorder->record_event(sc_core::sc_time_stamp(),
                     tracked_stat_func(tracked_recorder->get_stat(tracked_stat)));
                 tracked_recorder->clear_stats();
+            }
+
+            if (windowed_stats) {
+                print_stats("stats_" + std::to_string(i));
+                clear_stats();
+            }
+
+            if (faas_module::are_all_modules_done()) {
+                break; // All modules are done
             }
         }
         sc_core::sc_stop();

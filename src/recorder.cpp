@@ -74,6 +74,7 @@ void recorder::from_double(double data, void* result, data_type type) {
 }
 
 const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string = {
+    {recorder::stat_type::SUM, "sum"},
     {recorder::stat_type::MEAN, "mean"},
     {recorder::stat_type::TIME_AVERAGE, "time average"},
     {recorder::stat_type::MAX, "max"},
@@ -84,7 +85,14 @@ const std::unordered_map<recorder::stat_type, std::string> recorder::stat_string
     {recorder::stat_type::THROUGHPUT, "throughput"}
 };
 
+const std::unordered_map<recorder::modifier_type, std::string> recorder::mod_string = {
+    {recorder::modifier_type::NONE, "none"},
+    {recorder::modifier_type::GT, "greater than"},
+    {recorder::modifier_type::LT, "less than"}
+};
+
 const std::unordered_map<std::string, recorder::stat_type> recorder::string_stat = {
+    {"sum", recorder::stat_type::SUM},
     {"mean", recorder::stat_type::MEAN},
     {"time average", recorder::stat_type::TIME_AVERAGE},
     {"max", recorder::stat_type::MAX},
@@ -135,17 +143,22 @@ void recorder::set_output_dir(const char *dir) {
 
 void recorder::validate_stats() const {
     for (auto& stat : stats_list) {
-        switch (stat.first) {
+        switch (stat.first.first) {
+            case stat_type::SUM:
+                break;
             case stat_type::MEAN:
+                if (stats_list.find(std::make_pair(stat_type::SUM, stat.first.second)) == stats_list.end()) {
+                    SC_REPORT_ERROR("stat missing", "sum is required for mean");
+                }
             case stat_type::TIME_AVERAGE:
                 break;
             case stat_type::VAR:
-                if (stats_list.find(stat_type::MEAN) == stats_list.end()) {
-                    SC_REPORT_ERROR("stat missing", "mean is required for variance");
+                if (stats_list.find(std::make_pair(stat_type::SUM, stat.first.second)) == stats_list.end()) {
+                    SC_REPORT_ERROR("stat missing", "sum is required for variance");
                 }
                 break;
             case stat_type::STD:
-                if (stats_list.find(stat_type::VAR) == stats_list.end()) {
+                if (stats_list.find(std::make_pair(stat_type::VAR, stat.first.second)) == stats_list.end()) {
                     SC_REPORT_ERROR("stat missing", "variance is required for standard deviation");
                 }
                 break;
@@ -160,36 +173,44 @@ void recorder::validate_stats() const {
     }
 }
 
-double recorder::get_stat(stat_type stat) const {
-    if (stats_list.find(stat) == stats_list.end()) {
+double recorder::get_stat(stat_type stat, modifier_type mod) const {
+    if (stats_list.find(std::make_pair(stat, mod)) == stats_list.end()) {
         SC_REPORT_ERROR("stat not added", stat_string.at(stat).c_str());
     }
+    std::pair<stat_type, modifier_type> key = {stat, mod};
 
+    if (stats_list.find({stat_type::COUNT, modifier_type::NONE}) == stats_list.end()) {
+        SC_REPORT_ERROR("stat not added", "count");
+    }
+
+    unsigned count = *((unsigned *) stats_list.at({stat_type::COUNT, modifier_type::NONE}).get());
     switch(stat) {
+        case stat_type::SUM:
+            return to_double(stats_list.at(key).get(), this->dtype);
         case stat_type::MEAN:
-            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get(), this->dtype)/count);
+            return (count == 0) ? 0 : to_double(stats_list.at(std::make_pair(stat_type::SUM, mod)).get(), this->dtype)/count;
         case stat_type::TIME_AVERAGE: {
-            tavg_t *tavg = (tavg_t*)stats_list.at(stat).get();
-            return (count == 0) ? 0 : (to_double(stats_list.at(stat).get(), data_type::TAVG)
+            tavg_t *tavg = (tavg_t*)stats_list.at(key).get();
+            return (count == 0) ? 0 : (to_double(stats_list.at(key).get(), data_type::TAVG)
                 / (sc_core::sc_time_stamp() - tavg->start_time).to_seconds());
         }
         case stat_type::COUNT:
-            return (count);
+            return *((unsigned *) stats_list.at(key).get());
         case stat_type::THROUGHPUT: {
-            sc_core::sc_time *start_time = (sc_core::sc_time *) stats_list.at(stat).get();
+            sc_core::sc_time *start_time = (sc_core::sc_time *) stats_list.at(key).get();
             return (count == 0) ? 0 : (count / (sc_core::sc_time_stamp() - *start_time).to_seconds());
         }
         case stat_type::VAR: {
-            double xsquare = *((double *) (stats_list.at(stat).get()))/count;
-            double mean = to_double(stats_list.at(stat_type::MEAN).get(), this->dtype)/count;
+            double xsquare = *((double *) (stats_list.at(key).get()))/count;
+            double mean = to_double(stats_list.at(std::make_pair(stat_type::SUM, mod)).get(), this->dtype)/count;
             return count == 0 ? 0 : (xsquare - mean*mean);
         }
         case stat_type::STD: {
-            double var = get_stat(stat_type::VAR);
+            double var = get_stat(stat_type::VAR, mod);
             return sqrt(var);
         }
         case stat_type::MAX:
-            return to_double(stats_list.at(stat).get(), this->dtype);
+            return to_double(stats_list.at(key).get(), this->dtype);
         default:
             SC_REPORT_ERROR("unknown stat type", stat_string.at(stat).c_str());
     }
@@ -203,8 +224,16 @@ std::string recorder::get_stats() const {
     json += "\"stats\":[";
     if (stats_list.empty()) json += ",";
     for (auto &stat: stats_list) {
-        json += "{\"type\":\"" + stat_string.at(stat.first) + "\",";
-        json += "\"value\":" + std::to_string(get_stat(stat.first)) + "},";
+        json += "{\"type\":\"" + stat_string.at(stat.first.first) + "\",";
+        json += "\"modifier\":\"" + mod_string.at(stat.first.second) + "\",";
+        // Check if value is valid number
+        if (std::isnan(get_stat(stat.first.first, stat.first.second))) {
+            json += "\"value\":\"NaN\"},";
+        } else if (std::isinf(get_stat(stat.first.first, stat.first.second))) {
+            json += "\"value\":\"Inf\"},";
+        } else {
+            json += "\"value\":" + std::to_string(get_stat(stat.first.first, stat.first.second)) + "},";
+        }
     }
     json.pop_back();
     json += "]},";
@@ -231,11 +260,12 @@ void recorder::print_average_stats(std::string module_name, std::list<std::pair<
 }
 
 void recorder::clear_stats() {
-    count = 0;
     for (auto &stat: stats_list) {
-        switch(stat.first) {
-            case stat_type::MEAN:
+        switch(stat.first.first) {
+            case stat_type::SUM:
                 reset_data(stat.second.get(), this->dtype);
+                break;
+            case stat_type::MEAN:
                 break;
             case stat_type::TIME_AVERAGE:
                 reset_data(stat.second.get(), data_type::TAVG);
@@ -245,11 +275,17 @@ void recorder::clear_stats() {
                 break;
             case stat_type::THROUGHPUT:
                 *((sc_core::sc_time *) stat.second.get()) = sc_core::sc_time_stamp();
+                break;
+            case stat_type::MAX:
+                reset_data(stat.second.get(), this->dtype);
+                break;
             case stat_type::COUNT:
+                reset_data(stat.second.get(), data_type::UINT);
+                break;
             case stat_type::STD:
                 break;
             default:
-                SC_REPORT_ERROR("unknown stat type", stat_string.at(stat.first).c_str());
+                SC_REPORT_ERROR("unknown stat type", stat_string.at(stat.first.first).c_str());
         }
     }
 }

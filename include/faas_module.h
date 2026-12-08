@@ -87,7 +87,8 @@ protected:
         FAAS_ROUTING_TABLE,
         FAAS_DOUBLE_RING,
         FAAS_MESH_2D,
-        FAAS_REPLICATE
+        FAAS_REPLICATE,
+        FAAS_STAGE
     };
 
     static faas_mm_interface mm;
@@ -104,6 +105,13 @@ protected:
     faas_distribution_base *distribution = nullptr;
 
     virtual int set_property(std::string name, std::string value);
+
+    template <typename T>
+    int add_stat(std::string name, recorder::stat_type type, recorder::modifier_type mod = recorder::modifier_type::NONE , std::initializer_list<T> params = {}) {
+        SC_REPORT_WARNING("Not Implemented", "add_stat() not implemented");
+
+        return -1;
+    }
     void set_module_done(bool done);
 
     void before_end_of_elaboration();
@@ -122,4 +130,6 @@ public:
 
     faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
     virtual ~faas_module() {};
+
+    static bool are_all_modules_done();
 };

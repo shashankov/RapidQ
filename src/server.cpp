@@ -12,6 +12,8 @@ void server::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
         wait(transaction_done);
     }
 
+    set_module_done(false);
+
     // Copy the transaction to be sent
     if (trans.has_mm()) {
         current_transaction = &trans;
@@ -75,10 +77,13 @@ void server::send_process() {
         current_transaction = nullptr;
 
         transaction_done.notify(SC_ZERO_TIME);
+        set_module_done(true);
     }
 }
 
 void server::start_of_simulation() {
+    set_module_done(true);
+
     if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
@@ -131,8 +136,7 @@ server::server(sc_module_name name, std::string throughput)
 
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
     backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
-    throughput_recorder.add_stats<sc_time>({
-        recorder::stat_type::THROUGHPUT, recorder::stat_type::COUNT});
+    throughput_recorder.add_stats<sc_time>({recorder::stat_type::THROUGHPUT});
 }
 
 server::~server() {
