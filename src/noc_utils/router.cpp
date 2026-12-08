@@ -29,8 +29,8 @@
 // }
 
 void router::end_of_elaboration() {
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             crossbar_switch.delete_node();
             for (auto &input_buffer: input_buffers) {
                 input_buffer.delete_node();
@@ -41,9 +41,9 @@ void router::end_of_elaboration() {
             for (auto &delay_element: delay_elements) {
                 delay_element.delete_node();
             }
-        } else if (depth < faas::get_graph_depth()) {
-            agdelnode(faas::g, n);
-            sub_graph = agsubg(faas::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
+        } else if (depth < rapidq::get_graph_depth()) {
+            agdelnode(rapidq::g, n);
+            sub_graph = agsubg(rapidq::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
             crossbar_switch.add_to_subgraph(sub_graph);
             for (auto &input_buffer: input_buffers) {
                 input_buffer.add_to_subgraph(sub_graph);
@@ -65,8 +65,8 @@ void router::end_of_elaboration() {
 void router::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             for (auto &initiator: initiators) {
                 initiator.get_target_module()->make_edge(n);
             }
@@ -77,13 +77,13 @@ void router::start_of_simulation() {
 router::router(sc_core::sc_module_name name, unsigned noc_id,
     std::vector<unsigned> table, unsigned num_inputs,
     unsigned num_outputs, unsigned buffer_capacity, double delay)
-: faas_module(name)
+: rapidq_module(name)
 , crossbar_switch("crossbar")
 , targets("target", num_inputs)
 , initiators("initiator", num_outputs)
 , buffer_full("buffer_full", num_inputs) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing router module" << std::endl;
-    set_module_type(type::FAAS_ROUTER);
+    set_module_type(type::RAPIDQ_ROUTER);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 
@@ -107,14 +107,14 @@ router::router(sc_core::sc_module_name name, unsigned noc_id,
         delay_elements[i].initiator.bind(initiators[i]);
     }
 
-    if (depth == faas::get_graph_depth()) {
+    if (depth == rapidq::get_graph_depth()) {
         for (auto &target: targets) {
             target.set_module(this);
         }
         for (auto &initiator: initiators) {
             initiator.set_module(this);
         }
-    } else if (depth < faas::get_graph_depth()) {
+    } else if (depth < rapidq::get_graph_depth()) {
         for (unsigned i = 0; i < num_inputs; i++) {
             targets[i].set_module(&input_buffers[i]);
         }

@@ -3,18 +3,18 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <deque>
 // using namespace std;
 
-class merge: public faas_module {
+class merge: public rapidq_module {
 protected:
     unsigned long* total_packets_received;
 
@@ -30,6 +30,6 @@ public:
     merge(sc_core::sc_module_name name);
     ~merge();
 
-    faas_simple_initiator_socket<merge> initiator;
-    faas_multi_passthrough_target_socket<merge> targets;
+    rapidq_simple_initiator_socket<merge> initiator;
+    rapidq_multi_passthrough_target_socket<merge> targets;
 };

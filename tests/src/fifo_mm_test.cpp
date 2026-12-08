@@ -38,8 +38,8 @@ fifo_inst->initiator.bind(target->socket);
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_NONE);
     sc_set_time_resolution(1, SC_US);
-    faas::set_global_seed(time(NULL));
-    faas::set_output_dir("./outputs/fifo_mm_out");
+    rapidq::set_global_seed(time(NULL));
+    rapidq::set_output_dir("./outputs/fifo_mm_out");
 
     Top top("top");
 
@@ -48,9 +48,9 @@ int sc_main(int argc, char* argv[]) {
     //     strcpy(tracefile, argv[1]);
     // trace t("fifo_trace", tracefile);
 
-    faas::initialize_graph("fifo_mm_test");
-    faas::run_simulation(sc_time(1E5, SC_SEC));
-    faas::create_graph();
+    rapidq::initialize_graph("fifo_mm_test");
+    rapidq::run_simulation(sc_time(1E5, SC_SEC));
+    rapidq::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

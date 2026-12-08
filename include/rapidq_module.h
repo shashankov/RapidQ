@@ -10,22 +10,22 @@
 #include "property.h"
 #include "recorder.h"
 #include "trace.h"
-#include "faas.h"
-#include "faas_distribution.h"
+#include "rapidq.h"
+#include "rapidq_distribution.h"
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
 #include <queue>
 
-class faas_mm_interface: public tlm::tlm_mm_interface {
+class rapidq_mm_interface: public tlm::tlm_mm_interface {
     std::queue<tlm::tlm_generic_payload*> trans_pool;
 public:
     tlm::tlm_generic_payload* malloc();
     void free(tlm::tlm_generic_payload* trans);
 
-    faas_mm_interface();
-    ~faas_mm_interface();
+    rapidq_mm_interface();
+    ~rapidq_mm_interface();
 };
 
 class routing_extension: public tlm::tlm_extension<routing_extension> {
@@ -48,57 +48,57 @@ public:
     virtual void copy_from(tlm::tlm_extension_base const &ext);
 };
 
-class faas_extension: public tlm::tlm_extension<faas_extension> {
+class rapidq_extension: public tlm::tlm_extension<rapidq_extension> {
 public:
     std::vector<unsigned> source_id;
     sc_core::sc_time birth_time;
     std::vector<recorder*> latency_recorder;
     unsigned int transaction_id;
 
-    faas_extension() : transaction_id(0) {}
-    faas_extension(unsigned int id) : transaction_id(id) {}
+    rapidq_extension() : transaction_id(0) {}
+    rapidq_extension(unsigned int id) : transaction_id(id) {}
 
     virtual tlm::tlm_extension_base* clone() const;
     virtual void copy_from(tlm::tlm_extension_base const &ext);
 };
 
-class faas_module: public sc_core::sc_module {
+class rapidq_module: public sc_core::sc_module {
 private:
     friend class trace;
-    friend class faas;
+    friend class rapidq;
 
 protected:
     enum class type {
-        FAAS_SOURCE,
-        FAAS_CLOSED_SOURCE,
-        FAAS_SINK,
-        FAAS_SERVER,
-        FAAS_PIPELINED_SERVER,
-        FAAS_PARALLEL_SERVER,
-        FAAS_FUSION_SERVER,
-        FAAS_FIFO,
-        FAAS_MONITOR,
-        FAAS_MERGE,
-        FAAS_FORK_OVERFLOW,
-        FAAS_FORK_RR,
-        FAAS_FORK_DD,
-        FAAS_FORK_BURST,
-        FAAS_ROUTE_MODIFIER,
-        FAAS_ROUTE_MODIFIER_RR,
-        FAAS_STOCHASTIC_ROUTE_MODIFIER,
-        FAAS_CROSSBAR,
-        FAAS_ROUTER,
-        FAAS_ROUTING_TABLE,
-        FAAS_DOUBLE_RING,
-        FAAS_MESH_2D,
-        FAAS_REPLICATE,
-        FAAS_STAGE
+        RAPIDQ_SOURCE,
+        RAPIDQ_CLOSED_SOURCE,
+        RAPIDQ_SINK,
+        RAPIDQ_SERVER,
+        RAPIDQ_PIPELINED_SERVER,
+        RAPIDQ_PARALLEL_SERVER,
+        RAPIDQ_FUSION_SERVER,
+        RAPIDQ_FIFO,
+        RAPIDQ_MONITOR,
+        RAPIDQ_MERGE,
+        RAPIDQ_FORK_OVERFLOW,
+        RAPIDQ_FORK_RR,
+        RAPIDQ_FORK_DD,
+        RAPIDQ_FORK_BURST,
+        RAPIDQ_ROUTE_MODIFIER,
+        RAPIDQ_ROUTE_MODIFIER_RR,
+        RAPIDQ_STOCHASTIC_ROUTE_MODIFIER,
+        RAPIDQ_CROSSBAR,
+        RAPIDQ_ROUTER,
+        RAPIDQ_ROUTING_TABLE,
+        RAPIDQ_DOUBLE_RING,
+        RAPIDQ_MESH_2D,
+        RAPIDQ_REPLICATE,
+        RAPIDQ_STAGE
     };
 
-    static faas_mm_interface mm;
+    static rapidq_mm_interface mm;
 
     static std::unordered_map<std::string, unsigned> module_name_map;
-    static std::vector<std::pair<type, faas_module*>> module_map;
+    static std::vector<std::pair<type, rapidq_module*>> module_map;
     static std::vector<bool> module_done_vec;
     static unsigned module_count;
 
@@ -106,7 +106,7 @@ protected:
     std::string file_prefix;
 
     std::default_random_engine generator;
-    faas_distribution_base *distribution = nullptr;
+    rapidq_distribution_base *distribution = nullptr;
 
     virtual int set_property(std::string name, std::string value);
 
@@ -129,12 +129,12 @@ public:
     void replace_distribution(const std::string& type_str);
 
     unsigned get_id();
-    inline const Agedge_t *make_edge(Agnode_t *m) { return agedge(faas::g, m, n, 0, 1); }
-    inline void delete_node() { agdelnode(faas::g, n); n = nullptr; }
+    inline const Agedge_t *make_edge(Agnode_t *m) { return agedge(rapidq::g, m, n, 0, 1); }
+    inline void delete_node() { agdelnode(rapidq::g, n); n = nullptr; }
     inline void add_to_subgraph(Agraph_t *sub_graph) { n = agsubnode(sub_graph, n, 1); }
 
-    faas_module(sc_core::sc_module_name name, std::string file_prefix = "");
-    virtual ~faas_module() {};
+    rapidq_module(sc_core::sc_module_name name, std::string file_prefix = "");
+    virtual ~rapidq_module() {};
 
     static bool are_all_modules_done();
 };

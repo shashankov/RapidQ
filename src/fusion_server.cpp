@@ -32,15 +32,15 @@ void fusion_server::packet_received(int socket_id, tlm::tlm_generic_payload& tra
             current_transaction->deep_copy_from(trans);
         }
     } else {
-        // Get FAAS extension
-        faas_extension *current_ext, *ext;
+        // Get RapidQ extension
+        rapidq_extension *current_ext, *ext;
         current_transaction->get_extension(current_ext);
         trans.get_extension(ext);
         if (ext != nullptr && current_ext != nullptr) {
             current_ext->source_id.insert(current_ext->source_id.end(), ext->source_id.begin(), ext->source_id.end());
             current_ext->latency_recorder.insert(current_ext->latency_recorder.end(), ext->latency_recorder.begin(), ext->latency_recorder.end());
         } else if (ext != nullptr) {
-            current_transaction->set_auto_extension(static_cast<faas_extension*>(ext->clone()));
+            current_transaction->set_auto_extension(static_cast<rapidq_extension*>(ext->clone()));
         }
     }
 
@@ -113,7 +113,7 @@ void fusion_server::start_of_simulation() {
     transaction_ready_events = std::vector<sc_event>(targets.size());
     all_received_events = std::vector<sc_event>(targets.size());
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void fusion_server::end_of_simulation() {
@@ -147,7 +147,7 @@ int fusion_server::set_property(std::string name, std::string value) {
 }
 
 fusion_server::fusion_server(sc_module_name name, std::string throughput, std::vector<unsigned> fuse_count)
-: faas_module(name)
+: rapidq_module(name)
 , utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
 , backpressure_recorder(this->name(), "backpressure", SC_MEDIUM, recorder::data_type::TAVG)
 , throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
@@ -156,9 +156,9 @@ fusion_server::fusion_server(sc_module_name name, std::string throughput, std::v
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fusion_server module" << std::endl;
-    set_module_type(type::FAAS_FUSION_SERVER);
+    set_module_type(type::RAPIDQ_FUSION_SERVER);
 
-    distribution = faas_distribution_base::create_distribution("exponential", throughput);
+    distribution = rapidq_distribution_base::create_distribution("exponential", throughput);
 
     targets.register_b_transport(this, &fusion_server::packet_received);
     SC_THREAD(send_process);

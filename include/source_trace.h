@@ -3,12 +3,12 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <list>
@@ -16,7 +16,7 @@ using namespace sc_dt;
 
 
 // This is a abstract class for source modules which playback a trace file
-class source_trace: public faas_module {
+class source_trace: public rapidq_module {
 protected:
     friend class trace;
 
@@ -53,5 +53,5 @@ public:
         bool is_open_system, unsigned int avg_window = 10);
     ~source_trace();
 
-    faas_simple_initiator_socket<source_trace> socket;
+    rapidq_simple_initiator_socket<source_trace> socket;
 };

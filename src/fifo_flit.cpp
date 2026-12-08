@@ -200,7 +200,7 @@ void fifo_flit::send_process() {
 void fifo_flit::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void fifo_flit::end_of_simulation() {
@@ -223,7 +223,7 @@ void fifo_flit::end_of_simulation() {
 }
 
 fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost_full_offset)
-: faas_module(name)
+: rapidq_module(name)
 , fifo_capacity("fifo_capacity", std::max(fifo_capacity, almost_full_offset), file_prefix)
 , occupancy_recorder(file_prefix, "occupancy", SC_HIGH)
 , max_occupancy_recorder(file_prefix, "max_occupancy", SC_HIGH, recorder::data_type::UINT)
@@ -233,7 +233,7 @@ fifo_flit::fifo_flit(sc_core::sc_module_name name, uint64_t fifo_capacity, uint6
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fifo module" << std::endl;
-    set_module_type(type::FAAS_FIFO);
+    set_module_type(type::RAPIDQ_FIFO);
 
     target.register_b_transport(this, &fifo_flit::packet_received);
 

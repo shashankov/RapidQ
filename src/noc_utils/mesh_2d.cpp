@@ -1,14 +1,14 @@
 #include "noc_utils/mesh_2d.h"
 
 void mesh_2d::end_of_elaboration() {
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             for (auto &router: routers) {
                 router.delete_node();
             }
-        } else if (depth < faas::get_graph_depth()) {
-            agdelnode(faas::g, n);
-            sub_graph = agsubg(faas::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
+        } else if (depth < rapidq::get_graph_depth()) {
+            agdelnode(rapidq::g, n);
+            sub_graph = agsubg(rapidq::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
 
             for (auto &router: routers) {
                 router.add_to_subgraph(sub_graph);
@@ -24,8 +24,8 @@ void mesh_2d::end_of_elaboration() {
 void mesh_2d::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             for (auto &initiator: initiators) {
                 initiator.get_target_module()->make_edge(n);
             }
@@ -35,13 +35,13 @@ void mesh_2d::start_of_simulation() {
 
 mesh_2d::mesh_2d(sc_core::sc_module_name name, unsigned num_rows, unsigned num_cols,
     unsigned buffer_capacity, double delay)
-: faas_module(name)
+: rapidq_module(name)
 , targets("target", num_rows * num_cols)
 , initiators("initiator", num_rows * num_cols)
 , buffer_full("buffer_full", num_rows * num_cols)
 , buffer_full_signals("buffer_full_signals", num_rows * num_cols * 5) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing 2D mesh NoC module" << std::endl;
-    set_module_type(type::FAAS_MESH_2D);
+    set_module_type(type::RAPIDQ_MESH_2D);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 
@@ -79,14 +79,14 @@ mesh_2d::mesh_2d(sc_core::sc_module_name name, unsigned num_rows, unsigned num_c
         }
     }
 
-    if (depth == faas::get_graph_depth()) {
+    if (depth == rapidq::get_graph_depth()) {
         for (auto &target: targets) {
             target.set_module(this);
         }
         for (auto &initiator: initiators) {
             initiator.set_module(this);
         }
-    } else if (depth < faas::get_graph_depth()) {
+    } else if (depth < rapidq::get_graph_depth()) {
         for (unsigned i = 0; i < num_routers; i++) {
             targets[i].set_module(&routers[i]);
             initiators[i].set_module(&routers[i]);

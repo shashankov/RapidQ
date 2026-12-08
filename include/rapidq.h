@@ -23,8 +23,8 @@
     if (sc_core::sc_report_handler::get_verbosity_level() >= VERB)   \
         std::cout
 
-class faas {
-    friend class faas_module;
+class rapidq {
+    friend class rapidq_module;
     friend class crossbar;
     friend class double_ring;
     friend class source;

@@ -29,7 +29,7 @@ void clocked_sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& del
         next_free_time = sc_time_stamp() + delay + clk_in_interface->period() * ((*distribution)(generator) + 1);
     }
 
-    faas_extension* ext;
+    rapidq_extension* ext;
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
@@ -47,13 +47,13 @@ void clocked_sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& del
 }
 
 clocked_sink::clocked_sink(sc_module_name name, double throughput)
-: faas_module(name)
+: rapidq_module(name)
 , throughput("throughput", throughput, file_prefix)
 , clk_in("clk_in")
 , rst_in("rst_in")
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked sink module" << std::endl;
-    set_module_type(type::FAAS_SINK);
+    set_module_type(type::RAPIDQ_SINK);
 
     socket.register_b_transport(this, &clocked_sink::packet_received);
 }

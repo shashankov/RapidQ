@@ -26,7 +26,7 @@ void socket_monitor::packet_received(tlm::tlm_generic_payload& trans, sc_time& d
 void socket_monitor::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void socket_monitor::end_of_simulation() {
@@ -34,12 +34,12 @@ void socket_monitor::end_of_simulation() {
 }
 
 socket_monitor::socket_monitor(sc_core::sc_module_name name)
-: faas_module(name)
+: rapidq_module(name)
 , transport_recorder(file_prefix, "transport", SC_FULL)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing socket monitor module" << std::endl;
-    set_module_type(type::FAAS_MONITOR);
+    set_module_type(type::RAPIDQ_MONITOR);
 
     target.register_b_transport(this, &socket_monitor::packet_received);
 }

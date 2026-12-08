@@ -2,7 +2,7 @@
 
 [← Back to Index](index.md)
 
-All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport`.
+All modules below inherit `rapidq_module` and communicate via TLM-2.0 `b_transport`.
 
 ---
 
@@ -13,12 +13,12 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 - **Sockets**: `socket` (initiator)
 - **Behavior**: Open-loop generator allocating raw `new tlm_generic_payload` transactions with exponential inter-arrival times; drops packets if downstream `b_transport` blocks past next arrival time.
 - **Properties**: `throughput` (`set_property`), `max_count`, `avg_window`.
-- **Recorders**: `throughput` (`inst_throughput`, `SC_HIGH`), `latency` (`SC_FULL`, attached to `faas_extension`).
+- **Recorders**: `throughput` (`inst_throughput`, `SC_HIGH`), `latency` (`SC_FULL`, attached to `rapidq_extension`).
 
 ### `source_mm` ([source_mm.h](../include/source_mm.h), [source_mm.cpp](../src/source_mm.cpp))
 - **Constructor**: `source_mm(name, std::string throughput = "", unsigned long max_count = -1, unsigned int avg_window = 10)`
 - **Sockets**: `socket` (initiator)
-- **Behavior**: Open-loop pooled-MM (`faas_module::mm`) generator using `faas_distribution_base` (defaults to `"exponential"`).
+- **Behavior**: Open-loop pooled-MM (`rapidq_module::mm`) generator using `rapidq_distribution_base` (defaults to `"exponential"`).
 - **Properties**: `max_count`, `avg_window`; `set_property` supports `"throughput"` and `"distribution"`.
 - **Recorders**: `inst_throughput` (`SC_FULL`), `latency` (`SC_HIGH`), `throughput` (`SC_MEDIUM`, `{THROUGHPUT}`), `drop_rate` (`SC_MEDIUM`, `{THROUGHPUT}`).
 
@@ -43,7 +43,7 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 ### `sink` ([sink.h](../include/sink.h), [sink.cpp](../src/sink.cpp))
 - **Constructor**: `sink(name, std::string throughput = "2")`
 - **Sockets**: `socket` (target)
-- **Behavior**: Terminal consumer servicing packets according to `distribution` or `trace_extension::params[module_id]`, updating upstream `faas_extension::latency_recorder`s.
+- **Behavior**: Terminal consumer servicing packets according to `distribution` or `trace_extension::params[module_id]`, updating upstream `rapidq_extension::latency_recorder`s.
 - **Properties**: `set_property` supports `"throughput"` and `"distribution"`.
 - **Recorders**: `total latency` (`SC_DEBUG`, `SUM`/`MEAN`), per-source `latency from source <id>` (`SC_DEBUG`, `SUM`/`MEAN`), `utilization` (`SC_MEDIUM`, `TIME_AVERAGE`), `throughput` (`SC_MEDIUM`, `THROUGHPUT` — currently never recorded).
 
@@ -107,7 +107,7 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 
 ### `merge`, `replicate`, `passthrough`, `socket_monitor`
 - **`merge`** ([merge.h](../include/merge.h), [src/merge.cpp](../src/merge.cpp)): Multi-target to single-initiator arbiter serialized via `send_mutex` and `next_free_time`.
-- **`replicate`** ([replicate.h](../include/replicate.h), [src/replicate.cpp](../src/replicate.cpp)): Broadcasts incoming transaction to all `initiators` (cloning via `faas_module::mm`) once all `blocked_sockets` are `false`.
+- **`replicate`** ([replicate.h](../include/replicate.h), [src/replicate.cpp](../src/replicate.cpp)): Broadcasts incoming transaction to all `initiators` (cloning via `rapidq_module::mm`) once all `blocked_sockets` are `false`.
 - **`passthrough`** ([passthrough.h](../include/passthrough.h), [src/passthrough.cpp](../src/passthrough.cpp)): Zero-overhead forwarding (`target` → `initiator`).
 - **`socket_monitor`** ([socket_monitor.h](../include/socket_monitor.h), [src/socket_monitor.cpp](../src/socket_monitor.cpp)): Logs `(completion_time, start_time)` to `transport.dat` (`SC_FULL`).
 
@@ -122,6 +122,6 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 
 - **`crossbar`** ([crossbar.h](../include/noc_utils/crossbar.h), [src/noc_utils/crossbar.cpp](../src/noc_utils/crossbar.cpp)): N×M switch routing via `routing_extension::routes[module_id]` with per-output `send_mutex` & `next_free_time`.
 - **`routing_table`** ([routing_table.h](../include/noc_utils/routing_table.h), [src/noc_utils/routing_table.cpp](../src/noc_utils/routing_table.cpp)): Translates `routes[noc_id]` through lookup vector `table` into `routes[crossbar_id]`.
-- **`router`** ([router.h](../include/noc_utils/router.h), [src/noc_utils/router.cpp](../src/noc_utils/router.cpp)): Composite router with `fifo` `input_buffers`, `routing_tables`, `crossbar_switch`, and constant-delay `server` `delay_elements`. Supports hierarchical Graphviz subgraphs via `faas::get_graph_depth()`.
+- **`router`** ([router.h](../include/noc_utils/router.h), [src/noc_utils/router.cpp](../src/noc_utils/router.cpp)): Composite router with `fifo` `input_buffers`, `routing_tables`, `crossbar_switch`, and constant-delay `server` `delay_elements`. Supports hierarchical Graphviz subgraphs via `rapidq::get_graph_depth()`.
 - **`double_ring`** ([double_ring.h](../include/noc_utils/double_ring.h), [src/noc_utils/double_ring.cpp](../src/noc_utils/double_ring.cpp)): Bidirectional shortest-hop ring of `num_routers` 3-port `router`s (port `0` local, `1` clockwise, `2` counter-clockwise).
 - **`mesh_2d`** ([mesh_2d.h](../include/noc_utils/mesh_2d.h), [src/noc_utils/mesh_2d.cpp](../src/noc_utils/mesh_2d.cpp)): `num_rows × num_cols` 2D mesh of XY-routed `mesh_router`s (derived from `router`; port `0` local, dynamic directional ports `NORTH`/`EAST`/`SOUTH`/`WEST`).

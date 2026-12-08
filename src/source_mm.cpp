@@ -22,7 +22,7 @@ void source_mm::update_packets_sent(sc_time curr_time, sc_time delay) {
 void source_mm::start_of_simulation() {
     set_module_done(false);
 
-    if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 
 int source_mm::set_property(std::string name, std::string value) {
@@ -42,7 +42,7 @@ int source_mm::set_property(std::string name, std::string value) {
 
 void source_mm::thread_process() {
     tlm::tlm_generic_payload* trans;
-    faas_extension* ext;
+    rapidq_extension* ext;
 
     char* data;
 
@@ -53,7 +53,7 @@ void source_mm::thread_process() {
     while(total_packets_sent != max_count) {
         prev = sc_time_stamp() + delay;
 
-        trans = faas_module::mm.malloc();
+        trans = rapidq_module::mm.malloc();
         trans->get_extension(ext);
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
@@ -108,7 +108,7 @@ void source_mm::thread_process() {
 
 source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
     unsigned long max_count, unsigned int avg_window)
-: faas_module(name)
+: rapidq_module(name)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
 , inst_throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
@@ -117,9 +117,9 @@ source_mm::source_mm(sc_core::sc_module_name name, std::string throughput,
 , drop_rate_recorder(this->name(), "drop_rate", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_mm module" << std::endl;
-    set_module_type(type::FAAS_SOURCE);
+    set_module_type(type::RAPIDQ_SOURCE);
 
-    distribution = faas_distribution_base::create_distribution("exponential", throughput);
+    distribution = rapidq_distribution_base::create_distribution("exponential", throughput);
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();

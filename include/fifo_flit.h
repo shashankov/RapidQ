@@ -3,18 +3,18 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <queue>
 // using namespace std;
 
-class fifo_flit: public faas_module {
+class fifo_flit: public rapidq_module {
 private:
     property<unsigned long> fifo_capacity;
     recorder occupancy_recorder, max_occupancy_recorder, latency_recorder;
@@ -66,6 +66,6 @@ public:
     }
 
     sc_core::sc_out<bool> full;
-    faas_simple_target_socket<fifo_flit> target;
-    faas_simple_initiator_socket<fifo_flit> initiator;
+    rapidq_simple_target_socket<fifo_flit> target;
+    rapidq_simple_initiator_socket<fifo_flit> initiator;
 };

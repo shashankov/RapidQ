@@ -119,19 +119,19 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
-    faas::set_output_dir("./outputs/double_ring_test");
+    rapidq::set_output_dir("./outputs/double_ring_test");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
-    faas::initialize_graph("double_ring_test", 2);
+    rapidq::set_global_seed(time(NULL));
+    rapidq::initialize_graph("double_ring_test", 2);
 
     Top top("top");
 
     if (argc == 2) {
-        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
+        rapidq::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        faas::run_simulation(sc_time(10000, SC_SEC));
+        rapidq::run_simulation(sc_time(10000, SC_SEC));
     }
-    faas::create_graph();
+    rapidq::create_graph();
 
     for (int i = 0; i < 4; i++) {
         assert(recorder::get_recorder("top.server_" + std::to_string(i) + "_throughput")->get_stat("count") > 0.0);

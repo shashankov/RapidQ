@@ -3,17 +3,17 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 // using namespace std;
 
-class replicate: public faas_module {
+class replicate: public rapidq_module {
 protected:
     unsigned long* total_packets_sent;
 
@@ -26,7 +26,7 @@ public:
     replicate(sc_core::sc_module_name name, unsigned num_sockets = 2);
     ~replicate();
 
-    faas_simple_target_socket<replicate> target;
-    faas_multi_passthrough_initiator_socket<replicate> initiators;
+    rapidq_simple_target_socket<replicate> target;
+    rapidq_multi_passthrough_initiator_socket<replicate> initiators;
     sc_core::sc_in<bool>* blocked_sockets;
 };

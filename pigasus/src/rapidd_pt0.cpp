@@ -14,14 +14,14 @@
 #include <list>
 
 // Abstract class for a stage in the pipeline
-class stage: public faas_module {
+class stage: public rapidq_module {
 protected:
     int num_initiators, num_targets;
 
     sc_core::sc_signal<bool, SC_MANY_WRITERS> *full;
     sc_core::sc_in<bool> **full_in;
 public:
-    stage(::sc_core::sc_module_name name, int num_initiators, int num_targets) : faas_module(name),
+    stage(::sc_core::sc_module_name name, int num_initiators, int num_targets) : rapidq_module(name),
         num_initiators(num_initiators), num_targets(num_targets),
         initiators("initiators", num_initiators), targets("targets", num_targets) {
         if (num_initiators > 0) {
@@ -34,7 +34,7 @@ public:
             full = new sc_core::sc_signal<bool, SC_MANY_WRITERS>[num_targets];
         }
 
-        this->set_module_type(faas_module::type::FAAS_STAGE);
+        this->set_module_type(rapidq_module::type::RAPIDQ_STAGE);
         this->set_module_done(true);
     }
 
@@ -60,8 +60,8 @@ public:
         return num_targets;
     }
 
-    sc_vector<faas_initiator_socket<>> initiators;
-    sc_vector<faas_target_socket<>> targets;
+    sc_vector<rapidq_initiator_socket<>> initiators;
+    sc_vector<rapidq_target_socket<>> targets;
 };
 
 class fpm_flit: public stage {
@@ -485,9 +485,9 @@ int sc_main(int argc, char* argv[]) {
     }
 
     sc_report_handler::set_verbosity_level(SC_LOW);
-    faas::set_output_dir(("./outputs/rapidd_opt/" + trace_file_name_str + "_" + std::to_string((int) (atof(argv[4])*1E6))).c_str());
+    rapidq::set_output_dir(("./outputs/rapidd_opt/" + trace_file_name_str + "_" + std::to_string((int) (atof(argv[4])*1E6))).c_str());
     sc_set_time_resolution(10, SC_MS);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top", atoi(argv[2]), trace_filename, argv[3], {
         {{0, 0}, {1, 0}},
@@ -497,12 +497,12 @@ int sc_main(int argc, char* argv[]) {
         {{3, 1}, {4, 1}},
         {{4, 0}, {5, 0}}},
         {}, atof(argv[4]));
-    // faas::initialize_graph("pigasus");
+    // rapidq::initialize_graph("pigasus");
 
-    faas::run_simulation();
-    // faas::run_simulation(sc_time::from_seconds(100E-6*400E6), -1, 0, true);
+    rapidq::run_simulation();
+    // rapidq::run_simulation(sc_time::from_seconds(100E-6*400E6), -1, 0, true);
 
-    // faas::create_graph();
+    // rapidq::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

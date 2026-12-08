@@ -77,7 +77,7 @@ void parallel_server::send_process() {
 void parallel_server::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void parallel_server::end_of_simulation() {
@@ -117,15 +117,15 @@ int parallel_server::set_property(std::string name, std::string value) {
 }
 
 parallel_server::parallel_server(sc_module_name name, std::string throughput, unsigned parallelism)
-: faas_module(name)
+: rapidq_module(name)
 , parallelism("parallelism", parallelism, file_prefix)
 , ongoing_transactions("ongoing_transactions")
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing parallel_server module" << std::endl;
-    set_module_type(type::FAAS_PARALLEL_SERVER);
+    set_module_type(type::RAPIDQ_PARALLEL_SERVER);
 
-    distribution = faas_distribution_base::create_distribution("exponential", throughput);
+    distribution = rapidq_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &parallel_server::packet_received);
     SC_THREAD(send_process);

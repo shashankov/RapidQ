@@ -1,8 +1,8 @@
-#include "faas.h"
+#include "rapidq.h"
 #include "recorder.h"
 #include "property.h"
 #include "trace.h"
-#include "distribution/faas_on_off.h"
+#include "distribution/rapidq_on_off.h"
 #include "source_mm.h"
 #include "server.h"
 #include "sink.h"
@@ -44,12 +44,12 @@ SC_MODULE(WindowTop) {
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_NONE);
     const std::string out_dir = "./outputs/unit_recorder_out";
-    faas::set_output_dir(out_dir.c_str());
+    rapidq::set_output_dir(out_dir.c_str());
     sc_set_time_resolution(1, SC_MS);
-    faas::set_global_seed(12345);
+    rapidq::set_global_seed(12345);
 
     // 1. Empty recorder_map produces valid JSON
-    faas::print_stats("empty_stats");
+    rapidq::print_stats("empty_stats");
     {
         std::string js = read_file_str(out_dir + "/empty_stats.pretty.json");
         assert(js.find("\"modules\": []") != std::string::npos);
@@ -96,7 +96,7 @@ int sc_main(int argc, char* argv[]) {
         assert(js.find("\"type\":\"min\",\"modifier\":\"less than\",\"value\":2.000000") != std::string::npos);
     }
 
-    // 4. trace CSV helpers & faas_on_off default constructor + set_param
+    // 4. trace CSV helpers & rapidq_on_off default constructor + set_param
     {
         auto dvals = trace::read_double_csv_util("1.25,2.5,3.75");
         assert(dvals.size() == 3);
@@ -111,7 +111,7 @@ int sc_main(int argc, char* argv[]) {
         assert(std::abs(*fit++ - 0.5f) < 1e-6);
         assert(std::abs(*fit++ - 1.5f) < 1e-6);
 
-        faas_on_off dist;
+        rapidq_on_off dist;
         dist.set_param("10,1,0.5,0.5");
         std::default_random_engine rng(42);
         assert(dist(rng) >= 0.0);
@@ -124,7 +124,7 @@ int sc_main(int argc, char* argv[]) {
 
     // Run 2s windows while tavg_rec is busy from t=0 -> tavg == 1.0 in final window
     tavg_rec.record_event(SC_ZERO_TIME, (uint64_t)1);
-    faas::run_simulation(sc_time(2, SC_SEC), 5, 0, true);
+    rapidq::run_simulation(sc_time(2, SC_SEC), 5, 0, true);
 
     // After simulation ends (at <= 6s), stats.json must not be blank
     std::string final_js = read_file_str(out_dir + "/stats.pretty.json");

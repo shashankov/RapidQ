@@ -1,4 +1,4 @@
-# FPGA-as-a-System Simulator (FAAS) / RapidQ
+# RapidQ
 
 A SystemC / TLM-2.0 discrete-event queueing simulator for modeling FPGA architectures, input-dependent streaming pipelines, and Networks-on-Chip (NoCs), with built-in statistics collection, trace-driven execution, and Graphviz visualization.
 
@@ -13,12 +13,12 @@ Tested with **SystemC 3.0.3** (C++17).
 - **SystemC 3.0.3** (headers & `libsystemc`, built with C++17)
 - **Graphviz** development libraries (`libcgraph`, `libgvc`) for architecture graph generation
 - **g++** and **make**
-- **Python 3** (used by `faas::print_stats` via `python3 -m json.tool`, plus `matplotlib`, `pandas`, and `numpy` for plotting and optimization scripts)
+- **Python 3** (used by `rapidq::print_stats` via `python3 -m json.tool`, plus `matplotlib`, `pandas`, and `numpy` for plotting and optimization scripts)
 
 ## Repository Structure
 
 - `kb/`: Topic-indexed Knowledge Base (start at [`kb/index.md`](kb/index.md))
-- `include/`, `src/`: Core simulator library (`lib/libfaas.a`)
+- `include/`, `src/`: Core simulator library (`lib/librapidq.a`)
   - `include/distribution/`, `src/distribution/`: Inter-arrival and service-time distributions (`constant`, `exponential`, `on_off`)
   - `include/noc_utils/`, `src/noc_utils/`: `crossbar`, `routing_table`, `router`, `double_ring`, and `mesh_2d`
   - `src/plot_scripts/`: `plotter.py` and `event_plotter.py`
@@ -27,7 +27,7 @@ Tested with **SystemC 3.0.3** (C++17).
 
 ## Building the Library
 
-Run `make` in the top-level directory to build `lib/libfaas.a`:
+Run `make` in the top-level directory to build `lib/librapidq.a`:
 
 ```bash
 make
@@ -54,7 +54,7 @@ Or build a specific test:
 make build/<test_name>
 ```
 
-> **Note (SystemC Linker Configuration):** `Makefile`, `tests/Makefile`, and `pigasus/Makefile` compile with `-std=c++17`, and `tests/Makefile` / `pigasus/Makefile` include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` with `-lfaas -lsystemc` so systems with SystemC 3.0.3 installed in `/usr/local` alongside another system-packaged SystemC compile, link, and run cleanly.
+> **Note (SystemC Linker Configuration):** `Makefile`, `tests/Makefile`, and `pigasus/Makefile` compile with `-std=c++17`, and `tests/Makefile` / `pigasus/Makefile` include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` with `-lrapidq -lsystemc` so systems with SystemC 3.0.3 installed in `/usr/local` alongside another system-packaged SystemC compile, link, and run cleanly.
 
 ### Running Tests
 
@@ -88,12 +88,12 @@ Binaries are placed in `pigasus/build/` (e.g., `pigasus_fifo`, `pigasus_flit_fif
 - **Queues & Processing**: `fifo`, `fifo_flit`, `server`, `server_flit`, `pipelined_server`, `parallel_server`, `fusion_server`
 - **Routing & Topology**: `fork`, `fork_overflow`, `fork_rr`, `fork_dd`, `fork_burst`, `merge`, `replicate`, `passthrough`, `socket_monitor`, `route_modifier`, `route_modifier_rr`, `stochastic_route_modifier`
 - **NoC**: `crossbar`, `routing_table`, `router`, `double_ring`, `mesh_2d`
-- **Simulation & Instrumentation**: `faas` (`run_simulation`, `run_simulation_interactive`, `print_stats`, `initialize_graph`, `create_graph`, `set_tracked_stat`), `recorder` (`SUM`, `MEAN`, `TIME_AVERAGE`, `MAX`, `VAR`, `STD`, `COUNT`, `THROUGHPUT` with `NONE`/`GT`/`LT` modifiers), `trace` (`.trc` runtime property updates)
+- **Simulation & Instrumentation**: `rapidq` (`run_simulation`, `run_simulation_interactive`, `print_stats`, `initialize_graph`, `create_graph`, `set_tracked_stat`), `recorder` (`SUM`, `MEAN`, `TIME_AVERAGE`, `MAX`, `VAR`, `STD`, `COUNT`, `THROUGHPUT` with `NONE`/`GT`/`LT` modifiers), `trace` (`.trc` runtime property updates)
 
 ## Outputs & Visualization
 
 - Simulations write `stats.json` and `stats.pretty.json` (plus `warmup_stats.json` / `stats_<i>.json` when warmup or `windowed_stats` is enabled) and per-metric `.dat` files into the configured output directory.
-- Graphviz topology graphs (`<name>.svg`) are generated when `faas::initialize_graph(...)` and `faas::create_graph()` are called.
+- Graphviz topology graphs (`<name>.svg`) are generated when `rapidq::initialize_graph(...)` and `rapidq::create_graph()` are called.
 
 ## Citation
 

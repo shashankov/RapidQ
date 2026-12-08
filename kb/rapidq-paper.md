@@ -13,9 +13,9 @@
 Input-dependent streaming FPGA pipelines (e.g., 3D rendering, network intrusion detection) exhibit workload-dependent control flow, burstiness, early-exit paths, and intra-element sparsity. Static HLS models cannot capture transient queueing/backpressure dynamics, while RTL and cycle-accurate HLS simulators are too slow to co-tune **buffer depths** and **module throughputs (unroll factors)** across long real-world traces.
 
 **RapidQ** decouples functionality from timing:
-1. **Model Capture** (one-time per design): Translate the streaming HLS dataflow graph into a lightweight SystemC/TLM-2.0 queueing network using FAAS primitives (`fifo`/`fifo_flit`, `server`/`server_flit`, `fork`, `merge`, `replicate`, `fusion_server`).
+1. **Model Capture** (one-time per design): Translate the streaming HLS dataflow graph into a lightweight SystemC/TLM-2.0 queueing network using RapidQ primitives (`fifo`/`fifo_flit`, `server`/`server_flit`, `fork`, `merge`, `replicate`, `fusion_server`).
 2. **Workload Capture** (one-shot per trace): Run a functional simulation instrumented at module/buffer boundaries to extract a parameter-independent **Trace Model** (per-packet flit counts, rule counts, or sparsity histograms).
-3. **Rapid Queueing Simulation**: Replay the trace model through the FAAS simulator (`source_trace` + `trace_extension`) across any combination of buffer sizes and module throughputs without re-running functional simulation.
+3. **Rapid Queueing Simulation**: Replay the trace model through the RapidQ simulator (`source_trace` + `trace_extension`) across any combination of buffer sizes and module throughputs without re-running functional simulation.
 4. **Automated Co-Tuning**: Optimize module unroll factors and FIFO capacities jointly to meet throughput/latency targets with minimal FPGA area.
 
 ---
@@ -34,8 +34,8 @@ $$\alpha + n\beta$$
 - For irregular parallelism (e.g., variable-width pixel rows in zculling), intra-element padding creates **sparsity**. RapidQ records a histogram $h[i]$ of Number of Non-Zero (NNZ) elements up to `Max Unroll` and computes effective load for any `Unroll` as:
   $$\text{Load} = \sum_{i=0}^{\text{Max Unroll}} h[i] \left\lceil \frac{i}{\text{Unroll}} \right\rceil$$
 
-### C. System Queueing Model & FAAS Mapping
-| Paper Primitive | FAAS Implementation |
+### C. System Queueing Model & RapidQ Mapping
+| Paper Primitive | RapidQ Implementation |
 | :--- | :--- |
 | Queue / Buffer | `fifo`, `fifo_flit` ([fifo.h](../include/fifo.h), [fifo_flit.h](../include/fifo_flit.h)) |
 | Server / Kernel | `server`, `server_flit`, `pipelined_server`, `parallel_server` |

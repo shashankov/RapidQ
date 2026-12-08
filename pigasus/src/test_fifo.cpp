@@ -86,16 +86,16 @@ int sc_main(int argc, char* argv[]) {
     }
 
     sc_report_handler::set_verbosity_level(SC_LOW);
-    faas::set_output_dir(("./outputs/test_fifo/" + trace_file_name_str).c_str());
+    rapidq::set_output_dir(("./outputs/test_fifo/" + trace_file_name_str).c_str());
     sc_set_time_resolution(10, SC_MS);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
-    faas::initialize_graph("pigasus");
+    rapidq::initialize_graph("pigasus");
 
-    faas::run_simulation();
+    rapidq::run_simulation();
 
-    faas::create_graph();
+    rapidq::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

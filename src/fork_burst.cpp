@@ -51,7 +51,7 @@ void fork_burst::start_of_simulation() {
 
     create_distribution();
 
-    if (faas::is_graph_on() && n) {
+    if (rapidq::is_graph_on() && n) {
         for (auto &module: initiators.get_target_modules()) {
             module->make_edge(n);
         }
@@ -63,7 +63,7 @@ fork_burst::fork_burst(sc_core::sc_module_name name, unsigned num_sockets, std::
 , probabilities("probabilities", probabilities, file_prefix)
 , current_socket(num_sockets - 1) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing discrete distribution fork module" << std::endl;
-    set_module_type(type::FAAS_FORK_BURST);
+    set_module_type(type::RAPIDQ_FORK_BURST);
 
     this->target.register_b_transport(this, &fork_burst::packet_received);
 }

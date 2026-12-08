@@ -8,7 +8,7 @@
 
 On hosts where **SystemC 3.0.3** is installed in `/usr/local` alongside another system-packaged SystemC in `/usr/lib*`, `g++` searches `/usr/local/include` first while `ld` searches system library directories before `/usr/local/lib` unless told otherwise.
 
-[`Makefile`](../Makefile), [`tests/Makefile`](../tests/Makefile), and [`pigasus/Makefile`](../pigasus/Makefile) compile with `-std=c++17`, and [`tests/Makefile`](../tests/Makefile) / [`pigasus/Makefile`](../pigasus/Makefile) include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` in `LDFLAGS` and order `-lfaas` before `-lsystemc` in `LDLIBS` so `make -C tests all` and `make -C pigasus all` link and run against `/usr/local/lib/libsystemc`.
+[`Makefile`](../Makefile), [`tests/Makefile`](../tests/Makefile), and [`pigasus/Makefile`](../pigasus/Makefile) compile with `-std=c++17`, and [`tests/Makefile`](../tests/Makefile) / [`pigasus/Makefile`](../pigasus/Makefile) include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` in `LDFLAGS` and order `-lrapidq` before `-lsystemc` in `LDLIBS` so `make -C tests all` and `make -C pigasus all` link and run against `/usr/local/lib/libsystemc`.
 *(Note: `SC_HAS_PROCESS` in module headers is deprecated in IEEE 1666-2023 / SystemC 3.0; on stricter compilers it can be suppressed with `-DSC_ALLOW_DEPRECATED_IEEE_API` or removed if SystemC 2.3.x compatibility is not needed.)*
 
 ---
@@ -17,7 +17,7 @@ On hosts where **SystemC 3.0.3** is installed in `/usr/local` alongside another 
 
 | Target Set | Command | Output |
 | :--- | :--- | :--- |
-| Core library | `make -j$(nproc)` | Static archive `lib/libfaas.a` (compiled with `-Wall -std=c++17`). |
+| Core library | `make -j$(nproc)` | Static archive `lib/librapidq.a` (compiled with `-Wall -std=c++17`). |
 | Unit & integration tests | `make test` (or `make -C tests all`) | Builds binaries in `tests/build/` and runs `tests/run_tests.py`. |
 | Pigasus & paper models | `make -j$(nproc) -C pigasus all` | Builds all benchmark binaries in `pigasus/build/`. |
 
@@ -52,8 +52,8 @@ Run from `tests/` (note: `tests/run_tests.py` pipes `"0\n"` to stdin for interac
 - `source_sink`
 
 ### Assertion-Based Unit Tests
-- `unit_recorder_test` (`recorder` stats, `MIN`, multiple `GT`/`LT` modifiers, `TIME_AVERAGE` across `clear_stats()`, `windowed_stats`, `property`, `trace` CSV helpers, `faas_on_off`)
-- `unit_fifo_trace_test` (`source_trace` sub-second timestamps, EOF handling, fractional drops, `faas_mm_interface` extension reset, `fifo::full` overflow, `fifo_flit` underflow guard & `add_stat()`)
+- `unit_recorder_test` (`recorder` stats, `MIN`, multiple `GT`/`LT` modifiers, `TIME_AVERAGE` across `clear_stats()`, `windowed_stats`, `property`, `trace` CSV helpers, `rapidq_on_off`)
+- `unit_fifo_trace_test` (`source_trace` sub-second timestamps, EOF handling, fractional drops, `rapidq_mm_interface` extension reset, `fifo::full` overflow, `fifo_flit` underflow guard & `add_stat()`)
 - `unit_routing_server_test` (`server_flit`, `pipelined_server`, `parallel_server`, `replicate`, `fusion_server`, `fork_rr`, `route_modifier_rr`, `router`, `trace` `repeat`/`end`)
 ### Parameterized Tests Requiring CLI Arguments
 | Binary | Example Invocation | Behavior Without Args |

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "faas_distribution_base.h"
+#include "rapidq_distribution_base.h"
 
-class faas_on_off: public faas_distribution_base {
+class rapidq_on_off: public rapidq_distribution_base {
     enum class state {
         ON,
         OFF
@@ -17,9 +17,9 @@ class faas_on_off: public faas_distribution_base {
     void report_average_rate();
 
 public:
-    faas_on_off();
-    faas_on_off(double lambda_h, double lambda_l, double alpha_h, double alpha_l);
-    ~faas_on_off();
+    rapidq_on_off();
+    rapidq_on_off(double lambda_h, double lambda_l, double alpha_h, double alpha_l);
+    ~rapidq_on_off();
 
     double operator()(std::default_random_engine& urng);
 

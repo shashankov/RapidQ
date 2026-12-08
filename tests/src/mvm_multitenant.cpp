@@ -559,10 +559,10 @@ int sc_main(int argc, char* argv[]) {
         return 1;
     }
     sc_report_handler::set_verbosity_level(SC_NONE);
-    faas::set_output_dir(("./outputs/" + std::string(argv[1])).c_str());
+    rapidq::set_output_dir(("./outputs/" + std::string(argv[1])).c_str());
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
-    faas::initialize_graph("mvm_test", 2);
+    rapidq::set_global_seed(time(NULL));
+    rapidq::initialize_graph("mvm_test", 2);
 
     if (argc == 4) {
         read_noc_placement(argv[3]);
@@ -572,11 +572,11 @@ int sc_main(int argc, char* argv[]) {
     trace t("mvm_trace", "traces/mvm_multitenant.trc");
 
     if (argc >= 3) {
-        faas::run_simulation(sc_time(atof(argv[2]), SC_SEC), 10, 1);
+        rapidq::run_simulation(sc_time(atof(argv[2]), SC_SEC), 10, 1);
     } else {
-        faas::run_simulation(sc_time(10000, SC_SEC));
+        rapidq::run_simulation(sc_time(10000, SC_SEC));
     }
-    faas::create_graph();
+    rapidq::create_graph();
 
     return 0;
 }

@@ -3,17 +3,17 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 // using namespace std;
 
-class socket_monitor: public faas_module {
+class socket_monitor: public rapidq_module {
 private:
     unsigned long total_packets_sent = 0;
     recorder transport_recorder;
@@ -31,6 +31,6 @@ public:
     socket_monitor(sc_core::sc_module_name name);
     ~socket_monitor();
 
-    faas_simple_target_socket<socket_monitor> target;
-    faas_simple_initiator_socket<socket_monitor> initiator;
+    rapidq_simple_target_socket<socket_monitor> target;
+    rapidq_simple_initiator_socket<socket_monitor> initiator;
 };

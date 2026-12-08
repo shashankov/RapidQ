@@ -26,7 +26,7 @@ void sink::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     utilization_recorder.record_event(next_free_time, (uint64_t) 0);
     throughput_recorder.record_event(next_free_time, (uint64_t) 1);
 
-    faas_extension* ext;
+    rapidq_extension* ext;
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
@@ -62,11 +62,11 @@ void sink::end_of_simulation() {
     // for (auto& latency : latency_sum) {
     //     total_latency_sum += latency.second.second;
     //     if (latency.second.first) {
-    //         avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
-    //         avg_stats.push_back({std::string("packets from ") + faas_module::module_map[latency.first].second->name(), std::to_string(latency.second.first)});
+    //         avg_stats.push_back({std::string("latency from ") + rapidq_module::module_map[latency.first].second->name(), std::to_string(latency.second.second.to_seconds()/latency.second.first)});
+    //         avg_stats.push_back({std::string("packets from ") + rapidq_module::module_map[latency.first].second->name(), std::to_string(latency.second.first)});
     //     }
     //     else
-    //         avg_stats.push_back({std::string("latency from ") + faas_module::module_map[latency.first].second->name(), "NA"});
+    //         avg_stats.push_back({std::string("latency from ") + rapidq_module::module_map[latency.first].second->name(), "NA"});
     // }
 
     // if (total_packets_received) {
@@ -95,15 +95,15 @@ int sink::set_property(std::string name, std::string value) {
 }
 
 sink::sink(sc_module_name name, std::string throughput)
-: faas_module(name)
+: rapidq_module(name)
 , total_latency_recorder(this->name(), "total latency", SC_DEBUG, recorder::data_type::SC_TIME)
 , utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
 , throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing sink module" << std::endl;
-    set_module_type(type::FAAS_SINK);
+    set_module_type(type::RAPIDQ_SINK);
 
-    distribution = faas_distribution_base::create_distribution("exponential", throughput);
+    distribution = rapidq_distribution_base::create_distribution("exponential", throughput);
 
     socket.register_b_transport(this, &sink::packet_received);
 

@@ -116,19 +116,19 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_MEDIUM);
-    faas::set_output_dir("./outputs/pigasus_simple_out");
+    rapidq::set_output_dir("./outputs/pigasus_simple_out");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
 
-    faas::initialize_graph("pigasus_simple");
+    rapidq::initialize_graph("pigasus_simple");
     if (argc == 2) {
-        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
+        rapidq::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        faas::run_simulation(sc_time(100000, SC_SEC));
+        rapidq::run_simulation(sc_time(100000, SC_SEC));
     }
-    faas::create_graph();
+    rapidq::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

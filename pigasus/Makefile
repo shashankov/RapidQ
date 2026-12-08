@@ -10,15 +10,15 @@ SRC=./src
 CFLAGS=-std=c++17 -O3
 WFLAGS=-Wall
 LDFLAGS=-I../include -L../lib -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-LDLIBS= -lfaas -lsystemc -lcgraph -lgvc
+LDLIBS= -lrapidq -lsystemc -lcgraph -lgvc
 
-DEPS:=$(INC)/faas_module.h \
+DEPS:=$(INC)/rapidq_module.h \
 	  $(INC)/trace.h \
 	  $(INC)/property.h \
 	  $(INC)/recorder.h \
-	  $(LIB)/libfaas.a
+	  $(LIB)/librapidq.a
 
-$(LIB)/libfaas.a:
+$(LIB)/librapidq.a:
 	make -C ..
 
 $(BUILD):

@@ -116,10 +116,10 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_LOW);
-    faas::set_output_dir("./outputs/mesh_placement_linear");
+    rapidq::set_output_dir("./outputs/mesh_placement_linear");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
-    faas::initialize_graph("mesh_placement_linear", 2);
+    rapidq::set_global_seed(time(NULL));
+    rapidq::initialize_graph("mesh_placement_linear", 2);
 
     if (argc != 6) {
         std::cout << "Usage: " << argv[0] << " <simulation time> pos[0] pos[1] pos[2] pos[3]" << std::endl;
@@ -131,8 +131,8 @@ int sc_main(int argc, char* argv[]) {
     }
 
     Top top("top");
-    faas::run_simulation(sc_time(atof(argv[1]), SC_SEC), 20, 1);
-    faas::create_graph();
+    rapidq::run_simulation(sc_time(atof(argv[1]), SC_SEC), 20, 1);
+    rapidq::create_graph();
 
     return 0;
 }

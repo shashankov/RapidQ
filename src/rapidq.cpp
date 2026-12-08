@@ -1,31 +1,31 @@
-#include "faas.h"
+#include "rapidq.h"
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 
 #include <fstream>
 #include <sys/stat.h>
 #include <cstdlib>
 #include <cstring>
 
-std::string faas::dir = ".";
-// std::ofstream faas::config_file;
+std::string rapidq::dir = ".";
+// std::ofstream rapidq::config_file;
 
-bool faas::tracking_on = false;
-std::string faas::tracked_stat;
-recorder *faas::tracked_recorder;
-std::shared_ptr<recorder> faas::tracked_stat_recorder;
-double (*faas::tracked_stat_func)(double) = NULL;
+bool rapidq::tracking_on = false;
+std::string rapidq::tracked_stat;
+recorder *rapidq::tracked_recorder;
+std::shared_ptr<recorder> rapidq::tracked_stat_recorder;
+double (*rapidq::tracked_stat_func)(double) = NULL;
 
-bool faas::graph_on = false;
-GVC_t *faas::gvc = nullptr;
-Agraph_t *faas::g = nullptr;
-std::string faas::graph_file_name = "";
-unsigned faas::graph_depth = -1;
+bool rapidq::graph_on = false;
+GVC_t *rapidq::gvc = nullptr;
+Agraph_t *rapidq::g = nullptr;
+std::string rapidq::graph_file_name = "";
+unsigned rapidq::graph_depth = -1;
 
-uint64_t faas::global_seed = 0;
+uint64_t rapidq::global_seed = 0;
 
-void faas::set_output_dir(const char *dir) {
-    faas::dir = dir;
+void rapidq::set_output_dir(const char *dir) {
+    rapidq::dir = dir;
     struct stat st;
 
     if (stat(dir, &st) == -1) {
@@ -39,7 +39,7 @@ void faas::set_output_dir(const char *dir) {
     recorder::set_output_dir(dir);
 }
 
-void faas::set_tracked_stat(std::string module_name, std::string metric, std::string stat, double (*stat_func)(double)) {
+void rapidq::set_tracked_stat(std::string module_name, std::string metric, std::string stat, double (*stat_func)(double)) {
     std::string recorder_name = module_name + "_" + metric;
 
     tracking_on = true;
@@ -47,13 +47,13 @@ void faas::set_tracked_stat(std::string module_name, std::string metric, std::st
     tracked_recorder = recorder::get_recorder(recorder_name);
     tracked_stat_func = stat_func;
 
-    tracked_stat_recorder = std::make_shared<recorder>("faas", "mean_" +
+    tracked_stat_recorder = std::make_shared<recorder>("rapidq", "mean_" +
         recorder_name, sc_core::SC_MEDIUM, recorder::data_type::DOUBLE);
     tracked_stat_recorder->add_stats<double>({recorder::stat_type::SUM, recorder::stat_type::MEAN,
         recorder::stat_type::VAR, recorder::stat_type::STD});
 }
 
-void faas::print_stats(std::string file_prefix) {
+void rapidq::print_stats(std::string file_prefix) {
     std::unordered_map<std::string, std::list<std::string>> stats_messages;
     for (auto recorder_it = recorder::recorder_map_begin(); recorder_it != recorder::recorder_map_end(); ++recorder_it) {
         if (stats_messages.find(recorder_it->second->get_module_name()) == stats_messages.end()) {
@@ -63,7 +63,7 @@ void faas::print_stats(std::string file_prefix) {
     }
 
     std::string json = "{";
-    json += "\"seed\": " + std::to_string(faas::global_seed) + ",";
+    json += "\"seed\": " + std::to_string(rapidq::global_seed) + ",";
 
     json += "\"modules\":[";
     for (auto &stats_message: stats_messages) {
@@ -95,13 +95,13 @@ void faas::print_stats(std::string file_prefix) {
         std::cerr << "Could not make json pretty\nError: Returned " << status << std::endl;
 }
 
-void faas::clear_stats() {
+void rapidq::clear_stats() {
     for (auto recorder_it = recorder::recorder_map_begin(); recorder_it != recorder::recorder_map_end(); ++recorder_it) {
         recorder_it->second->clear_stats();
     }
 }
 
-void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows, bool windowed_stats) {
+void rapidq::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigned num_warmup_windows, bool windowed_stats) {
     if (window == sc_core::SC_ZERO_TIME) {
         sc_core::sc_start();
     } else {
@@ -141,7 +141,7 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
                 print_stats("stats_" + std::to_string(i));
             }
 
-            if (faas_module::are_all_modules_done()) {
+            if (rapidq_module::are_all_modules_done()) {
                 break; // All modules are done
             }
         }
@@ -154,9 +154,9 @@ void faas::run_simulation(sc_core::sc_time window, unsigned num_windows, unsigne
 }
 
 
-void faas::run_simulation_interactive(sc_core::sc_time window, unsigned num_warmup_windows) {
+void rapidq::run_simulation_interactive(sc_core::sc_time window, unsigned num_warmup_windows) {
     if (window == sc_core::SC_ZERO_TIME) {
-        SC_REPORT_ERROR("faas", "Interactive mode is not supported for zero time window");
+        SC_REPORT_ERROR("rapidq", "Interactive mode is not supported for zero time window");
     } else {
         if (num_warmup_windows != 0) {
             // Warming up
@@ -216,14 +216,14 @@ static std::string resolve_plot_script(const std::string& script_name) {
     if (stat(local.c_str(), &st) == 0) return local;
     std::string parent = "../src/plot_scripts/" + script_name;
     if (stat(parent.c_str(), &st) == 0) return parent;
-#ifdef FAAS_PLOT_SCRIPTS_DIR
-    return std::string(FAAS_PLOT_SCRIPTS_DIR) + "/" + script_name;
+#ifdef RAPIDQ_PLOT_SCRIPTS_DIR
+    return std::string(RAPIDQ_PLOT_SCRIPTS_DIR) + "/" + script_name;
 #else
     return parent;
 #endif
 }
 
-int faas::plot(std::string ofile_name, std::list<std::string> plot_list) {
+int rapidq::plot(std::string ofile_name, std::list<std::string> plot_list) {
     std::string plot_cmd = resolve_plot_script("plotter.py") + " " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
@@ -237,7 +237,7 @@ int faas::plot(std::string ofile_name, std::list<std::string> plot_list) {
     return system(plot_cmd.c_str());
 }
 
-int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show) {
+int rapidq::event_plot(std::string ofile_name, std::list<std::string> plot_list, bool show) {
     std::string plot_cmd = resolve_plot_script("event_plotter.py") + " " + dir + "/" + ofile_name + " ";
 
     for (auto it = plot_list.begin(); it != plot_list.end(); it++) {
@@ -253,7 +253,7 @@ int faas::event_plot(std::string ofile_name, std::list<std::string> plot_list, b
     return system(plot_cmd.c_str());
 }
 
-void faas::initialize_graph(std::string graph_name, unsigned depth) {
+void rapidq::initialize_graph(std::string graph_name, unsigned depth) {
     graph_on = true;
     graph_file_name = graph_name;
     graph_depth = depth;
@@ -263,7 +263,7 @@ void faas::initialize_graph(std::string graph_name, unsigned depth) {
     agsafeset(g, (char *)"rankdir", (char *)"LR", (char *)"TD");
 }
 
-void faas::create_graph() {
+void rapidq::create_graph() {
     if (graph_on) {
         gvLayout(gvc, g, "sfdp");
         gvRenderFilename(gvc, g, "svg", (dir + "/" + graph_file_name + ".svg").c_str());

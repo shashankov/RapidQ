@@ -70,17 +70,17 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_DEBUG);
-    faas::set_output_dir("./outputs/overflow_flit_out");
+    rapidq::set_output_dir("./outputs/overflow_flit_out");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
-    faas::initialize_graph("overflow_flit_test");
+    rapidq::initialize_graph("overflow_flit_test");
 
     if (argc == 2) {
-        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
+        rapidq::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
-        faas::run_simulation(sc_time(10000, SC_SEC));
+        rapidq::run_simulation(sc_time(10000, SC_SEC));
     }
 
     double f0 = recorder::get_recorder("top.overflow_fork_counter_0")->get_stat("count");

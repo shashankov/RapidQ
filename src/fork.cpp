@@ -1,7 +1,7 @@
 #include "fork.h"
 
 void fork::start_of_simulation() {
-    if (faas::is_graph_on() && n) {
+    if (rapidq::is_graph_on() && n) {
         for (auto &module: initiators.get_target_modules()) {
             module->make_edge(n);
         }
@@ -45,7 +45,7 @@ void fork::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
 }
 
 fork::fork(sc_core::sc_module_name name, unsigned num_sockets)
-: faas_module(name)
+: rapidq_module(name)
 , target("target", this)
 , initiators("initiators", this) {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];

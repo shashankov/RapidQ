@@ -17,18 +17,18 @@ void routing_table::packet_received(tlm::tlm_generic_payload& trans, sc_time& de
 void routing_table::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 routing_table::routing_table(sc_core::sc_module_name name, std::vector<unsigned> table, unsigned noc_id, unsigned crossbar_id)
-: faas_module(name)
+: rapidq_module(name)
 , table(table)
 , crossbar_id(crossbar_id)
 , noc_id(noc_id)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing routing table module" << std::endl;
-    set_module_type(type::FAAS_ROUTING_TABLE);
+    set_module_type(type::RAPIDQ_ROUTING_TABLE);
 
     target.register_b_transport(this, &routing_table::packet_received);
 }

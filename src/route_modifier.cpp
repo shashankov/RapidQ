@@ -24,19 +24,19 @@ void route_modifier::start_of_simulation() {
     set_module_done(true);
 
     for (auto& route : (*routes)) {
-        processed_routes[faas_module::module_name_map[route.first]] = route.second;
+        processed_routes[rapidq_module::module_name_map[route.first]] = route.second;
     }
     delete routes;
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 route_modifier::route_modifier(sc_core::sc_module_name name, std::vector<std::pair<std::string, unsigned>> routes)
-: faas_module(name)
+: rapidq_module(name)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing route modifier module" << std::endl;
-    set_module_type(type::FAAS_ROUTE_MODIFIER);
+    set_module_type(type::RAPIDQ_ROUTE_MODIFIER);
 
     target.register_b_transport(this, &route_modifier::packet_received);
     set_module_done(true);

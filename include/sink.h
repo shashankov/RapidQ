@@ -3,19 +3,19 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <random>
 #include <unordered_map>
 // using namespace std;
 
-class sink: public faas_module {
+class sink: public rapidq_module {
 private:
     unsigned total_packets_received = 0;
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
@@ -37,5 +37,5 @@ public:
     sink(sc_module_name name, std::string throughput = "2");
     ~sink();
 
-    faas_simple_target_socket<sink> socket;
+    rapidq_simple_target_socket<sink> socket;
 };

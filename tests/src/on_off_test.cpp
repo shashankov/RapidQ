@@ -43,9 +43,9 @@ SC_MODULE(Top)
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
-    faas::set_output_dir("./outputs/on_off_out");
+    rapidq::set_output_dir("./outputs/on_off_out");
 
     Top top("top");
 
@@ -54,11 +54,11 @@ int sc_main(int argc, char* argv[]) {
         strcpy(tracefile, argv[1]);
     trace t("fifo_trace", tracefile);
 
-    faas::initialize_graph("on_off_test");
-    faas::run_simulation(sc_time(10000, SC_SEC));
-    faas::create_graph();
+    rapidq::initialize_graph("on_off_test");
+    rapidq::run_simulation(sc_time(10000, SC_SEC));
+    rapidq::create_graph();
 
-    faas::event_plot("on_off.png", {"top.monitor_transport"}, true);
+    rapidq::event_plot("on_off.png", {"top.monitor_transport"}, true);
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});
     // recorder::plot("fifo_out.png", {"top.fifo_occupancy", "top.initiator_latency"});

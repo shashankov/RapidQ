@@ -3,19 +3,19 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
 #include "tlm_utils/peq_with_get.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <random>
 #include <map>
 
-class parallel_server: public faas_module {
+class parallel_server: public rapidq_module {
 private:
     property<unsigned> parallelism;
 
@@ -42,6 +42,6 @@ public:
     parallel_server(sc_module_name name, std::string throughput = "2", unsigned parallelism = 2);
     ~parallel_server();
 
-    faas_simple_target_socket<parallel_server> target;
-    faas_simple_initiator_socket<parallel_server> initiator;
+    rapidq_simple_target_socket<parallel_server> target;
+    rapidq_simple_initiator_socket<parallel_server> initiator;
 };

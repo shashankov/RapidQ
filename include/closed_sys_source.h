@@ -3,18 +3,18 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <list>
 #include <random>
 
-class closed_sys_source: public faas_module {
+class closed_sys_source: public rapidq_module {
 private:
     friend class trace;
 
@@ -50,6 +50,6 @@ public:
         unsigned long max_count = -1, unsigned int avg_window = 10);
     ~closed_sys_source();
 
-    faas_simple_initiator_socket<closed_sys_source> initiator;
-    faas_simple_target_socket<closed_sys_source> target;
+    rapidq_simple_initiator_socket<closed_sys_source> initiator;
+    rapidq_simple_target_socket<closed_sys_source> target;
 };

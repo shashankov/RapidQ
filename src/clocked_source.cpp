@@ -33,7 +33,7 @@ void clocked_source::create_distribution() {
     }
     distribution = new std::geometric_distribution<int>(p);
 
-    if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 
 void clocked_source::start_of_simulation() {
@@ -69,7 +69,7 @@ int clocked_source::set_property(std::string name, std::string value) {
 
 void clocked_source::thread_process() {
     tlm::tlm_generic_payload* trans = new tlm::tlm_generic_payload;
-    faas_extension* ext = new faas_extension;
+    rapidq_extension* ext = new rapidq_extension;
     trans->set_extension(ext);
 
     ext->source_id.push_back(module_id);
@@ -127,7 +127,7 @@ void clocked_source::thread_process() {
 
 clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
     unsigned long max_count, unsigned int avg_window)
-: faas_module(name)
+: rapidq_module(name)
 , throughput("throughput", throughput, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
@@ -137,7 +137,7 @@ clocked_source::clocked_source(sc_core::sc_module_name name, double throughput,
 , rst_in("rst_in")
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing clocked source module" << std::endl;
-    set_module_type(type::FAAS_SOURCE);
+    set_module_type(type::RAPIDQ_SOURCE);
 
     SC_THREAD(thread_process);
     // sensitive << clk_in.pos();

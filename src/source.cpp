@@ -26,7 +26,7 @@ void source::create_distribution() {
     if (distribution != nullptr) {
         delete distribution;
     }
-    distribution = new faas_exponential(p);
+    distribution = new rapidq_exponential(p);
 }
 
 void source::start_of_simulation() {
@@ -35,7 +35,7 @@ void source::start_of_simulation() {
     // Initialize distribution
     create_distribution();
 
-    if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 
 void source::end_of_simulation() {
@@ -61,7 +61,7 @@ int source::set_property(std::string name, std::string value) {
 
 void source::thread_process() {
     tlm::tlm_generic_payload* trans = new tlm::tlm_generic_payload;
-    faas_extension* ext = new faas_extension;
+    rapidq_extension* ext = new rapidq_extension;
     trans->set_extension(ext);
 
     ext->source_id.push_back(module_id);
@@ -119,7 +119,7 @@ void source::thread_process() {
 
 source::source(sc_core::sc_module_name name, double throughput,
     unsigned long max_count, unsigned int avg_window)
-: faas_module(name)
+: rapidq_module(name)
 , throughput("throughput", throughput, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
@@ -127,7 +127,7 @@ source::source(sc_core::sc_module_name name, double throughput,
 , latency_recorder(file_prefix, "latency", SC_FULL)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source module" << std::endl;
-    set_module_type(type::FAAS_SOURCE);
+    set_module_type(type::RAPIDQ_SOURCE);
 
     SC_THREAD(thread_process);
 }

@@ -22,7 +22,7 @@ void source_trace::update_packets_sent(sc_time curr_time, sc_time delay) {
 void source_trace::start_of_simulation() {
     set_module_done(false);
 
-    if (faas::is_graph_on() && n) socket.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) socket.get_target_module()->make_edge(n);
 }
 
 int source_trace::set_property(std::string name, std::string value) {
@@ -52,10 +52,10 @@ bool source_trace::parse_line(std::unordered_map<unsigned, double> &params) {
         process_packet(packet_data, module_params);
 
         for (auto& module_param : module_params) {
-            if (faas_module::module_name_map.find(module_param.first) == faas_module::module_name_map.end()) {
+            if (rapidq_module::module_name_map.find(module_param.first) == rapidq_module::module_name_map.end()) {
                 SC_REPORT_INFO_VERB("Model", ("Module name: " + module_param.first + " not found").c_str(), SC_DEBUG);
             } else {
-                params[faas_module::module_name_map[module_param.first]] = module_param.second;
+                params[rapidq_module::module_name_map[module_param.first]] = module_param.second;
             }
         }
         return true;
@@ -65,7 +65,7 @@ bool source_trace::parse_line(std::unordered_map<unsigned, double> &params) {
 
 void source_trace::thread_process() {
     tlm::tlm_generic_payload* trans;
-    faas_extension* ext;
+    rapidq_extension* ext;
     trace_extension* trace_ext;
 
     char* data;
@@ -82,7 +82,7 @@ void source_trace::thread_process() {
 
         prev = sc_time_stamp() + delay;
 
-        trans = faas_module::mm.malloc();
+        trans = rapidq_module::mm.malloc();
         trans->get_extension(ext);
         trans->get_extension(trace_ext);
         if (trace_ext == 0) {
@@ -153,7 +153,7 @@ void source_trace::thread_process() {
 
 source_trace::source_trace(sc_core::sc_module_name name, std::string filename,
     bool is_open_system, unsigned int avg_window)
-: faas_module(name)
+: rapidq_module(name)
 , avg_window("avg_window", avg_window, file_prefix)
 , inst_throughput_recorder(file_prefix, "inst_throughput", SC_FULL)
 , latency_recorder(file_prefix, "latency", SC_HIGH)
@@ -162,7 +162,7 @@ source_trace::source_trace(sc_core::sc_module_name name, std::string filename,
 , is_open_system(is_open_system)
 , socket("socket", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing source_trace module" << std::endl;
-    set_module_type(type::FAAS_SOURCE);
+    set_module_type(type::RAPIDQ_SOURCE);
 
     trace_file.open(filename);
     if (!trace_file.is_open()) {

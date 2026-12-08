@@ -3,18 +3,18 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <random>
 // using namespace std;
 
-class clocked_sink: public faas_module {
+class clocked_sink: public rapidq_module {
 private:
     property<double> throughput;
     sc_clock *clk_in_interface = nullptr;
@@ -37,5 +37,5 @@ public:
     // clock interface providing a reference clock that is used for timing annotations inside the model functionality
     sc_core::sc_in<bool> clk_in;
     sc_core::sc_in<bool> rst_in;
-    faas_simple_target_socket<clocked_sink> socket;
+    rapidq_simple_target_socket<clocked_sink> socket;
 };

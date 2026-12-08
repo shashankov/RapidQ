@@ -46,13 +46,13 @@ void stochastic_route_modifier::packet_received(tlm::tlm_generic_payload& trans,
 void stochastic_route_modifier::start_of_simulation() {
     set_module_done(true);
 
-    module_id = faas_module::module_name_map[module_name];
+    module_id = rapidq_module::module_name_map[module_name];
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 stochastic_route_modifier::stochastic_route_modifier(sc_core::sc_module_name name, std::string module_name, std::vector<unsigned> routes, std::list<float> probabilities)
-    : faas_module(name)
+    : rapidq_module(name)
     , module_name(module_name)
     , routes(routes)
     , probabilities(probabilities)
@@ -64,7 +64,7 @@ stochastic_route_modifier::stochastic_route_modifier(sc_core::sc_module_name nam
     }
 
     MODEL_REPORT(SC_MEDIUM) << "Constructing stochastic route modifier module" << std::endl;
-    set_module_type(type::FAAS_STOCHASTIC_ROUTE_MODIFIER);
+    set_module_type(type::RAPIDQ_STOCHASTIC_ROUTE_MODIFIER);
 
     target.register_b_transport(this, &stochastic_route_modifier::packet_received);
 

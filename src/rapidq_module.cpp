@@ -1,11 +1,11 @@
-#include "faas_module.h"
+#include "rapidq_module.h"
 
-tlm::tlm_generic_payload* faas_mm_interface::malloc() {
+tlm::tlm_generic_payload* rapidq_mm_interface::malloc() {
     if (trans_pool.empty()) {
         tlm::tlm_generic_payload* new_trans = new tlm::tlm_generic_payload;
         new_trans->set_mm(this);
 
-        faas_extension* new_ext = new faas_extension;
+        rapidq_extension* new_ext = new rapidq_extension;
         new_trans->set_extension(new_ext);
 
         trans_pool.push(new_trans);
@@ -19,13 +19,13 @@ tlm::tlm_generic_payload* faas_mm_interface::malloc() {
     return trans;
 }
 
-void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
+void rapidq_mm_interface::free(tlm::tlm_generic_payload* trans) {
     if (trans->get_data_ptr()) {
         delete[] trans->get_data_ptr();
         trans->set_data_ptr(nullptr);
     }
 
-    faas_extension *ext;
+    rapidq_extension *ext;
     trans->get_extension(ext);
     if (ext) {
         ext->source_id.clear();
@@ -50,9 +50,9 @@ void faas_mm_interface::free(tlm::tlm_generic_payload* trans) {
     trans_pool.push(trans);
 }
 
-faas_mm_interface::faas_mm_interface() {}
+rapidq_mm_interface::rapidq_mm_interface() {}
 
-faas_mm_interface::~faas_mm_interface() {
+rapidq_mm_interface::~rapidq_mm_interface() {
     std::cout << "Destructing memory manager with max pool size: " << std::dec << trans_pool.size() << std::endl;
     while(!trans_pool.empty()) {
         tlm::tlm_generic_payload* trans = trans_pool.front();
@@ -87,16 +87,16 @@ void trace_extension::copy_from(tlm::tlm_extension_base const &ext) {
     this->params = other.params;
 }
 
-tlm::tlm_extension_base* faas_extension::clone() const {
-    faas_extension* ext = new faas_extension(this->transaction_id);
+tlm::tlm_extension_base* rapidq_extension::clone() const {
+    rapidq_extension* ext = new rapidq_extension(this->transaction_id);
     ext->source_id = this->source_id;
     ext->birth_time = this->birth_time;
     ext->latency_recorder = this->latency_recorder;
     return ext;
 }
 
-void faas_extension::copy_from(tlm::tlm_extension_base const &ext) {
-    faas_extension const &other = static_cast<faas_extension const &>(ext);
+void rapidq_extension::copy_from(tlm::tlm_extension_base const &ext) {
+    rapidq_extension const &other = static_cast<rapidq_extension const &>(ext);
 
     this->source_id = other.source_id;
     this->birth_time = other.birth_time;
@@ -104,13 +104,13 @@ void faas_extension::copy_from(tlm::tlm_extension_base const &ext) {
     this->transaction_id = other.transaction_id;
 }
 
-faas_mm_interface faas_module::mm;
-std::unordered_map<std::string, unsigned> faas_module::module_name_map;
-std::vector<std::pair<faas_module::type, faas_module*>> faas_module::module_map;
-std::vector<bool> faas_module::module_done_vec;
-unsigned faas_module::module_count = 0;
+rapidq_mm_interface rapidq_module::mm;
+std::unordered_map<std::string, unsigned> rapidq_module::module_name_map;
+std::vector<std::pair<rapidq_module::type, rapidq_module*>> rapidq_module::module_map;
+std::vector<bool> rapidq_module::module_done_vec;
+unsigned rapidq_module::module_count = 0;
 
-faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix)
+rapidq_module::rapidq_module(sc_core::sc_module_name name, std::string file_prefix)
     : sc_core::sc_module(name) {
 
     if (file_prefix != "") {
@@ -121,14 +121,14 @@ faas_module::faas_module(sc_core::sc_module_name name, std::string file_prefix)
 
     module_id = module_count++;
     module_done_vec.push_back(false);
-    module_map.emplace_back(type::FAAS_STAGE, this);
+    module_map.emplace_back(type::RAPIDQ_STAGE, this);
 
     module_name_map[this->name()] = module_id;
 
-    this->generator.seed(faas::get_global_seed() + module_id);
+    this->generator.seed(rapidq::get_global_seed() + module_id);
 }
 
-void faas_module::set_module_done(bool done) {
+void rapidq_module::set_module_done(bool done) {
     module_done_vec[module_id] = done;
 
     if (done) {
@@ -143,84 +143,84 @@ void faas_module::set_module_done(bool done) {
     }
 }
 
-void faas_module::before_end_of_elaboration() {
-    if (faas::is_graph_on()) {
+void rapidq_module::before_end_of_elaboration() {
+    if (rapidq::is_graph_on()) {
         std::string name = this->name();
-        n = agnode(faas::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);
+        n = agnode(rapidq::g, (char *)name.substr(name.rfind('.') + 1).c_str(), 1);
         agsafeset(n, (char*) "colorscheme", (char*) "dark28", (char*) "");
         agsafeset(n, (char*) "shape", (char*) "box", (char*) "");
         switch(module_map[module_name_map[name]].first) {
-            case faas_module::type::FAAS_SOURCE:
-            case faas_module::type::FAAS_CLOSED_SOURCE:
+            case rapidq_module::type::RAPIDQ_SOURCE:
+            case rapidq_module::type::RAPIDQ_CLOSED_SOURCE:
                 agsafeset(n, (char*) "color", (char*) "1", (char*) "");
                 break;
-            case faas_module::type::FAAS_SINK:
+            case rapidq_module::type::RAPIDQ_SINK:
                 agsafeset(n, (char*) "color", (char*) "2", (char*) "");
                 break;
-            case faas_module::type::FAAS_SERVER:
-            case faas_module::type::FAAS_PIPELINED_SERVER:
-            case faas_module::type::FAAS_PARALLEL_SERVER:
-            case faas_module::type::FAAS_FUSION_SERVER:
+            case rapidq_module::type::RAPIDQ_SERVER:
+            case rapidq_module::type::RAPIDQ_PIPELINED_SERVER:
+            case rapidq_module::type::RAPIDQ_PARALLEL_SERVER:
+            case rapidq_module::type::RAPIDQ_FUSION_SERVER:
                 agsafeset(n, (char*) "color", (char*) "3", (char*) "");
                 break;
-            case faas_module::type::FAAS_FIFO:
+            case rapidq_module::type::RAPIDQ_FIFO:
                 agsafeset(n, (char*) "color", (char*) "4", (char*) "");
                 break;
-            case faas_module::type::FAAS_MONITOR:
+            case rapidq_module::type::RAPIDQ_MONITOR:
                 agsafeset(n, (char*) "color", (char*) "5", (char*) "");
                 break;
-            case faas_module::type::FAAS_MERGE:
+            case rapidq_module::type::RAPIDQ_MERGE:
                 agsafeset(n, (char*) "color", (char*) "6", (char*) "");
                 break;
-            case faas_module::type::FAAS_FORK_OVERFLOW:
-            case faas_module::type::FAAS_FORK_RR:
-            case faas_module::type::FAAS_FORK_DD:
-            case faas_module::type::FAAS_FORK_BURST:
-            case faas_module::type::FAAS_REPLICATE:
+            case rapidq_module::type::RAPIDQ_FORK_OVERFLOW:
+            case rapidq_module::type::RAPIDQ_FORK_RR:
+            case rapidq_module::type::RAPIDQ_FORK_DD:
+            case rapidq_module::type::RAPIDQ_FORK_BURST:
+            case rapidq_module::type::RAPIDQ_REPLICATE:
                 agsafeset(n, (char*) "color", (char*) "7", (char*) "");
                 break;
-            case faas_module::type::FAAS_ROUTE_MODIFIER:
-            case faas_module::type::FAAS_ROUTE_MODIFIER_RR:
-            case faas_module::type::FAAS_STOCHASTIC_ROUTE_MODIFIER:
-            case faas_module::type::FAAS_CROSSBAR:
-            case faas_module::type::FAAS_ROUTER:
-            case faas_module::type::FAAS_ROUTING_TABLE:
-            case faas_module::type::FAAS_DOUBLE_RING:
-            case faas_module::type::FAAS_MESH_2D:
-            case faas_module::type::FAAS_STAGE:
+            case rapidq_module::type::RAPIDQ_ROUTE_MODIFIER:
+            case rapidq_module::type::RAPIDQ_ROUTE_MODIFIER_RR:
+            case rapidq_module::type::RAPIDQ_STOCHASTIC_ROUTE_MODIFIER:
+            case rapidq_module::type::RAPIDQ_CROSSBAR:
+            case rapidq_module::type::RAPIDQ_ROUTER:
+            case rapidq_module::type::RAPIDQ_ROUTING_TABLE:
+            case rapidq_module::type::RAPIDQ_DOUBLE_RING:
+            case rapidq_module::type::RAPIDQ_MESH_2D:
+            case rapidq_module::type::RAPIDQ_STAGE:
                 agsafeset(n, (char*) "color", (char*) "8", (char*) "");
                 break;
         }
     }
 }
 
-int faas_module::set_property(std::string name, std::string value) {
+int rapidq_module::set_property(std::string name, std::string value) {
     SC_REPORT_WARNING("Not Implemented", "set_property() not implemented");
 
     return -1;
 }
 
-void faas_module::replace_distribution(const std::string& type_str, const std::string& param) {
+void rapidq_module::replace_distribution(const std::string& type_str, const std::string& param) {
     if (this->distribution != nullptr) {
         delete this->distribution;
         this->distribution = nullptr;
     }
-    this->distribution = faas_distribution_base::create_distribution(type_str, param);
+    this->distribution = rapidq_distribution_base::create_distribution(type_str, param);
 }
 
-void faas_module::replace_distribution(const std::string& type_str) {
+void rapidq_module::replace_distribution(const std::string& type_str) {
     if (this->distribution != nullptr) {
         delete this->distribution;
         this->distribution = nullptr;
     }
-    this->distribution = faas_distribution_base::create_distribution(type_str);
+    this->distribution = rapidq_distribution_base::create_distribution(type_str);
 }
 
-unsigned faas_module::get_id() {
+unsigned rapidq_module::get_id() {
     return module_id;
 }
 
-bool faas_module::are_all_modules_done() {
+bool rapidq_module::are_all_modules_done() {
     for (auto const &module_done: module_done_vec) {
         if (!module_done) {
             return false;

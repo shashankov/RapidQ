@@ -1,4 +1,4 @@
-#include "faas.h"
+#include "rapidq.h"
 #include "source_mm.h"
 #include "server_flit.h"
 #include "pipelined_server.h"
@@ -164,9 +164,9 @@ SC_MODULE(UnitRoutingServerTop) {
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_NONE);
     const std::string out_dir = "./outputs/unit_routing_server_out";
-    faas::set_output_dir(out_dir.c_str());
+    rapidq::set_output_dir(out_dir.c_str());
     sc_set_time_resolution(1, SC_MS);
-    faas::set_global_seed(7);
+    rapidq::set_global_seed(7);
 
     const std::string trc_path = out_dir + "/unit.trc";
     {
@@ -181,9 +181,9 @@ int sc_main(int argc, char* argv[]) {
 
     UnitRoutingServerTop top("top");
     trace t("unit_trc", trc_path.c_str());
-    faas::initialize_graph("unit_routing_server");
-    faas::run_simulation(sc_time(20, SC_SEC));
-    faas::create_graph();
+    rapidq::initialize_graph("unit_routing_server");
+    rapidq::run_simulation(sc_time(20, SC_SEC));
+    rapidq::create_graph();
 
     // A: server_flit throughput, non-zero utilization, and final cooldown completion
     assert(recorder::get_recorder("top.srv_flit_throughput")->get_stat("count") == 6.0);

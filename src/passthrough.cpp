@@ -14,7 +14,7 @@ void passthrough::packet_received(tlm::tlm_generic_payload& trans, sc_time& dela
 void passthrough::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void passthrough::end_of_simulation() {
@@ -22,11 +22,11 @@ void passthrough::end_of_simulation() {
 }
 
 passthrough::passthrough(sc_core::sc_module_name name)
-: faas_module(name)
+: rapidq_module(name)
 , target("target", this)
 , initiator("initiator", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing passthrough module" << std::endl;
-    set_module_type(type::FAAS_MONITOR);
+    set_module_type(type::RAPIDQ_MONITOR);
 
     target.register_b_transport(this, &passthrough::packet_received);
 }

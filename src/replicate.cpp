@@ -1,7 +1,7 @@
 #include "replicate.h"
 
 void replicate::start_of_simulation() {
-    if (faas::is_graph_on() && n) {
+    if (rapidq::is_graph_on() && n) {
         for (auto &module: initiators.get_target_modules()) {
             module->make_edge(n);
         }
@@ -32,9 +32,9 @@ void replicate::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
     for (unsigned socket = 0; socket < initiators.size(); socket++) {
         // Create a new transaction for each initiator
         tlm::tlm_generic_payload* new_trans;
-        faas_extension* ext;
+        rapidq_extension* ext;
 
-        new_trans = faas_module::mm.malloc();
+        new_trans = rapidq_module::mm.malloc();
         new_trans->get_extension(ext);
         unsigned char *data = new unsigned char[trans.get_data_length()];
         new_trans->set_data_ptr(data);
@@ -55,14 +55,14 @@ void replicate::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay)
 }
 
 replicate::replicate(sc_core::sc_module_name name, unsigned num_sockets)
-: faas_module(name)
+: rapidq_module(name)
 , target("target", this)
 , initiators("initiators", this) {
     blocked_sockets = new sc_core::sc_in<bool>[num_sockets];
     total_packets_sent = new unsigned long[num_sockets]();
 
     MODEL_REPORT(SC_MEDIUM) << "Constructing replicate module" << std::endl;
-    set_module_type(type::FAAS_REPLICATE);
+    set_module_type(type::RAPIDQ_REPLICATE);
 
     this->target.register_b_transport(this, &replicate::packet_received);
 }

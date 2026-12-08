@@ -3,18 +3,18 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <vector>
 // using namespace std;
 
-class route_modifier_rr: public faas_module {
+class route_modifier_rr: public rapidq_module {
 private:
     unsigned long total_packets_sent = 0;
     std::string module_name;
@@ -33,6 +33,6 @@ public:
     route_modifier_rr(sc_core::sc_module_name name, std::string module_id, std::vector<unsigned> routes, unsigned period = 1);
     ~route_modifier_rr();
 
-    faas_simple_target_socket<route_modifier_rr> target;
-    faas_simple_initiator_socket<route_modifier_rr> initiator;
+    rapidq_simple_target_socket<route_modifier_rr> target;
+    rapidq_simple_initiator_socket<route_modifier_rr> initiator;
 };

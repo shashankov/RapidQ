@@ -62,23 +62,23 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_NONE);
-    faas::set_output_dir("./outputs/fast-slow_path_out");
+    rapidq::set_output_dir("./outputs/fast-slow_path_out");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
     trace t("fifo_trace", "traces/fsp.trc");
 
-    // faas::set_tracked_stat("top.sink", "total latency", "mean");
-    faas::set_tracked_stat("top.sink", "total latency", "mean", [](double v) { return log(v); });
-    faas::initialize_graph("fast-slow_path");
+    // rapidq::set_tracked_stat("top.sink", "total latency", "mean");
+    rapidq::set_tracked_stat("top.sink", "total latency", "mean", [](double v) { return log(v); });
+    rapidq::initialize_graph("fast-slow_path");
 
     if (argc == 4) {
-        faas::run_simulation(sc_time(atof(argv[1]), SC_SEC), atof(argv[2]), atof(argv[3]));
+        rapidq::run_simulation(sc_time(atof(argv[1]), SC_SEC), atof(argv[2]), atof(argv[3]));
     } else {
-        faas::run_simulation(sc_time(10000, SC_SEC), 1, 1);
+        rapidq::run_simulation(sc_time(10000, SC_SEC), 1, 1);
     }
-    faas::create_graph();
+    rapidq::create_graph();
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

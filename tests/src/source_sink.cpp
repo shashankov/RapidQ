@@ -34,14 +34,14 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
-    faas::set_output_dir("./outputs/ss_out");
+    rapidq::set_output_dir("./outputs/ss_out");
     sc_set_time_resolution(10, SC_US);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
-    faas::initialize_graph("source_sink");
+    rapidq::initialize_graph("source_sink");
 
-    faas::run_simulation();
+    rapidq::run_simulation();
 
     assert(recorder::get_recorder("top.memory_throughput")->get_stat("count") == 10000.0);
     assert(recorder::get_recorder("top.memory_total latency")->get_stat("count") == 10000.0);

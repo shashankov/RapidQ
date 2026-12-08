@@ -20,7 +20,7 @@ void closed_sys_source::update_packets_sent(sc_time curr_time, sc_time delay) {
 void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     MODEL_REPORT(SC_DEBUG) << "trans delay = " << delay << std::endl;
 
-    faas_extension* ext;
+    rapidq_extension* ext;
     trans.get_extension(ext);
     if (ext) {
         char msg[256];
@@ -44,7 +44,7 @@ void closed_sys_source::packet_received(tlm::tlm_generic_payload& trans, sc_time
 void closed_sys_source::start_of_simulation() {
     set_module_done(false);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void closed_sys_source::end_of_simulation() {
@@ -68,7 +68,7 @@ int closed_sys_source::set_property(std::string name, std::string value) {
 
 void closed_sys_source::thread_process() {
     tlm::tlm_generic_payload* trans;
-    faas_extension* ext;
+    rapidq_extension* ext;
 
     char* data;
 
@@ -81,7 +81,7 @@ void closed_sys_source::thread_process() {
         }
         prev = sc_time_stamp();
 
-        trans = faas_module::mm.malloc();
+        trans = rapidq_module::mm.malloc();
         trans->get_extension(ext);
         data = new char[4];
         *((unsigned*) data) = 0xDEADBEEF;
@@ -127,7 +127,7 @@ void closed_sys_source::thread_process() {
 
 closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
     unsigned long max_count, unsigned int avg_window)
-: faas_module(name)
+: rapidq_module(name)
 , mpl("mpl", mpl, file_prefix)
 , max_count("max_count", max_count, file_prefix)
 , avg_window("avg_window", avg_window, file_prefix)
@@ -138,7 +138,7 @@ closed_sys_source::closed_sys_source(sc_core::sc_module_name name, unsigned mpl,
 , initiator("inititator", this)
 , target("target", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing closed_sys_source module" << std::endl;
-    set_module_type(type::FAAS_CLOSED_SOURCE);
+    set_module_type(type::RAPIDQ_CLOSED_SOURCE);
 
     SC_THREAD(thread_process);
     sensitive << not_empty;

@@ -8,7 +8,7 @@ The [`pigasus/`](../pigasus) directory contains application-specific SystemC top
 
 ## 1. C++ Simulation Models (`pigasus/src/`)
 
-Most multi-stage models define a local `stage : public faas_module` wrapper with `sc_vector<faas_initiator_socket<>> initiators`, `sc_vector<faas_target_socket<>> targets`, `full` signals, and `full_in` pointers.
+Most multi-stage models define a local `stage : public rapidq_module` wrapper with `sc_vector<rapidq_initiator_socket<>> initiators`, `sc_vector<rapidq_target_socket<>> targets`, `full` signals, and `full_in` pointers.
 
 ### Built by `pigasus/Makefile`
 | Target | Source | Pipeline / Purpose |

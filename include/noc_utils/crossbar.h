@@ -3,17 +3,17 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 // using namespace std;
 
-class crossbar: public faas_module {
+class crossbar: public rapidq_module {
 protected:
     unsigned long* total_packets_sent;
     sc_mutex *send_mutex;
@@ -26,6 +26,6 @@ public:
     crossbar(sc_core::sc_module_name name);
     ~crossbar();
 
-    faas_multi_passthrough_target_socket<crossbar> targets;
-    faas_multi_passthrough_initiator_socket<crossbar> initiators;
+    rapidq_multi_passthrough_target_socket<crossbar> targets;
+    rapidq_multi_passthrough_initiator_socket<crossbar> initiators;
 };

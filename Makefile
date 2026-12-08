@@ -1,17 +1,17 @@
 CC=g++
-CFLAGS=-std=c++17 -Wall -O3 -I./include -DFAAS_PLOT_SCRIPTS_DIR=\"$(abspath $(SRC)/plot_scripts)\"
+CFLAGS=-std=c++17 -Wall -O3 -I./include -DRAPIDQ_PLOT_SCRIPTS_DIR=\"$(abspath $(SRC)/plot_scripts)\"
 
 SRC=./src
 INC=./include
 BUILD=./build
 LIB=./lib
 
-DEPS=$(BUILD)/distribution/faas_distribution_base.o \
-	 $(BUILD)/distribution/faas_exponential.o \
-	 $(BUILD)/distribution/faas_on_off.o \
-	 $(BUILD)/distribution/faas_constant.o \
-	 $(BUILD)/faas.o \
-	 $(BUILD)/faas_module.o \
+DEPS=$(BUILD)/distribution/rapidq_distribution_base.o \
+	 $(BUILD)/distribution/rapidq_exponential.o \
+	 $(BUILD)/distribution/rapidq_on_off.o \
+	 $(BUILD)/distribution/rapidq_constant.o \
+	 $(BUILD)/rapidq.o \
+	 $(BUILD)/rapidq_module.o \
 	 $(BUILD)/trace.o \
 	 $(BUILD)/recorder.o \
 	 $(BUILD)/source.o \
@@ -46,7 +46,7 @@ DEPS=$(BUILD)/distribution/faas_distribution_base.o \
 	 $(BUILD)/noc_utils/double_ring.o \
 	 $(BUILD)/noc_utils/mesh_2d.o
 
-.DEFAULT_GOAL := $(LIB)/libfaas.a
+.DEFAULT_GOAL := $(LIB)/librapidq.a
 
 $(LIB):
 	mkdir -p $(LIB)
@@ -69,13 +69,13 @@ $(BUILD)/noc_utils/%.o: $(SRC)/noc_utils/%.cpp $(INC)/noc_utils/%.h | $(BUILD)/n
 $(BUILD)/%.o: $(SRC)/%.cpp $(INC)/%.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(LIB)/libfaas.a: $(DEPS) | $(LIB)
+$(LIB)/librapidq.a: $(DEPS) | $(LIB)
 	ar rcs $@ $^
 
 clean:
-	rm -rf $(BUILD) $(LIB)/libfaas.a
+	rm -rf $(BUILD) $(LIB)/librapidq.a
 
-test: $(LIB)/libfaas.a
+test: $(LIB)/librapidq.a
 	$(MAKE) -j$(shell nproc) -C tests test
 
 .PHONY: clean test

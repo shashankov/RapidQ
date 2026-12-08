@@ -35,7 +35,7 @@ void crossbar::start_of_simulation() {
     send_mutex = new sc_mutex[initiators.size()];
     next_free_time = new sc_time[initiators.size()];
 
-    if (faas::is_graph_on() && n) {
+    if (rapidq::is_graph_on() && n) {
         for (auto &module: initiators.get_target_modules()) {
             module->make_edge(n);
         }
@@ -43,11 +43,11 @@ void crossbar::start_of_simulation() {
 }
 
 crossbar::crossbar(sc_core::sc_module_name name)
-: faas_module(name)
+: rapidq_module(name)
 , targets("targets", this)
 , initiators("initiators", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing crossbar module" << std::endl;
-    set_module_type(type::FAAS_CROSSBAR);
+    set_module_type(type::RAPIDQ_CROSSBAR);
 
     targets.register_b_transport(this, &crossbar::packet_received);
 }

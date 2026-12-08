@@ -6,7 +6,7 @@
 #include <random>
 #include <list>
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 
 class trace: public sc_core::sc_module {
 private:

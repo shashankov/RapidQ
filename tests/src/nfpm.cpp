@@ -52,27 +52,27 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_FULL);
-    faas::set_output_dir("./outputs/nfpm_out");
+    rapidq::set_output_dir("./outputs/nfpm_out");
     sc_set_time_resolution(100, SC_PS);
-    faas::set_global_seed(time(NULL));
+    rapidq::set_global_seed(time(NULL));
 
     Top top("top");
     trace t("src_trace", "traces/src.trc");
 
-    faas::initialize_graph("nfpm");
+    rapidq::initialize_graph("nfpm");
     if (argc == 2) {
-        faas::run_simulation(sc_time(atof(argv[1]), SC_US));
+        rapidq::run_simulation(sc_time(atof(argv[1]), SC_US));
     } else {
-        faas::run_simulation(sc_time(10, SC_US));
+        rapidq::run_simulation(sc_time(10, SC_US));
     }
-    faas::create_graph();
+    rapidq::create_graph();
 
     assert(recorder::get_recorder("top.nfpm_throughput")->get_stat("count") +
            recorder::get_recorder("top.cpu_throughput")->get_stat("count") > 0.0);
 
-    assert(faas::plot("fifo_occupancy.png", {"top.initiator_inst_throughput", "top.nfpm_fifo_occupancy"}) == 0);
-    assert(faas::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"}) == 0);
-    assert(faas::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"}) == 0);
+    assert(rapidq::plot("fifo_occupancy.png", {"top.initiator_inst_throughput", "top.nfpm_fifo_occupancy"}) == 0);
+    assert(rapidq::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"}) == 0);
+    assert(rapidq::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"}) == 0);
 
     return 0;
 }

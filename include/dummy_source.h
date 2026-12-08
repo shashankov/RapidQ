@@ -3,29 +3,29 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <list>
 #include <random>
 
-class dummy_source: public faas_module {
+class dummy_source: public rapidq_module {
     inline virtual void start_of_simulation() { set_module_done(true); }
 
 public:
     SC_HAS_PROCESS(dummy_source);
 
     dummy_source(sc_core::sc_module_name name)
-    : faas_module(name)
+    : rapidq_module(name)
     , socket("socket", this) {
 
-        set_module_type(type::FAAS_SOURCE);
+        set_module_type(type::RAPIDQ_SOURCE);
     }
 
-    faas_simple_initiator_socket<dummy_source> socket;
+    rapidq_simple_initiator_socket<dummy_source> socket;
 };

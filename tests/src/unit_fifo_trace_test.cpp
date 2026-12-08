@@ -1,4 +1,4 @@
-#include "faas.h"
+#include "rapidq.h"
 #include "source_mm.h"
 #include "source_trace.h"
 #include "fifo.h"
@@ -182,9 +182,9 @@ SC_MODULE(UnitFifoTraceTop) {
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_NONE);
     const std::string out_dir = "./outputs/unit_fifo_trace_out";
-    faas::set_output_dir(out_dir.c_str());
+    rapidq::set_output_dir(out_dir.c_str());
     sc_set_time_resolution(1, SC_MS);
-    faas::set_global_seed(1);
+    rapidq::set_global_seed(1);
 
     // Write deterministic test traces (including trailing blank lines for EOF check)
     {
@@ -208,11 +208,11 @@ int sc_main(int argc, char* argv[]) {
         f << "interval,sz,service\n0.01,4,0\n0.01,4,0\n0.01,4,0\n0.01,4,0\n";
     }
 
-    // Verify faas_mm_interface clears trace_extension and routing_extension on free()
+    // Verify rapidq_mm_interface clears trace_extension and routing_extension on free()
     {
-        struct mm_probe : public faas_module {
+        struct mm_probe : public rapidq_module {
             static void check() {
-                tlm::tlm_generic_payload* t = faas_module::mm.malloc();
+                tlm::tlm_generic_payload* t = rapidq_module::mm.malloc();
                 auto* te = new trace_extension();
                 te->params[99] = 42.0;
                 t->set_extension(te);
@@ -221,7 +221,7 @@ int sc_main(int argc, char* argv[]) {
                 t->set_extension(re);
                 t->release();
 
-                tlm::tlm_generic_payload* t2 = faas_module::mm.malloc();
+                tlm::tlm_generic_payload* t2 = rapidq_module::mm.malloc();
                 trace_extension* te2 = nullptr;
                 routing_extension* re2 = nullptr;
                 t2->get_extension(te2);
@@ -235,7 +235,7 @@ int sc_main(int argc, char* argv[]) {
     }
 
     UnitFifoTraceTop top("top", out_dir);
-    faas::run_simulation(sc_time(100, SC_SEC));
+    rapidq::run_simulation(sc_time(100, SC_SEC));
 
     // Assert sub-second trace: 4 rows total -> no 5th phantom EOF packet; fractional drops recorded
     assert(top.subsec_src->sent_count() + top.subsec_src->dropped_count() == 4);

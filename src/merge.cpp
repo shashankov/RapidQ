@@ -30,15 +30,15 @@ void merge::start_of_simulation() {
 
     total_packets_received = new unsigned long[targets.size()];
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 merge::merge(sc_core::sc_module_name name)
-: faas_module(name)
+: rapidq_module(name)
 , initiator("initiator", this)
 , targets("targets", this) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing merge module" << std::endl;
-    set_module_type(type::FAAS_MERGE);
+    set_module_type(type::RAPIDQ_MERGE);
 
     targets.register_b_transport(this, &merge::packet_received);
 }

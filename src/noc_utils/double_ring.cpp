@@ -1,14 +1,14 @@
 #include "noc_utils/double_ring.h"
 
 void double_ring::end_of_elaboration() {
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             for (auto &router: routers) {
                 router.delete_node();
             }
-        } else if (depth < faas::get_graph_depth()) {
-            agdelnode(faas::g, n);
-            sub_graph = agsubg(faas::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
+        } else if (depth < rapidq::get_graph_depth()) {
+            agdelnode(rapidq::g, n);
+            sub_graph = agsubg(rapidq::g, (char *) ("cluster." + std::string(this->name())).c_str(), 1);
 
             for (auto &router: routers) {
                 router.add_to_subgraph(sub_graph);
@@ -24,8 +24,8 @@ void double_ring::end_of_elaboration() {
 void double_ring::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) {
-        if (depth == faas::get_graph_depth()) {
+    if (rapidq::is_graph_on() && n) {
+        if (depth == rapidq::get_graph_depth()) {
             for (auto &initiator: initiators) {
                 initiator.get_target_module()->make_edge(n);
             }
@@ -35,13 +35,13 @@ void double_ring::start_of_simulation() {
 
 double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
     unsigned buffer_capacity, double delay)
-: faas_module(name)
+: rapidq_module(name)
 , targets("target", num_routers)
 , initiators("initiator", num_routers)
 , buffer_full("buffer_full", num_routers)
 , buffer_full_signals("buffer_full_signals", num_routers * 2) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing double ring NoC module" << std::endl;
-    set_module_type(type::FAAS_DOUBLE_RING);
+    set_module_type(type::RAPIDQ_DOUBLE_RING);
 
     depth = std::count(this->name(), this->name() + strlen(this->name()), '.');
 
@@ -66,14 +66,14 @@ double_ring::double_ring(sc_core::sc_module_name name, unsigned num_routers,
         routers[i].initiators[2].bind(routers[(i + num_routers - 1) % num_routers].targets[1]);
     }
 
-    if (depth == faas::get_graph_depth()) {
+    if (depth == rapidq::get_graph_depth()) {
         for (auto &target: targets) {
             target.set_module(this);
         }
         for (auto &initiator: initiators) {
             initiator.set_module(this);
         }
-    } else if (depth < faas::get_graph_depth()) {
+    } else if (depth < rapidq::get_graph_depth()) {
         for (unsigned i = 0; i < num_routers; i++) {
             targets[i].set_module(&routers[i]);
             initiators[i].set_module(&routers[i]);

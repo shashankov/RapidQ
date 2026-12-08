@@ -3,19 +3,19 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 #include "noc_utils/router.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <deque>
 // using namespace std;
 
-class mesh_2d: public faas_module {
+class mesh_2d: public rapidq_module {
     class mesh_router: public router {
         unsigned num_rows, num_cols, row_id, col_id;
 
@@ -81,8 +81,8 @@ class mesh_2d: public faas_module {
         }
 
     public:
-        faas_initiator_socket<> *north_out, *south_out, *west_out, *east_out;
-        faas_target_socket<> *north_in, *south_in, *west_in, *east_in;
+        rapidq_initiator_socket<> *north_out, *south_out, *west_out, *east_out;
+        rapidq_target_socket<> *north_in, *south_in, *west_in, *east_in;
         sc_core::sc_out<bool> *north_buffer, *south_buffer, *west_buffer, *east_buffer;
 
         mesh_router(sc_core::sc_module_name name, unsigned noc_id, unsigned num_rows, unsigned num_cols,
@@ -137,8 +137,8 @@ public:
         unsigned buffer_capacity = -1, double delay = -1);
     ~mesh_2d();
 
-    sc_vector<faas_target_socket<>> targets;
-    sc_vector<faas_initiator_socket<>> initiators;
+    sc_vector<rapidq_target_socket<>> targets;
+    sc_vector<rapidq_initiator_socket<>> initiators;
     sc_vector<sc_core::sc_out<bool>> buffer_full;
 
     sc_vector<sc_core::sc_signal<bool, SC_MANY_WRITERS>> buffer_full_signals;

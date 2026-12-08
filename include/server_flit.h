@@ -3,19 +3,19 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <random>
 #include <unordered_map>
 // using namespace std;
 
-class server_flit: public faas_module {
+class server_flit: public rapidq_module {
 private:
     sc_event transaction_ready, transaction_done, cooldown_done;
 
@@ -43,8 +43,8 @@ public:
     server_flit(sc_module_name name, std::string throughput = "2");
     ~server_flit();
 
-    faas_simple_target_socket<server_flit> target;
-    faas_simple_initiator_socket<server_flit> initiator;
+    rapidq_simple_target_socket<server_flit> target;
+    rapidq_simple_initiator_socket<server_flit> initiator;
 
     sc_port<sc_signal_write_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
 };

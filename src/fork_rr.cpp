@@ -23,7 +23,7 @@ unsigned fork_rr::get_socket() {
 fork_rr::fork_rr(sc_core::sc_module_name name, unsigned num_sockets)
 : fork(name, num_sockets) {
     MODEL_REPORT(SC_MEDIUM) << "Constructing fork round-robin module" << std::endl;
-    set_module_type(type::FAAS_FORK_RR);
+    set_module_type(type::RAPIDQ_FORK_RR);
 
     this->target.register_b_transport(this, &fork_rr::packet_received);
 }

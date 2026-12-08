@@ -3,19 +3,19 @@
 // Needed for the simple_target_socket
 #define SC_INCLUDE_DYNAMIC_PROCESSES
 
-#include "faas_module.h"
+#include "rapidq_module.h"
 using namespace sc_core;
 using namespace sc_dt;
 
 #include "tlm.h"
-#include "faas_sockets.h"
+#include "rapidq_sockets.h"
 
 #include <iostream>
 #include <random>
 #include <unordered_map>
 // using namespace std;
 
-class pipelined_server: public faas_module {
+class pipelined_server: public rapidq_module {
 private:
     sc_event transaction_ready, transaction_done;
 
@@ -45,8 +45,8 @@ public:
     pipelined_server(sc_module_name name, unsigned pipeline_latency, std::string throughput = "2");
     ~pipelined_server();
 
-    faas_simple_target_socket<pipelined_server> target;
-    faas_simple_initiator_socket<pipelined_server> initiator;
+    rapidq_simple_target_socket<pipelined_server> target;
+    rapidq_simple_initiator_socket<pipelined_server> initiator;
 
     sc_port<sc_signal_write_if<bool>, 1, SC_ZERO_OR_MORE_BOUND> busy;
 };

@@ -84,7 +84,7 @@ void server::send_process() {
 void server::start_of_simulation() {
     set_module_done(true);
 
-    if (faas::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
+    if (rapidq::is_graph_on() && n) initiator.get_target_module()->make_edge(n);
 }
 
 void server::end_of_simulation() {
@@ -118,7 +118,7 @@ int server::set_property(std::string name, std::string value) {
 }
 
 server::server(sc_module_name name, std::string throughput)
-: faas_module(name)
+: rapidq_module(name)
 , utilization_recorder(this->name(), "utilization", SC_MEDIUM, recorder::data_type::TAVG)
 , backpressure_recorder(this->name(), "backpressure", SC_MEDIUM, recorder::data_type::TAVG)
 , throughput_recorder(this->name(), "throughput", SC_MEDIUM, recorder::data_type::SC_TIME)
@@ -126,9 +126,9 @@ server::server(sc_module_name name, std::string throughput)
 , initiator("initiator", this)
 , busy("busy") {
     MODEL_REPORT(SC_MEDIUM) << "Constructing server module" << std::endl;
-    set_module_type(type::FAAS_SERVER);
+    set_module_type(type::RAPIDQ_SERVER);
 
-    distribution = faas_distribution_base::create_distribution("exponential", throughput);
+    distribution = rapidq_distribution_base::create_distribution("exponential", throughput);
 
     target.register_b_transport(this, &server::packet_received);
     SC_THREAD(send_process);

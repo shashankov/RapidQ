@@ -86,7 +86,7 @@ void trace::trace_process() {
                     }
                     mod_name = token;
                     MODEL_REPORT(SC_FULL) << "Setting model name to: " << mod_name << endl;
-                    if (faas_module::module_name_map.find(mod_name) == faas_module::module_name_map.end()) {
+                    if (rapidq_module::module_name_map.find(mod_name) == rapidq_module::module_name_map.end()) {
                         SC_REPORT_ERROR("Trace", ("Module name: " + mod_name + " not found").c_str());
                         mod_set = false;
                     } else {
@@ -115,7 +115,7 @@ void trace::trace_process() {
                         break;
                     }
                     tmp_mod_name = token;
-                    if (faas_module::module_name_map.find(tmp_mod_name) == faas_module::module_name_map.end()) {
+                    if (rapidq_module::module_name_map.find(tmp_mod_name) == rapidq_module::module_name_map.end()) {
                         SC_REPORT_ERROR("Trace", ("Module name: " + tmp_mod_name + " not found").c_str());
                         mod_known = false;
                     } else {
@@ -150,7 +150,7 @@ void trace::trace_process() {
                     MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                         tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                         token << endl;
-                    faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
+                    rapidq_module::module_map[rapidq_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
 
                     break;
                 }
@@ -179,7 +179,7 @@ void trace::trace_process() {
                     MODEL_REPORT(SC_HIGH) << "Setting property: " <<
                         tmp_prop_name << " of module: " << tmp_mod_name << " to: " <<
                         token << endl;
-                    faas_module::module_map[faas_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
+                    rapidq_module::module_map[rapidq_module::module_name_map[tmp_mod_name]].second->set_property(tmp_prop_name, token);
 
                     break;
                 }
