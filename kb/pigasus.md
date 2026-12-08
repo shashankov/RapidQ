@@ -10,7 +10,7 @@ The [`pigasus/`](../pigasus) directory contains application-specific SystemC top
 
 Most multi-stage models define a local `stage : public faas_module` wrapper with `sc_vector<faas_initiator_socket<>> initiators`, `sc_vector<faas_target_socket<>> targets`, `full` signals, and `full_in` pointers.
 
-### Built by `pigasus/Makefile` (`12` targets)
+### Built by `pigasus/Makefile`
 | Target | Source | Pipeline / Purpose |
 | :--- | :--- | :--- |
 | `pigasus_fifo` | [pigasus_fifo.cpp](../pigasus/src/pigasus_fifo.cpp) | Early `fifo` + `server` Pigasus IDS model (`fpm_flit`, `fpm_rule` 8-lane `replicate`/`fusion_server`, `pg`, `nfpm`, `cpu`). |
@@ -24,13 +24,12 @@ Most multi-stage models define a local `stage : public faas_module` wrapper with
 | `rapidd_pt0` | [rapidd_pt0.cpp](../pigasus/src/rapidd_pt0.cpp) | 6-stage `fifo` + `server_flit` RAPIDD FPM+NFPM pipeline (`fpm_flit`, `fpm_rule`, `fpm_downshift`, `fpm_helper`, `fpm_join`, `nfpm`) with 14 `mod_sizes` and closed playback (`is_open_system = false`). |
 | `type1_pt0` | [type1_pt0.cpp](../pigasus/src/type1_pt0.cpp) | 5-stage `fifo` + `server_flit` FPM-only pipeline (`fpm_flit`..`fpm_join`, 12 `mod_sizes`, 4-rule/flit compaction) for `traces/type1/trace.csv`. |
 | `paper_example` | [paper_example.cpp](../pigasus/src/paper_example.cpp) | Single-stage `initiator -> fifo_flit -> server_flit -> sink` open-system model (`<trace> <mod_sizes_file> [fifo_sizes_file]`). |
+| `paper_example_old` | [paper_example_old.cpp](../pigasus/src/paper_example_old.cpp) | Earlier `fifo`-based closed-system `paper_example` with `latency_cutoff` `SUM`/`GT` stat. |
 | `3d_rendering` | [3d_rendering.cpp](../pigasus/src/3d_rendering.cpp) | 2-stage `raster_fifo -> raster_server -> zculling_fifo -> zculling_server -> sink` using `fifo_flit` + `server_flit`, `mod_sizes[0]` unroll factor, and `zculling_fifo_size`. |
 
 ### Additional Files Not in `pigasus/Makefile`
 - [`pigasus/src/test_overflow.cpp`](../pigasus/src/test_overflow.cpp): `fork_overflow` unit harness.
-- [`pigasus/src/paper_example_old.cpp`](../pigasus/src/paper_example_old.cpp): Earlier `fifo`-based closed-system `paper_example` with `latency_cutoff` `SUM`/`GT` stat.
 - [`pigasus/src/pigasus_full.cpp`](../pigasus/src/pigasus_full.cpp): Older unfinished flat Pigasus model with an empty `int main() {}`.
-- `pigasus/src/pigasus_server_opt_pt0.cpp.bk`: Backup copy.
 
 ---
 

@@ -38,3 +38,6 @@
 build/
 outputs/
 .vscode/
+
+# Local-only agent/machine KB notes
+kb/local.md

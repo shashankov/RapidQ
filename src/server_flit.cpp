@@ -92,6 +92,17 @@ void server_flit::send_process() {
         // current_transaction = nullptr;
 
         transaction_done.notify(SC_ZERO_TIME);
+        if (latency <= SC_ZERO_TIME) {
+            set_module_done(true);
+        } else {
+            cooldown_done.cancel();
+            cooldown_done.notify(latency);
+        }
+    }
+}
+
+void server_flit::cooldown_expired() {
+    if (!transaction_in_progress && sc_time_stamp() >= next_free_time) {
         set_module_done(true);
     }
 }
@@ -148,6 +159,10 @@ server_flit::server_flit(sc_module_name name, std::string throughput)
     target.register_b_transport(this, &server_flit::packet_received);
     SC_THREAD(send_process);
     sensitive << transaction_ready;
+
+    SC_METHOD(cooldown_expired);
+    sensitive << cooldown_done;
+    dont_initialize();
 
     utilization_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});
     backpressure_recorder.add_stats<uint64_t>({recorder::stat_type::TIME_AVERAGE});

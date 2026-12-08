@@ -4,37 +4,30 @@
 
 ---
 
-## SystemC ABI Linker Issue
+## SystemC Linker Configuration
 
-On this host, two SystemC 2.3.3 installations exist:
-1. `/usr/local/include/systemc*` + `/usr/local/lib/libsystemc-2.3.3.so` (built Aug 7 2023 with **C++14** `cxx201402L`)
-2. `/usr/include/systemc*` + `/usr/lib/x86_64-linux-gnu/libsystemc-2.3.3.so` (Ubuntu `libsystemc-dev` built Mar 17 2022 with **C++17** `cxx201703L`)
+On hosts where **SystemC 3.0.3** is installed in `/usr/local` alongside another system-packaged SystemC in `/usr/lib*`, `g++` searches `/usr/local/include` first while `ld` searches system library directories before `/usr/local/lib` unless told otherwise.
 
-Because `g++` searches `/usr/local/include` first (with default `-std=gnu++14`), while `ld` searches `/usr/lib/x86_64-linux-gnu` before `/usr/local/lib`, bare `make all` in [`tests/Makefile`](../tests/Makefile) and [`pigasus/Makefile`](../pigasus/Makefile) fails at link time with:
-```text
-undefined reference to `sc_core::sc_api_version_2_3_3_cxx201402L<&sc_core::SC_DISABLE_VIRTUAL_BIND_UNDEFINED_>::sc_api_version_2_3_3_cxx201402L(sc_core::sc_writer_policy)'
-```
-
-**Fix applied**: [`tests/Makefile`](../tests/Makefile) and [`pigasus/Makefile`](../pigasus/Makefile) now include `-L/usr/local/lib` in `LDFLAGS` and order `-lfaas` before `-lsystemc` in `LDLIBS`, so bare `make -C tests all` and `make -C pigasus all` link cleanly.
-(At runtime, `/etc/ld.so.conf` already prioritizes `/usr/local/lib`, so `ldd` resolves `/usr/local/lib/libsystemc-2.3.3.so`.)
+[`Makefile`](../Makefile), [`tests/Makefile`](../tests/Makefile), and [`pigasus/Makefile`](../pigasus/Makefile) compile with `-std=c++17`, and [`tests/Makefile`](../tests/Makefile) / [`pigasus/Makefile`](../pigasus/Makefile) include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` in `LDFLAGS` and order `-lfaas` before `-lsystemc` in `LDLIBS` so `make -C tests all` and `make -C pigasus all` link and run against `/usr/local/lib/libsystemc`.
+*(Note: `SC_HAS_PROCESS` in module headers is deprecated in IEEE 1666-2023 / SystemC 3.0; on stricter compilers it can be suppressed with `-DSC_ALLOW_DEPRECATED_IEEE_API` or removed if SystemC 2.3.x compatibility is not needed.)*
 
 ---
 
-## Build Status
+## Build Targets
 
-| Target Set | Command | Status | Notes |
-| :--- | :--- | :--- | :--- |
-| Core library (`lib/libfaas.a`) | `make` | **PASS** (exit 0) | Compiles cleanly with zero `-Wall` warnings. |
-| Tests (30 binaries) | `make -C tests all` / `make test` | **PASS** (exit 0) | All 30 targets compile and link cleanly with zero warnings; `make test` runs all 34 checks in parallel. |
-| Pigasus (13 binaries) | `make -C pigasus all` | **PASS** (exit 0) | All 13 targets (including `paper_example_old`) compile and link cleanly with zero warnings. |
+| Target Set | Command | Output |
+| :--- | :--- | :--- |
+| Core library | `make -j$(nproc)` | Static archive `lib/libfaas.a` (compiled with `-Wall -std=c++17`). |
+| Unit & integration tests | `make test` (or `make -C tests all`) | Builds binaries in `tests/build/` and runs `tests/run_tests.py`. |
+| Pigasus & paper models | `make -j$(nproc) -C pigasus all` | Builds all benchmark binaries in `pigasus/build/`. |
 
 ---
 
 ## Test Execution Matrix (`tests/build/*`)
 
-Run from `tests/` (with `4s` timeout per binary and `"0"` piped to stdin for interactive prompts).
+Run from `tests/` (note: `tests/run_tests.py` pipes `"0\n"` to stdin for interactive prompts and enforces a timeout per binary).
 
-### Passing With No Arguments (`22` targets, exit 0)
+### No-Argument Smoke Targets
 - `bursty_fast-slow_path`
 - `clocked_source_sink`
 - `closed_system_test`
@@ -58,12 +51,12 @@ Run from `tests/` (with `4s` timeout per binary and `"0"` piped to stdin for int
 - `server_trace_test`
 - `source_sink`
 
-### Assertion-Based Unit Tests (`3` targets, exit 0)
+### Assertion-Based Unit Tests
 - `unit_recorder_test` (`recorder` stats, `MIN`, multiple `GT`/`LT` modifiers, `TIME_AVERAGE` across `clear_stats()`, `windowed_stats`, `property`, `trace` CSV helpers, `faas_on_off`)
 - `unit_fifo_trace_test` (`source_trace` sub-second timestamps, EOF handling, fractional drops, `faas_mm_interface` extension reset, `fifo::full` overflow, `fifo_flit` underflow guard & `add_stat()`)
 - `unit_routing_server_test` (`server_flit`, `pipelined_server`, `parallel_server`, `replicate`, `fusion_server`, `fork_rr`, `route_modifier_rr`, `router`, `trace` `repeat`/`end`)
-### Parameterized Tests Passing With CLI Arguments (`5` targets, exit 0)
-| Binary | Command Tested | Behavior Without Args |
+### Parameterized Tests Requiring CLI Arguments
+| Binary | Example Invocation | Behavior Without Args |
 | :--- | :--- | :--- |
 | `merge_test` | `build/merge_test 10` | Unbounded simulation (`source` has `max_count = -1`). |
 | `pigasus_arch_simple` | `build/pigasus_arch_simple 10` | Defaults to `100000` s. |
@@ -73,11 +66,13 @@ Run from `tests/` (with `4s` timeout per binary and `"0"` piped to stdin for int
 
 ---
 
-## Pigasus Sample Run Verification
+## Pigasus Sample CLI Invocations
 
-- `build/paper_example traces/paper_example/1.csv mod_sizes.txt fifo_sizes.txt` (and 2-arg form omitting `fifo_sizes.txt`) → **exit 0** *(no trailing EOF dummy packet)*.
-- `build/paper_example_old traces/paper_example/1.csv mod_sizes.txt 10E-6` → **exit 0**.
-- `build/3d_rendering traces/3d_rendering/small_small.csv mod_sizes.txt fifo_sizes.txt` → **exit 0**.
-- `build/pigasus_fccm traces/mixed-5.csv 5 <12-entry mod_sizes> <8-entry fifo_sizes>` → **exit 0**.
-- `build/pigasus_fccm_flit <100-line mixed-5.csv> 5 <12-entry mod_sizes> <8-entry fifo_sizes>` → **exit 0**.
-- `build/pigasus_server_opt`, `build/pigasus_server_opt_pt0`, `build/pigasus_fifo_opt`, `build/rapidd_pt0`, `build/type1_pt0`, `build/pigasus_flit_fifo` → **exit 0**.
+Run from `pigasus/`:
+
+- `build/paper_example traces/paper_example/1.csv mod_sizes.txt fifo_sizes.txt` (and 2-arg form omitting `fifo_sizes.txt`)
+- `build/paper_example_old traces/paper_example/1.csv mod_sizes.txt 10E-6`
+- `build/3d_rendering traces/3d_rendering/small_small.csv mod_sizes.txt fifo_sizes.txt`
+- `build/pigasus_fccm traces/mixed-5.csv 5 <12-entry mod_sizes> <8-entry fifo_sizes>`
+- `build/pigasus_fccm_flit <mixed-5.csv> 5 <12-entry mod_sizes> <8-entry fifo_sizes>`
+- `build/pigasus_server_opt`, `build/pigasus_server_opt_pt0`, `build/pigasus_fifo_opt`, `build/rapidd_pt0`, `build/type1_pt0`, `build/pigasus_flit_fifo` (invoke without arguments or see `pigasus/src/*.cpp` for usage).

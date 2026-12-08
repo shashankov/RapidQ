@@ -2,7 +2,7 @@
 
 [← Back to Index](index.md)
 
-FAAS is built on **SystemC 2.3.3** and **TLM-2.0** (`b_transport` blocking transactions). Modules communicate via instrumented TLM sockets, pass pooled payloads with typed extensions, and emit `.dat`, `.json`, and Graphviz `.svg` artifacts.
+FAAS is built on **SystemC 3.0.3** (C++17) and **TLM-2.0** (`b_transport` blocking transactions). Modules communicate via instrumented TLM sockets, pass pooled payloads with typed extensions, and emit `.dat`, `.json`, and Graphviz `.svg` artifacts.
 
 ---
 
@@ -35,7 +35,7 @@ FAAS is built on **SystemC 2.3.3** and **TLM-2.0** (`b_transport` blocking trans
 ### `faas_mm_interface`
 - Pooled `tlm::tlm_mm_interface` (`faas_module::mm`) recycling `tlm_generic_payload` objects.
 - `malloc()` pre-attaches a `faas_extension` on newly allocated transactions and calls `trans->acquire()`.
-- `free()` deletes `trans->get_data_ptr()` (`delete[]`), calls `trans->reset()`, pushes back to `trans_pool`, and clears `faas_extension::source_id` and `faas_extension::latency_recorder`. *(Note: does not clear `trace_extension` or `routing_extension`; see [known-issues.md](known-issues.md).)*
+- `free()` deletes `trans->get_data_ptr()` (`delete[]`), resets `faas_extension` (`source_id`, `latency_recorder`, `birth_time`, `transaction_id`), `trace_extension::params`, and `routing_extension::routes`, calls `trans->reset()`, and pushes back to `trans_pool`.
 
 ### TLM-2.0 Extensions
 - **`faas_extension`**: `source_id` (`std::vector<unsigned>`), `birth_time` (`sc_time`), `latency_recorder` (`std::vector<recorder*>`), `transaction_id` (`unsigned int`).
@@ -67,7 +67,7 @@ FAAS is built on **SystemC 2.3.3** and **TLM-2.0** (`b_transport` blocking trans
 - Opens `<dir>/<module_name>_<info>.dat` if `verbosity <= sc_core::sc_report_handler::get_verbosity_level()`.
 - **Enums**:
   - `data_type`: `SC_TIME`, `DOUBLE`, `TAVG`, `STRING` (default), `UINT`.
-  - `stat_type`: `MEAN`, `TIME_AVERAGE`, `MAX`, `MIN` *(declared, unimplemented)*, `VAR`, `STD`, `COUNT`, `THROUGHPUT`, `SUM`.
+  - `stat_type`: `MEAN`, `TIME_AVERAGE`, `MAX`, `MIN`, `VAR`, `STD`, `COUNT`, `THROUGHPUT`, `SUM`.
   - `modifier_type`: `NONE`, `GT`, `LT`.
 - **API**:
   - `add_stat<T, MOD_DATA_T>(type, mod = NONE, params = {})`

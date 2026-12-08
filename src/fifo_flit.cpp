@@ -137,6 +137,10 @@ void fifo_flit::send_process() {
 
         // Send all packets still in the FIFO
         while(!pkt_fifo.empty()) {
+            if (sc_time_stamp() < next_send_time) {
+                wait(next_send_time - sc_time_stamp());
+            }
+
             sc_time delay = SC_ZERO_TIME;
 
             tlm::tlm_generic_payload* curr_pkt = pkt_fifo.front();
@@ -166,6 +170,7 @@ void fifo_flit::send_process() {
                 SC_REPORT_ERROR("FIFO Flit", ("Outgoing packet size is not zero: " + std::to_string(outgoing_packet_size)).c_str());
             }
             outgoing_packet_size = packet_size;
+            next_send_time = sc_time_stamp() + sc_time::from_seconds(packet_size);
             update_occupancy_event.notify();
 
             if (!curr_pkt->has_mm()) {

@@ -1,6 +1,6 @@
 # FAAS Knowledge Base — Index
 
-Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home/sobla/workspace/faas`, `main` @ `e78c4e0`).
+Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository.
 
 ## Topic Map
 
@@ -10,9 +10,9 @@ Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home
 | [architecture.md](architecture.md) | Simulation kernel (`faas`, `faas_module`), TLM-2.0 memory manager & extensions, instrumented sockets, `recorder` stats, `property`, `trace`, and distributions. |
 | [modules.md](modules.md) | Reference catalog of all core simulator modules: sources, sinks, FIFOs, servers, forks, merge, replicate, route modifiers, monitors, and NoC blocks. |
 | [pigasus.md](pigasus.md) | `pigasus/` architecture case studies (Pigasus IDS, RAPIDD, Type1, 3D rendering, paper example), Python sizing optimizers, plotting scripts, and trace suites. |
-| [build-and-tests.md](build-and-tests.md) | Build toolchain, dual-SystemC ABI linker issue (`-L/usr/local/lib`), 27-test execution matrix, and `pigasus/` sample run checks. |
-| [git-status.md](git-status.md) | Git commit history (55 commits across 5 development phases) and full breakdown of uncommitted modifications, deletions, and untracked files. |
-| [known-issues.md](known-issues.md) | Prioritized list of bugs, broken assets, type mismatches, and compiler warnings (`P0`–`P2`) with exact file/line references. |
+| [build-and-tests.md](build-and-tests.md) | Build toolchain, SystemC linker configuration (`-L/usr/local/lib`), test execution matrix, and `pigasus/` sample CLI invocations. |
+
+*(Optional gitignored `kb/local.md` may be kept locally for machine-specific environment paths and scratch artifacts.)*
 
 ---
 
@@ -29,10 +29,8 @@ Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home
 - **Routing, Splitting, Merging, Replication**: `fork*`, `merge`, `replicate`, `passthrough`, `socket_monitor`, `*route_modifier*` → [modules.md](modules.md#flow-control-routing--monitoring)
 - **Networks-on-Chip (`mesh_2d`, `double_ring`, `router`, `crossbar`, `routing_table`)**: `noc_utils/` → [modules.md](modules.md#network-on-chip-noc_utils)
 - **Pigasus, FCCM, RAPIDD, 3D Rendering, Paper Example**: `pigasus/src/`, `pigasus/scripts/` → [pigasus.md](pigasus.md)
-- **Why `tests/` & `pigasus/` Fail Linking Without `-L/usr/local/lib`**: Dual SystemC ABI → [build-and-tests.md](build-and-tests.md#systemc-abi-linker-issue)
-- **Broken Tests (`nfpm`, `overflow_flit_test`) & CLI Args**: Test Matrix → [build-and-tests.md](build-and-tests.md#test-execution-matrix)
-- **Committed vs. Uncommitted Changes**: Git Audit → [git-status.md](git-status.md)
-- **Bugs to Fix (`fifo::full`, `recorder` type-punning, `source_trace` rounding/EOF, etc.)**: Issue Tracker → [known-issues.md](known-issues.md)
+- **SystemC Linker Flags (`-L/usr/local/lib`)**: [build-and-tests.md](build-and-tests.md#systemc-linker-configuration)
+- **Test Runner, CLI Args & Pigasus Usage**: [build-and-tests.md](build-and-tests.md#test-execution-matrix-testsbuild)
 
 ---
 
@@ -40,13 +38,14 @@ Top-level index for the **FPGA-as-a-System Simulator (FAAS)** repository (`/home
 
 ```text
 faas/
-├── Makefile                  # Builds static library lib/libfaas.a
+├── AGENTS.md                 # Agent workflow guardrails & KB routing
+├── Makefile                  # Builds static library lib/libfaas.a and runs tests
 ├── README.md                 # Build & usage documentation
-├── kb/                       # Local Knowledge Base (this directory)
+├── kb/                       # Topic-indexed Knowledge Base (this directory)
 ├── include/                  # Core headers (modules, distributions/, noc_utils/)
 ├── src/                      # Core implementations & src/plot_scripts/
 ├── lib/                      # Built archive libfaas.a
-├── tests/                    # 27 test/example topologies, traces/, outputs/
+├── tests/                    # Unit & integration tests, run_tests.py, traces/, outputs/
 └── pigasus/                  # Case studies, DSE scripts/, plotting/, traces/
 ```
 
@@ -54,12 +53,11 @@ faas/
 
 ```bash
 # Core library
-make
+make -j$(nproc)
 
-# Tests (add -L/usr/local/lib if distro + /usr/local SystemC installations conflict)
-make -C tests LDFLAGS="-I../include -L../lib -L/usr/local/lib" all
-(cd tests && build/fifo_test)
+# Tests (Makefile includes -L/usr/local/lib -Wl,-rpath,/usr/local/lib)
+make test
 
 # Pigasus models
-make -C pigasus LDFLAGS="-I../include -L../lib -L/usr/local/lib" all
+make -j$(nproc) -C pigasus all
 ```

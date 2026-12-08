@@ -20,6 +20,7 @@ private:
     recorder occupancy_recorder, max_occupancy_recorder, latency_recorder;
 
     sc_core::sc_time next_free_time = SC_ZERO_TIME;
+    sc_core::sc_time next_send_time = SC_ZERO_TIME;
     sc_event not_empty, not_full, update_occupancy_event;
 
     uint64_t incoming_packet_size = 0, outgoing_packet_size = 0;

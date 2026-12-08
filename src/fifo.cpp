@@ -60,7 +60,7 @@ void fifo::packet_received(tlm::tlm_generic_payload& trans, sc_time& delay) {
     }
     if (occupancy >= almost_full_threshold) {
         // Notify that the FIFO is full
-        full.write(1);
+        full_update_event.notify();
     }
 
     queue_mutex.unlock();
@@ -121,7 +121,7 @@ void fifo::send_process() {
             not_full.notify(SC_ZERO_TIME);
             if (occupancy < almost_full_threshold) {
                 // Notify that the FIFO is not full anymore
-                full.write(0);
+                full_update_event.notify();
             }
 
             queue_mutex.unlock();
@@ -135,6 +135,10 @@ void fifo::send_process() {
 
         set_module_done(true);
     }
+}
+
+void fifo::update_full_method() {
+    full.write(occupancy >= almost_full_threshold);
 }
 
 void fifo::start_of_simulation() {
@@ -179,6 +183,10 @@ fifo::fifo(sc_core::sc_module_name name, uint64_t fifo_capacity, uint64_t almost
 
     SC_THREAD(send_process);
     sensitive << not_empty;
+
+    SC_METHOD(update_full_method);
+    sensitive << full_update_event;
+    dont_initialize();
 
     full.initialize(0);
 

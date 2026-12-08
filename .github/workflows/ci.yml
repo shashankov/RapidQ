@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    env:
+      SYSTEMC_VERSION: "3.0.3"
+      LD_LIBRARY_PATH: "/usr/local/lib"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            graphviz \
+            libgraphviz-dev \
+            python3 \
+            python3-matplotlib \
+            python3-pandas \
+            wget \
+            ca-certificates
+
+      - name: Cache SystemC ${{ env.SYSTEMC_VERSION }}
+        id: cache-systemc
+        uses: actions/cache@v4
+        with:
+          path: /opt/systemc-${{ env.SYSTEMC_VERSION }}
+          key: systemc-${{ env.SYSTEMC_VERSION }}-${{ runner.os }}-x86_64-cxx17
+
+      - name: Build and install SystemC ${{ env.SYSTEMC_VERSION }}
+        if: steps.cache-systemc.outputs.cache-hit != 'true'
+        run: |
+          wget -q "https://github.com/accellera-official/systemc/archive/refs/tags/${{ env.SYSTEMC_VERSION }}.tar.gz" -O /tmp/systemc.tar.gz
+          tar -xzf /tmp/systemc.tar.gz -C /tmp
+          cmake -S "/tmp/systemc-${{ env.SYSTEMC_VERSION }}" -B /tmp/systemc-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_STANDARD=17 \
+            -DCMAKE_INSTALL_PREFIX="/opt/systemc-${{ env.SYSTEMC_VERSION }}"
+          cmake --build /tmp/systemc-build -j"$(nproc)"
+          sudo cmake --install /tmp/systemc-build
+          rm -rf /tmp/systemc.tar.gz "/tmp/systemc-${{ env.SYSTEMC_VERSION }}" /tmp/systemc-build
+
+      - name: Link SystemC into /usr/local
+        run: |
+          sudo cp -a /opt/systemc-${{ env.SYSTEMC_VERSION }}/* /usr/local/
+          sudo ldconfig
+
+      - name: Build core library (libfaas.a)
+        run: make -j"$(nproc)"
+
+      - name: Build all unit and integration tests
+        run: make -j"$(nproc)" -C tests all
+
+      - name: Run parallel test suite (unit, integration, plotter, CLI guards)
+        run: make test
+
+      - name: Build all Pigasus and paper benchmark targets
+        run: make -j"$(nproc)" -C pigasus all
+
+      - name: Run Pigasus tracked smoke test (paper_example)
+        run: |
+          TMP_SANDBOX="$(mktemp -d)"
+          ln -s "$PWD/pigasus/build" "$TMP_SANDBOX/build"
+          ln -s "$PWD/pigasus/traces" "$TMP_SANDBOX/traces"
+          mkdir -p "$TMP_SANDBOX/outputs"
+          printf '1.5\n' > "$TMP_SANDBOX/mod_sizes.csv"
+          printf -- '-1\n' > "$TMP_SANDBOX/fifo_sizes.csv"
+          (cd "$TMP_SANDBOX" && ./build/paper_example traces/paper_example/1.csv mod_sizes.csv fifo_sizes.csv >/dev/null)
+          test -s "$TMP_SANDBOX/outputs/paper_example/1/stats.json"
+          rm -rf "$TMP_SANDBOX"
+
+      - name: Syntax-check Pigasus optimization and plotting scripts
+        run: python3 -m py_compile pigasus/scripts/*.py pigasus/plotting/*.py src/plot_scripts/*.py

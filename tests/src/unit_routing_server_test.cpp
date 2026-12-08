@@ -19,10 +19,10 @@
 #include <iostream>
 
 SC_MODULE(UnitRoutingServerTop) {
-    // A: server_flit
-    source_mm *src_a;
-    server_flit *srv_flit;
-    sink *dst_a;
+    // A: server_flit (+ final cooldown test)
+    source_mm *src_a, *src_cd;
+    server_flit *srv_flit, *srv_cd;
+    sink *dst_a, *dst_cd;
 
     // B: pipelined_server
     source_mm *src_b;
@@ -68,6 +68,13 @@ SC_MODULE(UnitRoutingServerTop) {
         dst_a = new sink("dst_a", "-1");
         src_a->socket.bind(srv_flit->target);
         srv_flit->initiator.bind(dst_a->socket);
+
+        src_cd = new source_mm("src_cd", "1", 1);
+        srv_cd = new server_flit("srv_cd", "0.2"); // 5s cooldown on single packet
+        srv_cd->replace_distribution("constant", "0.2");
+        dst_cd = new sink("dst_cd", "-1");
+        src_cd->socket.bind(srv_cd->target);
+        srv_cd->initiator.bind(dst_cd->socket);
 
         // B
         src_b = new source_mm("src_b", "2", 6);
@@ -145,6 +152,7 @@ SC_MODULE(UnitRoutingServerTop) {
 
     ~UnitRoutingServerTop() {
         delete src_a; delete srv_flit; delete dst_a;
+        delete src_cd; delete srv_cd; delete dst_cd;
         delete src_b; delete srv_pipe; delete dst_b;
         delete src_c; delete srv_par; delete dst_c;
         delete src_d; delete rep_d; delete fifo_d0; delete fifo_d1; delete fuse_d; delete dst_d;
@@ -177,9 +185,12 @@ int sc_main(int argc, char* argv[]) {
     faas::run_simulation(sc_time(20, SC_SEC));
     faas::create_graph();
 
-    // A: server_flit throughput & non-zero utilization
+    // A: server_flit throughput, non-zero utilization, and final cooldown completion
     assert(recorder::get_recorder("top.srv_flit_throughput")->get_stat("count") == 6.0);
     assert(recorder::get_recorder("top.srv_flit_utilization")->get_stat("time average") > 0.0);
+    assert(recorder::get_recorder("top.srv_cd_throughput")->get_stat("count") == 1.0);
+    assert(sc_time_stamp() >= sc_time(5, SC_SEC));
+    assert(recorder::get_recorder("top.srv_cd_utilization")->get_stat("time average") > 0.99);
 
     // B: pipelined_server utilization, throughput, count
     assert(recorder::get_recorder("top.srv_pipe_throughput")->get_stat("count") == 6.0);

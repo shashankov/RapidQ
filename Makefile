@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-Wall -O3 -I./include -DFAAS_PLOT_SCRIPTS_DIR=\"$(abspath $(SRC)/plot_scripts)\"
+CFLAGS=-std=c++17 -Wall -O3 -I./include -DFAAS_PLOT_SCRIPTS_DIR=\"$(abspath $(SRC)/plot_scripts)\"
 
 SRC=./src
 INC=./include

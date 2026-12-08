@@ -17,7 +17,7 @@ using namespace sc_dt;
 
 class server_flit: public faas_module {
 private:
-    sc_event transaction_ready, transaction_done;
+    sc_event transaction_ready, transaction_done, cooldown_done;
 
     unsigned total_packets_received = 0;
     recorder utilization_recorder, backpressure_recorder, throughput_recorder;
@@ -35,6 +35,7 @@ private:
 
     virtual void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
     void send_process();
+    void cooldown_expired();
 
 public:
     SC_HAS_PROCESS(server_flit);

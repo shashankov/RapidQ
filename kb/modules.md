@@ -26,7 +26,7 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 - **Constructor**: `source_trace(name, std::string filename, bool is_open_system, unsigned int avg_window = 10)`
 - **Sockets**: `socket` (initiator)
 - **Behavior**: Abstract CSV trace playback source. Reads CSV header into `trace_fields`, calls subclass hook `process_packet(packet_data, module_params)` per row, and attaches `trace_extension::params` keyed by `module_id`. When `is_open_system == true`, drops missed arrivals; when `false`, advances `next = max(next, sc_time_stamp() + delay)`.
-- **Recorders**: `inst_throughput`, `latency`, `throughput` (`THROUGHPUT`), `drop_rate` (`THROUGHPUT`, `SUM`, `MEAN`). *(See [known-issues.md](known-issues.md) for type/rounding/EOF bugs.)*
+- **Recorders**: `inst_throughput`, `latency`, `throughput` (`THROUGHPUT`), `drop_rate` (`THROUGHPUT`, `SUM`, `MEAN`).
 
 ### `closed_sys_source` ([closed_sys_source.h](../include/closed_sys_source.h), [closed_sys_source.cpp](../src/closed_sys_source.cpp))
 - **Constructor**: `closed_sys_source(name, unsigned mpl = 1, unsigned long max_count = -1, unsigned int avg_window = 10)`
@@ -59,13 +59,12 @@ All modules below inherit `faas_module` and communicate via TLM-2.0 `b_transport
 - **Constructor**: `fifo(name, uint64_t fifo_capacity = -1, uint64_t almost_full_offset = 0)`
 - **Ports/Sockets**: `sc_out<bool> full`, `target`, `initiator`.
 - **Behavior**: Stores incoming transactions in `pkt_fifo` up to `fifo_capacity` units (uses `trace_extension::params[module_id]` as packet size if present, else `1`; capacity `0` acts as zero-cycle bypass). Exposes `add_stat<T>(name, type, mod, params)` for `"occupancy"`, `"max_occupancy"`, and `"latency"` (`flit_count` recorder).
-- **Note**: In the current uncommitted working tree, `full.write(1)` and `full.write(0)` are commented out.
 
 ### `fifo_flit` ([fifo_flit.h](../include/fifo_flit.h), [fifo_flit.cpp](../src/fifo_flit.cpp))
 - **Constructor**: `fifo_flit(name, uint64_t fifo_capacity = -1, uint64_t almost_full_offset = 0)`
 - **Ports/Sockets**: `sc_out<bool> full`, `target`, `initiator`.
 - **Behavior**: Flit-level FIFO modeling serialization delay (`packet_size` seconds) on ingress (`next_free_time`) and egress (`update_occupancy_thread`), driving `full` when `occupancy + incoming_packet_size - outgoing_packet_size >= almost_full_threshold`.
-- **Recorders**: `occupancy`, `max_occupancy` (`MAX`), `latency` (`MAX`, `SUM`, `MEAN`, plus hardcoded `COUNT` `GT 4000s`).
+- **Recorders**: `occupancy`, `max_occupancy` (`MAX`), `latency` (`MAX`, `SUM`, `MEAN`).
 
 ### `server` ([server.h](../include/server.h), [server.cpp](../src/server.cpp))
 - **Constructor**: `server(name, std::string throughput = "2")`

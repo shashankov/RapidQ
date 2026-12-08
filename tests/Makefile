@@ -7,9 +7,9 @@ INC=../include
 BUILD=./build
 SRC=./src
 
-CFLAGS=-O3 -g
+CFLAGS=-std=c++17 -O3 -g
 WFLAGS=-Wall
-LDFLAGS=-I../include -L../lib -L/usr/local/lib
+LDFLAGS=-I../include -L../lib -L/usr/local/lib -Wl,-rpath,/usr/local/lib
 LDLIBS= -lfaas -lsystemc -lcgraph -lgvc
 
 DEPS:=$(INC)/faas_module.h \

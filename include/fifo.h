@@ -19,7 +19,7 @@ private:
     property<unsigned long> fifo_capacity;
     recorder occupancy_recorder, max_occupancy_recorder, latency_count_recorder;
 
-    sc_event not_empty, not_full;
+    sc_event not_empty, not_full, full_update_event;
 
     uint64_t occupancy = 0;
     uint64_t almost_full_threshold;
@@ -28,6 +28,7 @@ private:
     sc_mutex queue_mutex;
 
     void packet_received(tlm::tlm_generic_payload& trans, sc_time& delay);
+    void update_full_method();
 
     sc_core::sc_time prev_event_time = SC_ZERO_TIME;
     double occupancy_area = 0;

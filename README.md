@@ -4,20 +4,20 @@ A SystemC / TLM-2.0 discrete-event queueing simulator for modeling FPGA architec
 
 This repository hosts the simulator and case-study models for **RapidQ** (*"RapidQ: Queueing-based Performance Modeling Framework for Rapid Simulation and Automated Tuning of Input-Dependent Streaming FPGA Pipelines"*, IISWC 2026). RapidQ models streaming HLS pipelines as queueing systems driven by one-shot functional workload traces (`source_trace`), enabling rapid co-tuning of buffer depths and kernel throughputs/unroll factors (>7× faster than cycle-accurate HLS simulators, >100× faster than RTL simulation, and up to 42% resource savings).
 
-Tested with **SystemC 2.3.3**.
+Tested with **SystemC 3.0.3** (C++17).
 
-> For a detailed, topic-indexed guide to the architecture, RapidQ paper mapping, module catalog, build/test matrix, git state, and known issues, see the local Knowledge Base at [`kb/index.md`](kb/index.md).
+> For a detailed, topic-indexed guide to the architecture, RapidQ paper mapping, module catalog, and build/test matrix, see the Knowledge Base at [`kb/index.md`](kb/index.md).
 
 ## Prerequisites
 
-- **SystemC 2.3.3** (headers & `libsystemc`)
+- **SystemC 3.0.3** (headers & `libsystemc`, built with C++17)
 - **Graphviz** development libraries (`libcgraph`, `libgvc`) for architecture graph generation
 - **g++** and **make**
 - **Python 3** (used by `faas::print_stats` via `python3 -m json.tool`, plus `matplotlib`, `pandas`, and `numpy` for plotting and optimization scripts)
 
 ## Repository Structure
 
-- `kb/`: Local hierarchical Knowledge Base (start at [`kb/index.md`](kb/index.md))
+- `kb/`: Topic-indexed Knowledge Base (start at [`kb/index.md`](kb/index.md))
 - `include/`, `src/`: Core simulator library (`lib/libfaas.a`)
   - `include/distribution/`, `src/distribution/`: Inter-arrival and service-time distributions (`constant`, `exponential`, `on_off`)
   - `include/noc_utils/`, `src/noc_utils/`: `crossbar`, `routing_table`, `router`, `double_ring`, and `mesh_2d`
@@ -41,7 +41,7 @@ make clean
 
 ## Building and Running Tests
 
-Build all 27 test targets from `tests/`:
+Build all test targets from `tests/`:
 
 ```bash
 cd tests
@@ -54,7 +54,7 @@ Or build a specific test:
 make build/<test_name>
 ```
 
-> **Note (Dual SystemC Installations):** `tests/Makefile` and `pigasus/Makefile` include `-L/usr/local/lib` with `-lfaas -lsystemc` so systems with both `/usr/local/lib/libsystemc.so` (C++14 ABI) and `/usr/lib/x86_64-linux-gnu/libsystemc.so` (C++17 ABI) link cleanly out of the box.
+> **Note (SystemC Linker Configuration):** `Makefile`, `tests/Makefile`, and `pigasus/Makefile` compile with `-std=c++17`, and `tests/Makefile` / `pigasus/Makefile` include `-L/usr/local/lib -Wl,-rpath,/usr/local/lib` with `-lfaas -lsystemc` so systems with SystemC 3.0.3 installed in `/usr/local` alongside another system-packaged SystemC compile, link, and run cleanly.
 
 ### Running Tests
 
