@@ -9,8 +9,8 @@ SRC=./src
 
 CFLAGS=-O3 -g
 WFLAGS=-Wall
-LDFLAGS=-I../include -L../lib
-LDLIBS= -lsystemc -lfaas -lcgraph -lgvc
+LDFLAGS=-I../include -L../lib -L/usr/local/lib
+LDLIBS= -lfaas -lsystemc -lcgraph -lgvc
 
 DEPS:=$(INC)/faas_module.h \
 	  $(INC)/trace.h \
@@ -57,6 +57,9 @@ $(BUILD)/%: $(SRC)/%.cpp $(DEPS) | $(BUILD)
 clean:
 	rm -f $(BUILD)/*
 
+test: all
+	python3 ./run_tests.py
+
 all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/source_sink \
 	 $(BUILD)/fifo_test \
@@ -83,4 +86,7 @@ all: $(BUILD)/clocked_source_sink \
 	 $(BUILD)/mvm \
 	 $(BUILD)/mvm_multitenant \
 	 $(BUILD)/overflow_trace_test \
-	 $(BUILD)/overflow_flit_test
+	 $(BUILD)/overflow_flit_test \
+	 $(BUILD)/unit_recorder_test \
+	 $(BUILD)/unit_fifo_trace_test \
+	 $(BUILD)/unit_routing_server_test

@@ -4,6 +4,7 @@
 #include "merge.h"
 #include "noc_utils/router.h"
 #include "route_modifier.h"
+#include <cassert>
 
 SC_MODULE(Top)
 {
@@ -81,6 +82,9 @@ int sc_main(int argc, char* argv[]) {
         faas::run_simulation(sc_time(10000, SC_SEC));
     }
     faas::create_graph();
+
+    assert(recorder::get_recorder("top.server_1_throughput")->get_stat("count") > 0.0);
+    assert(recorder::get_recorder("top.server_2_throughput")->get_stat("count") > 0.0);
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

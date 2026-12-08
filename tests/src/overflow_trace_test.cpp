@@ -4,6 +4,7 @@
 #include "server.h"
 #include "socket_monitor.h"
 #include "fork_overflow.h"
+#include <cassert>
 
 class overflow_test_source: public source_trace {
 public:
@@ -82,6 +83,13 @@ int sc_main(int argc, char* argv[]) {
     } else {
         faas::run_simulation(sc_time(10000, SC_SEC));
     }
+
+    double f0 = recorder::get_recorder("top.overflow_fork_counter_0")->get_stat("count");
+    double f1 = recorder::get_recorder("top.overflow_fork_counter_1")->get_stat("count");
+    assert(f0 + f1 == 31.0);
+    assert(f1 > 0.0);
+    assert(recorder::get_recorder("top.fifo_1_flit_count")->get_stat("count") == f0);
+    assert(recorder::get_recorder("top.fifo_2_flit_count")->get_stat("count") == f1);
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

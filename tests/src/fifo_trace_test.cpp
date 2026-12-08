@@ -1,6 +1,7 @@
 #include "sink.h"
 #include "fifo.h"
 #include "source_trace.h"
+#include <cassert>
 
 class fifo_test_source: public source_trace {
 public:
@@ -59,6 +60,10 @@ int sc_main(int argc, char* argv[]) {
 
     faas::run_simulation(sc_time(1000000000, SC_SEC));
     faas::create_graph();
+
+    assert(recorder::get_recorder("top.initiator_throughput")->get_stat("count") == 10.0);
+    assert(recorder::get_recorder("top.fifo_flit_count")->get_stat("count") == 10.0);
+    assert(recorder::get_recorder("top.target_throughput")->get_stat("count") == 10.0);
 
     // faas::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // faas::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

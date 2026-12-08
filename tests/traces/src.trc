@@ -1,4 +1,4 @@
-setmod initiator
+setmod top.initiator
 setprop throughput
 
 wmode exp

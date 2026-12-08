@@ -4,6 +4,7 @@
 #include "server.h"
 #include "socket_monitor.h"
 #include "fork_overflow.h"
+#include <cassert>
 
 class overflow_test_source: public source_trace {
 public:
@@ -69,18 +70,24 @@ SC_MODULE(Top)
 
 int sc_main(int argc, char* argv[]) {
     sc_report_handler::set_verbosity_level(SC_DEBUG);
-    faas::set_output_dir("./outputs/overflow_trace_out");
+    faas::set_output_dir("./outputs/overflow_flit_out");
     sc_set_time_resolution(10, SC_US);
     faas::set_global_seed(time(NULL));
 
     Top top("top");
-    faas::initialize_graph("overflow_trace_test");
+    faas::initialize_graph("overflow_flit_test");
 
     if (argc == 2) {
         faas::run_simulation(sc_time(atof(argv[1]), SC_SEC));
     } else {
         faas::run_simulation(sc_time(10000, SC_SEC));
     }
+
+    double f0 = recorder::get_recorder("top.overflow_fork_counter_0")->get_stat("count");
+    double f1 = recorder::get_recorder("top.overflow_fork_counter_1")->get_stat("count");
+    assert(f0 + f1 == 15.0);
+    assert(recorder::get_recorder("top.fifo_1_latency")->get_stat("count") == f0);
+    assert(recorder::get_recorder("top.fifo_2_latency")->get_stat("count") == f1);
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_inst_throughput"});
     // recorder::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"});

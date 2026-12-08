@@ -1,6 +1,7 @@
 #include "sink.h"
 #include "source.h"
 #include "socket_monitor.h"
+#include <cassert>
 
 SC_MODULE(Top)
 {
@@ -41,6 +42,10 @@ int sc_main(int argc, char* argv[]) {
     faas::initialize_graph("source_sink");
 
     faas::run_simulation();
+
+    assert(recorder::get_recorder("top.memory_throughput")->get_stat("count") == 10000.0);
+    assert(recorder::get_recorder("top.memory_total latency")->get_stat("count") == 10000.0);
+    assert(recorder::get_recorder("top.memory_total latency")->get_stat("mean") > 0.0);
 
     return 0;
 }

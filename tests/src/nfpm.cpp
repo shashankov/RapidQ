@@ -2,6 +2,7 @@
 #include "fifo.h"
 #include "source.h"
 #include "fork_overflow.h"
+#include <cassert>
 
 SC_MODULE(Top)
 {
@@ -50,9 +51,9 @@ SC_MODULE(Top)
 };
 
 int sc_main(int argc, char* argv[]) {
-    sc_report_handler::set_verbosity_level(SC_MEDIUM);
+    sc_report_handler::set_verbosity_level(SC_FULL);
     faas::set_output_dir("./outputs/nfpm_out");
-    sc_set_time_resolution(10, SC_US);
+    sc_set_time_resolution(100, SC_PS);
     faas::set_global_seed(time(NULL));
 
     Top top("top");
@@ -66,9 +67,12 @@ int sc_main(int argc, char* argv[]) {
     }
     faas::create_graph();
 
-    faas::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.nfpm_fifo_occupancy"});
-    faas::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});
-    faas::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"});
+    assert(recorder::get_recorder("top.nfpm_throughput")->get_stat("count") +
+           recorder::get_recorder("top.cpu_throughput")->get_stat("count") > 0.0);
+
+    assert(faas::plot("fifo_occupancy.png", {"top.initiator_inst_throughput", "top.nfpm_fifo_occupancy"}) == 0);
+    assert(faas::plot("fifo_latency.png", {"top.initiator_inst_throughput", "top.initiator_latency"}) == 0);
+    assert(faas::plot("fifo_out.png", {"top.nfpm_fifo_occupancy", "top.initiator_latency"}) == 0);
 
     return 0;
 }

@@ -554,6 +554,10 @@ void read_noc_placement(char *filename) {
 }
 
 int sc_main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <output_subdir> [sim_seconds] [placement_file]" << std::endl;
+        return 1;
+    }
     sc_report_handler::set_verbosity_level(SC_NONE);
     faas::set_output_dir(("./outputs/" + std::string(argv[1])).c_str());
     sc_set_time_resolution(10, SC_US);

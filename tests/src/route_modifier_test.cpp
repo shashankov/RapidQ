@@ -5,6 +5,7 @@
 #include "fork_dd.h"
 #include "merge.h"
 #include "route_modifier.h"
+#include <cassert>
 
 SC_MODULE(Top)
 {
@@ -63,6 +64,7 @@ int sc_main(int argc, char* argv[]) {
     faas::set_global_seed(time(NULL));
 
     Top top("top");
+    faas::initialize_graph("route_modifier_test");
     // trace t("fifo_trace", argv[1]);
 
     if (argc == 2) {
@@ -71,6 +73,9 @@ int sc_main(int argc, char* argv[]) {
         faas::run_simulation(sc_time(10000, SC_SEC));
     }
     faas::create_graph();
+
+    assert(recorder::get_recorder("top.split_fork_fork_counter_0")->get_stat("count") > 0.0);
+    assert(recorder::get_recorder("top.split_fork_fork_counter_1")->get_stat("count") == 0.0);
 
     // recorder::plot("fifo_occupancy.png", {"top.initiator_throughput", "top.fast_fifo_occupancy"});
     // recorder::plot("fifo_latency.png", {"top.initiator_throughput", "top.initiator_latency"});

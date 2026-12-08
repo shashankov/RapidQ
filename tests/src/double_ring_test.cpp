@@ -4,6 +4,7 @@
 #include "merge.h"
 #include "noc_utils/double_ring.h"
 #include "route_modifier.h"
+#include <cassert>
 
 SC_MODULE(Top)
 {
@@ -131,6 +132,10 @@ int sc_main(int argc, char* argv[]) {
         faas::run_simulation(sc_time(10000, SC_SEC));
     }
     faas::create_graph();
+
+    for (int i = 0; i < 4; i++) {
+        assert(recorder::get_recorder("top.server_" + std::to_string(i) + "_throughput")->get_stat("count") > 0.0);
+    }
 
     return 0;
 }
