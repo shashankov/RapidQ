@@ -114,9 +114,10 @@ If you use this simulator or the RapidQ modeling framework in your research, ple
 @inproceedings{obla2026rapidq,
   author    = {Obla, Shashank and Li, Bin and Hoe, James C.},
   title     = {{RapidQ}: Queueing-based Performance Modeling Framework for Rapid Simulation and Automated Tuning of Input-Dependent Streaming {FPGA} Pipelines},
-  booktitle = {2026 IEEE 34th Annual International Symposium on Field-Programmable Custom Computing Machines (FCCM)},
+  booktitle = {2026 IEEE International Symposium on Workload Characterization (IISWC)},
   year      = {2026},
-  doi       = {10.1109/FCCM68464.2026.00068}
+  pages     = {663--674},
+  doi       = {10.1109/IISWC71020.2026.00063}
 }
 ```
 
